@@ -16,7 +16,6 @@ import {
   foldRoomSplit,
   isRoomSplit,
   layoutLeaves,
-  matchesTabSearch,
   newChatRoomEntry,
   pickOwnSideTab,
   rightNeighbourLeaf,
@@ -310,12 +309,6 @@ describe('sections and search', () => {
     expect(roomTabSection('diff')).toBe('changes')
     expect(roomTabSection('editor')).toBe('files')
     expect(roomTabSection('agent-session')).toBeNull()
-  })
-
-  it('matches titles without case', () => {
-    expect(matchesTabSearch('Checkout Page', 'check')).toBe(true)
-    expect(matchesTabSearch('Checkout Page', '  ')).toBe(true)
-    expect(matchesTabSearch('Checkout Page', 'tax')).toBe(false)
   })
 })
 

@@ -22,13 +22,28 @@ describe('roomSlotTabs', () => {
 describe('roomTabSlotMap', () => {
   it("gives each slot its tab's sidebar name, so the tab and its row say the same (FOR-461)", () => {
     const slots = roomTabSlotMap(items, [tab('a'), tab('b')], () => false, { b: 'Sentry issue' })
-    expect(slots.get('slot-a')).toEqual({ tabId: 'a', isNew: false, name: undefined })
-    expect(slots.get('slot-b')).toEqual({ tabId: 'b', isNew: false, name: 'Sentry issue' })
+    expect(slots.get('slot-a')).toEqual({
+      tabId: 'a',
+      isNew: false,
+      shared: false,
+      name: undefined
+    })
+    expect(slots.get('slot-b')).toEqual({
+      tabId: 'b',
+      isNew: false,
+      shared: false,
+      name: 'Sentry issue'
+    })
   })
 
   it('marks the new dot only on tabs that are new', () => {
     const slots = roomTabSlotMap(items, [tab('a')], (entry) => entry.id === 'a', {})
     expect(slots.get('slot-a')?.isNew).toBe(true)
     expect(slots.get('slot-b')?.isNew).toBe(false)
+  })
+  it('marks a shared tab, for its small ⧉ mark in the tab row', () => {
+    const slots = roomTabSlotMap(items, [tab('a'), tab('b')], () => false, {}, { b: { at: 1 } })
+    expect(slots.get('slot-a')?.shared).toBe(false)
+    expect(slots.get('slot-b')?.shared).toBe(true)
   })
 })

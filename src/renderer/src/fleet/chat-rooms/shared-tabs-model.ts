@@ -1,36 +1,22 @@
-/** What a tab's right-click menu offers for sharing. Null: the tab is not in a room's right pane. */
+/** What a tab's menu offers for sharing. */
 export type ShareMenuChoice = 'share' | 'give' | null
 
 /**
- * Forca fork: a tab in the right pane of the room on screen can be shared with every room of the
- * workspace. A shared tab can be given back to the room on screen. Anywhere else, nothing.
+ * Forca fork (rooms-simplify.md step 7): any tab can be shared with every room of the workspace,
+ * a room's or one from Tabs, once the workspace has a room. Chats themselves are not tabs to share.
+ * A shared tab can be given to the room on screen.
  */
 export function shareMenuChoice(args: {
-  roomRight: string | null
-  tabGroupId: string | undefined
   shared: boolean
+  /** The tab is a chat (or a terminal shown as one), not a thing a room shows. */
+  isChat: boolean
+  roomCount: number
+  roomOnScreen: boolean
 }): ShareMenuChoice {
-  if (!args.roomRight || args.tabGroupId !== args.roomRight) {
-    return null
+  if (args.shared) {
+    return args.roomOnScreen ? 'give' : null
   }
-  return args.shared ? 'give' : 'share'
-}
-
-/** The strip slot ids (visible ids) of the shared tabs among a strip's items, in strip order. */
-export function sharedSlotIds(
-  items: readonly { id: string; unifiedTabId: string }[],
-  sharedIds: ReadonlySet<string>
-): string[] {
-  return items.filter((item) => sharedIds.has(item.unifiedTabId)).map((item) => item.id)
-}
-
-/** The tabs a room's strip draws: a folded shared section leaves its shared tabs out. */
-export function stripTabIds(
-  shown: readonly string[],
-  shared: Readonly<Record<string, unknown>>,
-  folded: boolean
-): string[] {
-  return folded ? shown.filter((id) => !Object.hasOwn(shared, id)) : [...shown]
+  return !args.isChat && args.roomCount > 0 ? 'share' : null
 }
 
 /** Which closed shared tabs Undo can bring back: pages and files. A closed terminal's process is gone. */
@@ -50,31 +36,6 @@ export function sharedGroupTakesRow(
   links: Readonly<Record<string, { chat: string }>>
 ): boolean {
   return !drag.shared && drag.worktreeId === worktreeId && links[drag.tabId]?.chat === chat
-}
-
-/** Where a dragged tab lands in a room pane's strip: the section icon, or a tab (shared or not). */
-export type ShareDropTarget = { kind: 'section' } | { kind: 'tab'; shared: boolean } | null
-
-/**
- * What a drop in the room pane's strip does to the dragged tab. Onto the section icon or a shared
- * tab: it is shared. A shared tab dropped onto a room tab: it goes to the room on screen. Anything
- * else (a reorder inside one section, or a drop outside the strip) keeps it as it was.
- */
-export function shareDropIntent(
-  activeShared: boolean,
-  target: ShareDropTarget
-): 'share' | 'give' | null {
-  if (!target) {
-    return null
-  }
-  const intoSection = target.kind === 'section' || target.shared
-  if (intoSection && !activeShared) {
-    return 'share'
-  }
-  if (!intoSection && activeShared) {
-    return 'give'
-  }
-  return null
 }
 
 /**

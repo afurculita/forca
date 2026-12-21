@@ -4,7 +4,7 @@ import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 const STORAGE_KEY = 'forca.chatRooms.sharedFold.v1'
 
 type SharedFoldState = {
-  /** Pane (tab group) ids whose shared section is folded to a count. */
+  /** Keys of the sidebar Shared groups that are folded to a count. */
   folded: Record<string, true>
   toggle: (groupId: string) => void
 }
@@ -25,11 +25,11 @@ function parseFolded(raw: unknown): Record<string, true> {
 const saved = createSharedLocalJson<Record<string, true>>({
   key: STORAGE_KEY,
   parse: parseFolded,
-  // One entry per pane, so two windows folding different panes don't overwrite each other.
+  // One entry per group, so two windows folding different groups don't overwrite each other.
   split: (path) => path.length === 0
 })
 
-/** Forca fork: which panes show their shared section folded, kept in localStorage (every window). */
+/** Forca fork: which sidebar Shared groups are folded, kept in localStorage (every window). */
 export const useSharedStripFold = create<SharedFoldState>((set, get) => ({
   folded: saved.load(),
   toggle: (groupId) => {

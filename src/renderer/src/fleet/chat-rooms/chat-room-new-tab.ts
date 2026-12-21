@@ -24,11 +24,10 @@ export function roomAsk(view: ChatRoomView, pane: string = view.right): RoomAsk 
 
 /**
  * The person asked to see something in the room of `chatTabId`: its hidden tabs come back (its own
- * saved entry), All tabs closes.
+ * saved entry).
  */
 export function unhideRoomTabs(worktreeId: string, chatTabId: string): void {
   const rooms = useChatRooms.getState()
-  rooms.setAllTabsFor(null)
   const chatTab = findTab(useAppStore.getState(), worktreeId, chatTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
   if (chat) {

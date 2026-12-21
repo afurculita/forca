@@ -37150,9 +37150,6 @@
         "sharedToast": "Shared with all rooms",
         "givenToast": "Now only in this room",
         "undo": "Undo",
-        "emptyTitle": "Nothing shared yet. Right-click a tab and pick Share with all rooms.",
-        "showTitle": "Shared with all rooms. Click to show them.",
-        "foldTitle": "Shared with all rooms. Click to fold.",
         "lineCount": "Shared with all {{count}} rooms",
         "line": "Shared with every room in this space",
         "closedToast": "Closed in all rooms",
@@ -37164,15 +37161,7 @@
         "agentsCanType": "Agents can type",
         "group": "Shared with all rooms"
       },
-      "allTabs": {
-        "title": "All tabs in this room",
-        "search": "Find a tab in this room…",
-        "close": "Close (Esc)",
-        "noMatch": "No tab matches.",
-        "open": "See all tabs in this room"
-      },
       "running": "Still running",
-      "closeTab": "Close {{title}}",
       "room": {
         "hideTree": "Hide the tab tree",
         "showTree": "Show the tab tree",

@@ -5,6 +5,7 @@ import { liveTabTitle } from './chat-chips-model'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { isNewAgentTab } from './use-room-tree-rows'
+import { useChatSideView, useRoomRightPanes } from './use-chat-room-view'
 import {
   roomSlotTabs,
   roomTabSlotMap,
@@ -18,14 +19,17 @@ export const RoomTabSlotsContext = createContext<ReadonlyMap<string, RoomTabSlot
 
 /**
  * Forca fork: the slots of a room pane's tab row, so each tab can carry its room tab id, the blue
- * "new, an agent opened it" dot and the name its sidebar row shows (fleet/plans/simple-screens.md,
- * FOR-461). Null outside a room's right-side pane.
+ * "new, an agent opened it" dot, the ⧉ mark of a shared tab and the name its sidebar row shows
+ * (fleet/plans/simple-screens.md, FOR-461). Null outside the right-side panes of the room on screen.
  */
 export function useRoomTabSlots(
   worktreeId: string,
-  inRoomPane: boolean,
+  groupId: string,
   items: readonly SlotItem[]
 ): ReadonlyMap<string, RoomTabSlot> | null {
+  const view = useChatSideView(worktreeId)
+  const rightPanes = useRoomRightPanes(worktreeId, view)
+  const inRoomPane = view?.room === true && rightPanes.includes(groupId)
   const owners = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId))
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
@@ -39,7 +43,13 @@ export function useRoomTabSlots(
     if (!inRoomPane) {
       return null
     }
-    return roomTabSlotMap(items, roomTabs, (tab) => isNewAgentTab(owners, tab), names)
+    return roomTabSlotMap(
+      items,
+      roomTabs,
+      (tab) => isNewAgentTab(owners, tab),
+      names,
+      owners.shared
+    )
   }, [inRoomPane, items, names, owners, roomTabs])
 }
 

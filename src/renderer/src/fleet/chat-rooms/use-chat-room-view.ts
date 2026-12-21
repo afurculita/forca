@@ -20,8 +20,6 @@ import { useRoomHiddenPanes } from './use-room-hidden-panes'
 import { useShallow } from '@/store/shallow'
 import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
-import { useSharedSectionFolded } from './shared-strip-fold-store'
-import { stripTabIds } from './shared-tabs-model'
 import { dropRoomChatPane } from '../tab-chat/room-float-model'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
@@ -108,8 +106,8 @@ export function useChatSideTabIds(
 
 /**
  * Strip seam: each right-side room pane's strip shows only the tabs of the chat on the left, room or
- * plain chat, plus shared tabs. Other chats' tabs, and pages no chat owns, stay in the pane (so
- * pages keep their webviews) but are left out. A folded shared section leaves its tabs out too.
+ * plain chat, plus shared tabs (each with a small ⧉ mark, room-tabs.css). Other chats' tabs, and
+ * pages no chat owns, stay in the pane (so pages keep their webviews) but are left out.
  */
 export function useChatRoomStripTabs(
   worktreeId: string,
@@ -119,30 +117,20 @@ export function useChatRoomStripTabs(
   const view = useChatSideView(worktreeId)
   const isRight = useRoomRightPanes(worktreeId, view).includes(groupId)
   const shown = useChatSideTabIds(worktreeId, isRight ? view : null, groupId)
-  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
-  const folded = useSharedSectionFolded(groupId)
   return useMemo(() => {
     if (!isRight) {
       return state
     }
-    const keep = new Set(stripTabIds(shown, shared, folded))
-    // A folded section still draws the shared tab on screen, so the pane never loses its open tab.
-    const active = state.groups.find((group) => group.id === groupId)?.activeTabId
-    if (active && shown.includes(active)) {
-      keep.add(active)
-    }
+    const keep = new Set(shown)
     return {
       ...state,
       groupTabs: state.groupTabs.filter((tab) => keep.has(tab.id)),
       groups: state.groups.map((group) =>
-        group.id === groupId
-          ? // `shown` is the pane's order with shared tabs first, so they draw as one section
-            // wherever they sit in the pane (a tab moved in from a closed split lands last).
-            { ...group, tabOrder: shown.filter((id) => keep.has(id)) }
-          : group
+        // `shown` is the pane's order with shared tabs first, as the sidebar lists them.
+        group.id === groupId ? { ...group, tabOrder: shown } : group
       )
     }
-  }, [folded, groupId, isRight, shared, shown, state])
+  }, [groupId, isRight, shown, state])
 }
 
 /**
