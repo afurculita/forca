@@ -11,6 +11,8 @@ import { withNativeChatResumeCommand } from '@/components/native-chat/composer/p
 import { withNativeChatSideChatRows } from '@/components/native-chat/composer/pickers/use-native-chat-side-chat-command'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 import { withForcaRecapRow } from '@/fleet/session-recap/use-forca-recap-command'
+import { withForcaRenameRow } from '@/fleet/chat-rename/forca-rename-command'
+import { translate } from '@/i18n/i18n'
 import {
   isCommandBoxSession,
   withForcaModelRow
@@ -53,10 +55,16 @@ export function useNativeChatComposerCatalog(
       accountUsage,
       fork
     )
+    const forca = withForcaRecapRow(
+      sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
+    )
     return withForcaModelRow(
-      withForcaRecapRow(
-        sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
-      ),
+      forcaCommandBox
+        ? forca
+        : withForcaRenameRow(forca, {
+            description: translate('fleet.chatRename.command', 'Rename this chat'),
+            argumentHint: translate('fleet.chatRename.argumentHint', '<name>')
+          }),
       forcaCommandBox
     )
   }, [
