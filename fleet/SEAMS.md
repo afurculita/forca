@@ -1410,3 +1410,13 @@ its prompt and the box's model ticked. In the Start box its buttons read "Launch
 | `src/renderer/src/components/agent/AgentLaunchCard.tsx` | `AgentLaunchSurfaceButtons` reads `useInlineLaunchButtons()`: its names, row class and button class in the Start box, plus the `cn` and hook imports | Re-apply; outside the Start box the hook is null and upstream's buttons stay. |
 | `src/renderer/src/components/agent/AgentLaunchSetupFooter.tsx` | `<LaunchOptionTips optionRows={optionRows} />` at the end of `AgentLaunchSetupOptionBar`, plus the import | Keep the tip after the option rows. |
 | `src/renderer/src/i18n/locales/en.json` | `fleet.launchPanel.*`, `fleet.commandBox.makeDefault`, `makeDefaultFailed`; `fleet.commandBox.sigil.sum` reads "calc" | Keep the keys. |
+
+## Mobile emulator in a room
+
+Asked for from inside a room, the mobile emulator opens on the room's right side instead of in a new
+split to the right. The code is in `src/renderer/src/fleet/chat-rooms/room-emulator*.ts`; the room's
+"+" menus get a "Mobile emulator" item (`RoomEmulatorMenuItem.tsx`).
+
+| Upstream file                                        | Our change                                                                                                                         | If a sync conflicts                                                                                                    |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/lib/simulator/tabs/ensure-simulator-tab.ts` | In `ensureSimulatorTab`, `roomPane` from `roomEmulatorPane(worktreeId, sourceGroupId)` for a shown `rightSplit` open; `placement` replaces `options?.placement` below it, and `groupId` tries `roomPane` first. Plus its import | Keep upstream's new code and put the `roomPane` lines back before `reusableRightGroupId`. With no room on screen nothing changes. |

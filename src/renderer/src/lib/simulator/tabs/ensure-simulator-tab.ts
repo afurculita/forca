@@ -24,6 +24,7 @@ import { frameDrawnServerEnvironmentId } from '@/runtime/workspace-layout/frames
 import { mirroredRuntimeEnvironmentIdForWorkspace } from '@/runtime/web-session-tabs-sync/workspace-selection/mirrored-workspace-owner'
 import { canHoldDesktopCreatedServerTab } from '@/store/workspace-layout/frames/frame-drawn-chat-tab-placement'
 import { SIMULATOR_DEFAULT_TAB_LABEL } from './simulator-tab-label'
+import { roomEmulatorPane } from '@/fleet/chat-rooms/room-emulator-placement'
 
 type EnsureSimulatorTabOptions = {
   targetGroupId?: string
@@ -134,18 +135,21 @@ export function ensureSimulatorTab(
   }
 
   const label = SIMULATOR_DEFAULT_TAB_LABEL
-  const reusableRightGroupId =
+  // Forca fork: asked for from inside a room, it opens on the room's right side, not in a new split.
+  const roomPane =
     options?.placement === 'rightSplit' && shouldSurface
+      ? roomEmulatorPane(worktreeId, sourceGroupId)
+      : null
+  const placement = roomPane ? 'activeGroup' : options?.placement
+  const reusableRightGroupId =
+    placement === 'rightSplit' && shouldSurface
       ? findReusableRightSplitGroupId(store.layoutByWorktree[worktreeId], sourceGroupId)
       : null
   // Paired-server frame groups belong to another host; use the group beside which this desktop would split.
   const serverEnvironmentId = frameDrawnServerEnvironmentId(store, worktreeId)
   const rightSplit =
-    options?.placement === 'rightSplit' &&
-    shouldSurface &&
-    !reusableRightGroupId &&
-    !serverEnvironmentId
-  const groupId = reusableRightGroupId ?? sourceGroupId
+    placement === 'rightSplit' && shouldSurface && !reusableRightGroupId && !serverEnvironmentId
+  const groupId = roomPane ?? reusableRightGroupId ?? sourceGroupId
   const drawHere = (tabId?: string): string | null => {
     // Create directly in the split group; create-then-move can persist an intermediate state during HMR.
     const splitTab = rightSplit
