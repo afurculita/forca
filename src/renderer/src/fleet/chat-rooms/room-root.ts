@@ -92,7 +92,10 @@ function placeRootNow(worktreeId: string, chat: ChatKey, done: () => void): void
           panes,
           groups: state.groupsByWorktree[worktreeId] ?? [],
           root,
-          roots: roomRootIds(useChatRooms.getState())
+          roots: roomRootIds(
+            useChatRooms.getState(),
+            workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links
+          )
         })
       : null
   if (!panes || !root || !place || place.kind === 'stay') {

@@ -2,6 +2,8 @@ import type { AppState } from '@/store/types'
 import { useChatRooms } from './chat-room-store'
 import { neighbourRightPane, roomRightPanes } from './room-right-panes'
 import { isRootPane, roomRootIds } from './room-root-panes'
+import { workspaceOwners } from './tab-owner-model'
+import { useChatTabOwners } from './tab-owner-store'
 
 /**
  * Forca fork: when the main right pane of a workspace's rooms closes (its last tab dragged out),
@@ -26,7 +28,10 @@ export function trackRoomPanes(
     const had = roomRightPanes(before, panes)
     const live = new Set((state.groupsByWorktree[worktreeId] ?? []).map((group) => group.id))
     if (!live.has(panes.right) && had.includes(panes.right)) {
-      const roots = roomRootIds(rooms)
+      const roots = roomRootIds(
+        rooms,
+        workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links
+      )
       const rootPane = (id: string) =>
         isRootPane(
           state.groupsByWorktree[worktreeId]?.find((group) => group.id === id),

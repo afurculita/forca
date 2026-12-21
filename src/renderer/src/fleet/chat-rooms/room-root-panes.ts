@@ -1,13 +1,42 @@
 import type { TabGroup } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { ChatRoomData } from './chat-room-model'
 import type { Placement, PlaceState } from './room-placement-model'
+import { isChatKey, type ChatKey, type TabOwnerLink } from './tab-owner-model'
 
 // Forca fork (fleet/plans/rooms-simplify.md, step 6b): a page room's parent draws in a root pane,
 // a part on the left of the room's right side that holds rooms' parents only (room-root-model.ts).
 
-/** Every room's saved parent: the only tabs a root pane holds. */
-export function roomRootIds(data: Pick<ChatRoomData, 'rooms'>): Set<string> {
-  return new Set(Object.values(data.rooms).flatMap((entry) => entry?.rootTabId ?? []))
+/**
+ * Every room's parent that is still its room's: the only tabs a root pane holds. A parent moved
+ * out of its room, shared or given to another room no longer counts, so a link in it is not
+ * steered into the rooms' panes.
+ */
+export function roomRootIds(
+  data: Pick<ChatRoomData, 'rooms'>,
+  links: Readonly<Record<string, Pick<TabOwnerLink, 'chat'>>>
+): Set<string> {
+  return new Set(
+    Object.entries(data.rooms).flatMap(([chat, entry]) => {
+      const root = entry?.on ? entry.rootTabId : undefined
+      return root && links[root]?.chat === chat ? [root] : []
+    })
+  )
+}
+
+/**
+ * The rooms whose chat just stopped owning its saved parent (moved out, shared, given to another
+ * room or closed): their parent is forgotten, so it stops acting as one. Only a change counts, so
+ * a parent whose link has not reached this window yet is kept.
+ */
+export function roomsWithLostRoot(
+  data: Pick<ChatRoomData, 'rooms'>,
+  ownedBefore: (chat: ChatKey, tabId: string) => boolean,
+  ownsNow: (chat: ChatKey, tabId: string) => boolean
+): ChatKey[] {
+  return Object.entries(data.rooms).flatMap(([chat, entry]) => {
+    const root = entry?.rootTabId
+    return root && isChatKey(chat) && ownedBefore(chat, root) && !ownsNow(chat, root) ? [chat] : []
+  })
 }
 
 /** Whether a pane is a root pane: it holds rooms' parents and nothing else. */
@@ -25,7 +54,7 @@ export function isRootPane(
  */
 export function outOfRootPane(placement: Placement, state: PlaceState): Placement {
   const right = state.rooms.panes[state.worktreeId]?.right
-  const roots = roomRootIds(state.rooms)
+  const roots = roomRootIds(state.rooms, state.owners.links)
   const landed = state.landed?.tab.id
   if (!right || roots.size === 0 || placement.action !== 'create' || roots.has(landed ?? '')) {
     return placement

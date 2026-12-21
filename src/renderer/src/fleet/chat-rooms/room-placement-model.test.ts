@@ -345,4 +345,12 @@ describe("a page room's root pane (rooms-simplify.md step 6b)", () => {
   ])('%s goes to the right pane, not the parent pane', (_name, intent, input, expected) => {
     expect(placeNewTab(intent, input)).toMatchObject(expected)
   })
+
+  it('stops steering once the parent left its room (moved out to Tabs)', () => {
+    const { bRoot: _gone, ...links } = rooted.owners.links
+    const movedOut: PlaceState = { ...rooted, owners: { ...rooted.owners, links } }
+    const placed = placeNewTab({ from: 'page-link', openerTabId: 'bRoot' }, movedOut)
+    expect(placed).toMatchObject({ home: 'tabs' })
+    expect(placed.pane).not.toBe('R')
+  })
 })
