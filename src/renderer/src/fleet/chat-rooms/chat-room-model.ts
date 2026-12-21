@@ -55,15 +55,8 @@ export type ChatRoomView = {
   right: string
 }
 
-/** How the tree and the all-tabs view group a room's tabs. */
+/** How the sidebar tree and the room glance group a room's tabs. */
 export type RoomTabSection = 'pages' | 'terminals' | 'changes' | 'files'
-
-export const ROOM_TAB_SECTIONS: readonly RoomTabSection[] = [
-  'pages',
-  'terminals',
-  'changes',
-  'files'
-]
 
 export function newChatRoomEntry(): ChatRoomEntry {
   return { on: true, ratio: DEFAULT_ROOM_RATIO, lastTabs: [], treeOpen: true }
@@ -388,10 +381,4 @@ export function findRoomSplit(
     findRoomSplit(layout.first, panes, join('first')) ??
     findRoomSplit(layout.second, panes, join('second'))
   )
-}
-
-/** Whether a tab title matches the all-tabs search, ignoring case. */
-export function matchesTabSearch(title: string, query: string): boolean {
-  const needle = query.trim().toLowerCase()
-  return needle.length === 0 || title.toLowerCase().includes(needle)
 }

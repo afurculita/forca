@@ -22,7 +22,7 @@ import { canHaveChatOwner, chatKeyForTab } from './tab-owner-resolve'
 export type MoveToChatChoice = { chat: ChatKey; chatTabId: string; title: string }
 
 /** Whether a tab is a chat itself: a native chat, or a terminal shown as a chat or a room. */
-function isChatTab(tab: Tab, rooms: Pick<ChatRoomData, 'rooms'>): boolean {
+export function isChatTab(tab: Tab, rooms: Pick<ChatRoomData, 'rooms'>): boolean {
   if (tab.contentType === 'agent-session') {
     return true
   }

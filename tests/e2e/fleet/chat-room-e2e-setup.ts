@@ -203,9 +203,9 @@ export async function roomPanes(
 }
 
 /**
- * Whether the chat's right side lists a page: a plain chat's tab strip, or a room's "See all tabs"
- * cards (a room has no tab strip since room-tree step 4). Found by tab id, since an agent-driven
- * page is labelled by its driver ("Agent · working on the page") instead of its title.
+ * Whether the chat's right side lists a page in its tab row (a room's row shows only its own and
+ * shared tabs). Found by tab id, since an agent-driven page is labelled by its driver ("Agent ·
+ * working on the page") instead of its title.
  */
 export async function expectStripPage(
   page: Page,
@@ -232,19 +232,7 @@ export async function expectStripPage(
       if (ids.length === 0) {
         return 'hidden'
       }
-      const allTabs = page.locator('[data-chat-room-all-tabs-button]:visible')
-      if ((await allTabs.count()) === 0) {
-        const count = await strip
-          .locator(ids.map((id) => `[data-tab-id="${id}"]`).join(', '))
-          .count()
-        return count > 0 ? 'shown' : 'hidden'
-      }
-      await allTabs.click()
-      await expect(page.locator('[data-chat-room-all-tabs]')).toBeVisible()
-      const cards = page.locator(ids.map((id) => `[data-chat-room-card="${id}"]`).join(', '))
-      const count = await cards.count()
-      await allTabs.click()
-      await expect(page.locator('[data-chat-room-all-tabs]')).toHaveCount(0)
+      const count = await strip.locator(ids.map((id) => `[data-tab-id="${id}"]`).join(', ')).count()
       return count > 0 ? 'shown' : 'hidden'
     })
     .toBe(shown ? 'shown' : 'hidden')

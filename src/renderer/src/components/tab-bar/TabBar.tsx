@@ -32,14 +32,7 @@ import { findPinnedHomeTabId, stripSortableIdsWithoutPinnedHome } from './model/
 import { withPinnedHomeFirst } from '@/lib/workspace/tabs/order/pinned-home-order'
 import { resolveRenderedTabStrip } from './strip/rendered-tab-strip'
 import type { TabPinOptions } from '@/store/slices/tabs/tabs-slice-contract'
-// Forca fork: a room pane's strip starts with its shared section.
-import {
-  RoomSharedSlotsContext,
-  roomSharedSlots,
-  useRoomSharedStrip
-} from '@/fleet/chat-rooms/use-room-shared-strip'
-import { sharedSlotIds } from '@/fleet/chat-rooms/shared-tabs-model'
-// Forca fork: a room pane's tabs carry their room tab id and the agent's "new" dot.
+// Forca fork: a room pane's tabs carry their room tab id, the agent's "new" dot and a shared mark.
 import { RoomTabSlotsContext, useRoomTabSlots } from '@/fleet/chat-rooms/room-tab-slots'
 
 const EMPTY_ROWS: readonly ClientHostedBrowserRow[] = []
@@ -146,14 +139,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     togglePinned,
     toggleTabViewMode: runtime.toggleTabViewMode
   })
-  const roomShared = useRoomSharedStrip(worktreeId, runtime.resolvedGroupId)
-  // Why a flag, not roomShared: sharing or folding must not hand every tab new slots.
-  const inRoomPane = roomShared !== null
-  const roomSharedSlotMap = useMemo(
-    () => (roomShared ? roomSharedSlots(sharedSlotIds(orderedItems, roomShared.sharedIds)) : null),
-    [orderedItems, roomShared]
-  )
-  const roomTabSlots = useRoomTabSlots(worktreeId, inRoomPane, orderedItems)
+  const roomTabSlots = useRoomTabSlots(worktreeId, runtime.resolvedGroupId, orderedItems)
   // Read here, not just where the rows render: the real tabs have to know when a row took over.
   const activeClientHostedBrowserRowId = useActiveClientHostedBrowserRowId({
     worktreeId,
@@ -217,17 +203,14 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
       surfaceRef,
       bot,
       sharedBot: sharedBot ? { ownerAgents, hostShells } : null,
-      botGroup,
-      roomShared
+      botGroup
     },
     t
   )
   return (
     <TabStripTooltipProvider>
-      {roomSharedSlotMap ? (
-        <RoomSharedSlotsContext.Provider value={roomSharedSlotMap}>
-          <RoomTabSlotsContext.Provider value={roomTabSlots}>{surface}</RoomTabSlotsContext.Provider>
-        </RoomSharedSlotsContext.Provider>
+      {roomTabSlots ? (
+        <RoomTabSlotsContext.Provider value={roomTabSlots}>{surface}</RoomTabSlotsContext.Provider>
       ) : (
         surface
       )}

@@ -5,7 +5,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners, useIsSharedTab } from './tab-owner-store'
 import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
-import { useRoomCount } from './use-room-shared-strip'
+import { useRoomCount } from './use-share-choice'
 
 /**
  * Forca fork: one small muted line above a shared tab's content in a room, so the person knows

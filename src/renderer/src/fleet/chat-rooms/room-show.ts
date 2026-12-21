@@ -8,11 +8,12 @@ import { arrangeChatRoom, currentChatRoomView } from './chat-room-actions'
 import { isChatRoomOn } from './chat-room-model'
 import { inAskedRoom, unhideRoomTabs, type RoomAsk } from './chat-room-new-tab'
 import { useChatRooms } from './chat-room-store'
+import { isChatTab } from './room-move-model'
 import { roomRightPanes } from './room-right-panes'
 import { canMoveTabIntoChat, moveTabIntoChat } from './room-move'
 import { shareTabWithAllRooms } from './shared-tab-actions'
 import { cuedPanes, cueSplitPartForRow } from './split-part-cue'
-import { roomOfOwnedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
+import { isSharedTab, roomOfOwnedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
@@ -33,11 +34,17 @@ function chatTabIdOf(worktreeId: string, chat: ChatKey): string | null {
  */
 export function roomOfTab(worktreeId: string, tabId: string): string | null {
   const tab = findTab(useAppStore.getState(), worktreeId, tabId)
-  if (!tab || chatKeyForTab(tab)) {
+  // Not chatKeyForTab: it gives every terminal a key, and a room's own terminal is not a chat.
+  if (!tab || isChatTab(tab, useChatRooms.getState())) {
+    return null
+  }
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  // A Tabs tab has no room: no need to work out the room on screen.
+  if (!owners.links[tabId] && !isSharedTab(owners, tabId)) {
     return null
   }
   const room = roomOfOwnedTab(
-    workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
+    owners,
     tabId,
     (chat) => isChatRoomOn(useChatRooms.getState(), chat),
     currentChatRoomView(worktreeId)?.chat ?? null

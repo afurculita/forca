@@ -259,7 +259,6 @@ export function setChatRoomMode(chat: ChatKey, on: boolean): void {
     (tab) => chatKeyForTab(tab) === chat
   )
   if (!on) {
-    rooms.setAllTabsFor(null)
     const right = found ? rooms.panes[found.worktreeId]?.right : undefined
     if (found && right) {
       // An empty right side goes; closeEmptyGroup keeps a pane that still has tabs and tells main.

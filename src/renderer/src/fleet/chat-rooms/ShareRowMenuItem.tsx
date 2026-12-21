@@ -1,15 +1,13 @@
 import { SquareStack } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useChatRooms } from './chat-room-store'
 import { giveSharedTabToRoom, shareTabWithAllRooms } from './shared-tab-actions'
-import { useChatTabOwner, useIsSharedTab } from './tab-owner-store'
-import { useChatRoomView } from './use-chat-room-view'
+import { useShareMenuChoice } from './use-share-choice'
 
 /**
- * Forca fork (fleet/plans/room-tree.md, step 4): in a sidebar row's menu, "Share with all rooms"
- * for a room's own tab, and "Give to this room" for a shared one while a room is on screen. The
- * tab strip's menu offered these before rooms lost their strip. Renders nothing otherwise.
+ * Forca fork (fleet/plans/rooms-simplify.md, step 7): in a sidebar row's menu, "Share with all
+ * rooms" for any tab, a room's or one from Tabs, and "Give to this room" for a shared one while a
+ * room is on screen. Renders nothing otherwise.
  */
 export function ShareRowMenuItem({
   worktreeId,
@@ -21,11 +19,7 @@ export function ShareRowMenuItem({
   onDone: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const shared = useIsSharedTab(worktreeId, tabId)
-  const owner = useChatTabOwner(worktreeId, tabId)
-  const ownerIsRoom = useChatRooms((s) => (owner ? s.rooms[owner.chat]?.on === true : false))
-  const roomOnScreen = useChatRoomView(worktreeId) !== null
-  const choice = shared ? (roomOnScreen ? 'give' : null) : ownerIsRoom ? 'share' : null
+  const choice = useShareMenuChoice(worktreeId, tabId)
   if (!choice) {
     return null
   }

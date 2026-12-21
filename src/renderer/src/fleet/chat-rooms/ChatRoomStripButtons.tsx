@@ -1,23 +1,18 @@
-import { Globe, LayoutGrid, Plus, SquareTerminal } from 'lucide-react'
+import { Globe, Plus, SquareTerminal } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { newChatRoomTab, roomAsk } from './chat-room-new-tab'
 import { RoomEmulatorMenuItem } from './RoomEmulatorMenuItem'
 import { openRoomEmulator } from './room-emulator'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
-import { useChatRooms } from './chat-room-store'
 import { RoomPaneButtons } from './RoomPaneButtons'
-import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView, useChatSideTabIds, useRoomRightPanes } from './use-chat-room-view'
-import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import type { ChatRoomView } from './chat-room-model'
 
 const ICON_BUTTON =
@@ -25,8 +20,8 @@ const ICON_BUTTON =
 
 /**
  * Strip-actions seam: the room's buttons at the end of each right-side pane's tab row
- * (fleet/plans/simple-screens.md, "Inside a room"). The first pane also gets the all-tabs button
- * with the tab count. Draws nothing in other panes.
+ * (fleet/plans/simple-screens.md, "Inside a room"). Draws nothing in other panes. (No all-tabs
+ * grid since rooms-simplify.md step 7: the sidebar is the list.)
  */
 export function ChatRoomStripButtons({
   worktreeId,
@@ -58,48 +53,12 @@ function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: stri
         groupId={groupId}
         viewTabId={activeTabId && shownIds.includes(activeTabId) ? activeTabId : null}
       />
-      {view.right === groupId ? <AllTabsButton view={view} /> : null}
       <RoomPaneButtons
         view={view}
         groupId={groupId}
         tabId={activeTabId && shownIds.includes(activeTabId) ? activeTabId : null}
       />
     </span>
-  )
-}
-
-/** A grid button with the tab count: opens the all-tabs view. Nothing when the room owns no tabs. */
-function AllTabsButton({ view }: { view: ChatRoomView }) {
-  const t = useTranslate()
-  const count = useChatOpenTabIds(view.worktreeId, view.chat).length
-  const open = useChatRooms((s) => s.allTabsFor === view.worktreeId)
-  if (count === 0) {
-    return null
-  }
-  const label = t('fleet.chatRooms.allTabs.open', 'See all tabs in this room')
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          data-chat-room-all-tabs-button=""
-          aria-label={label}
-          aria-pressed={open}
-          onClick={() => useChatRooms.getState().setAllTabsFor(open ? null : view.worktreeId)}
-          className={cn(
-            'flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
-            open && 'bg-accent text-foreground',
-            ROOM_FOCUS_RING
-          )}
-        >
-          <LayoutGrid aria-hidden className="size-3.5" />
-          {count}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={4}>
-        {open ? t('fleet.chatRooms.allTabs.close', 'Close (Esc)') : label}
-      </TooltipContent>
-    </Tooltip>
   )
 }
 

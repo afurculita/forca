@@ -1,9 +1,7 @@
 import { useMemo } from 'react'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { useChatRooms } from './chat-room-store'
-import type { ChatRoomView } from './chat-room-model'
-import { useChatOpenTabIds } from './tab-owner-store'
 import {
   useChatRoomView,
   useChatSideView,
@@ -13,13 +11,13 @@ import {
 import { ownPanesShown, screenDrawing, screenFromFocus } from './screen-model'
 import { screenPanesFrom } from './screen-state'
 import { useScreens } from './screen-store'
-import { ChatRoomAllTabs } from './ChatRoomAllTabs'
 import { ChatRoomEmptySide } from './ChatRoomEmptySide'
 
 /**
- * Overlay seam: the all-tabs view, or "Nothing open yet" for an empty room, over a room's right
- * pane (placed by its CSS anchor, like upstream's browser overlays). While the room's side is folded, a zero-size stand-in carries the
- * right pane's anchor, so pages and terminals still in that pane draw nowhere instead of over the chat.
+ * Overlay seam: "Nothing open yet" for an empty room, over a room's right pane (placed by its CSS
+ * anchor, like upstream's browser overlays). While the room's side is folded, a zero-size stand-in
+ * carries the right pane's anchor, so pages and terminals still in that pane draw nowhere instead
+ * of over the chat.
  * The same goes while the room's tabs are hidden (only the chat shows).
  */
 export function ChatRoomCoverLayer({
@@ -53,7 +51,7 @@ export function ChatRoomCoverLayer({
       </AnchoredCover>
     )
   }
-  return isVisible && view ? <ChatRoomCover view={view} /> : null
+  return null
 }
 
 /**
@@ -123,28 +121,4 @@ function FoldedSideAnchor({ groupId }: { groupId: string }): React.JSX.Element {
     [groupId]
   )
   return <div aria-hidden data-chat-room-folded={groupId} style={style} />
-}
-
-function ChatRoomCover({ view }: { view: ChatRoomView }): React.JSX.Element | null {
-  const owned = useChatOpenTabIds(view.worktreeId, view.chat)
-  const live = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => {
-    const tabs = byWorktree[view.worktreeId] ?? []
-    return owned.filter((id) => tabs.some((tab) => tab.id === id)).join('\0')
-  })
-  const liveIds = useMemo(() => (live ? live.split('\0') : []), [live])
-  const activeRight = useAppStoreKey(
-    'groupsByWorktree',
-    (groupsByWorktree) =>
-      groupsByWorktree[view.worktreeId]?.find((group) => group.id === view.right)?.activeTabId ??
-      null
-  )
-  const allTabs = useChatRooms((s) => s.allTabsFor === view.worktreeId)
-  if (!allTabs || liveIds.length === 0) {
-    return null
-  }
-  return (
-    <AnchoredCover groupId={view.right} kind="all-tabs">
-      <ChatRoomAllTabs view={view} tabIds={liveIds} activeTabId={activeRight} />
-    </AnchoredCover>
-  )
 }

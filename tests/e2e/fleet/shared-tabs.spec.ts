@@ -156,11 +156,11 @@ test('a shared page shows in every room, and giving it to one room takes it out 
   }
 })
 
-// Step 2: the shared section. Since room-tree step 4 it is the "Shared with all rooms" group at
-// the top of the room's sidebar tree: it shows once something is shared, a line above the content
+// Step 2: the "Shared with all rooms" group at the top of the room's sidebar tree. It shows once
+// something is shared, a shared tab carries a small mark in the tab row, a line above the content
 // says the view is shared, its header folds it to a count, and closing a shared page (✕ in the
 // pane's head) says "Closed in all rooms" with an Undo that brings it back shared.
-test('the shared section draws, folds, and closing a shared page can be undone', async ({
+test('the Shared group draws, folds, shared tabs carry a mark, and closing one can be undone', async ({
   electronApp,
   orcaPage
 }) => {
@@ -209,6 +209,11 @@ test('the shared section draws, folds, and closing a shared page can be undone',
     await expect(selectedRoomTab(head, ids[0])).toBeVisible()
     await expect(line).toBeVisible()
     await expect(line).toContainText('Shared with')
+    // The tab row has no shared section: the shared tab sits in the row with a small mark.
+    await expect(orcaPage.locator('[data-room-shared-head]')).toHaveCount(0)
+    await expect(
+      orcaPage.locator(`[data-tab-group-strip-id="${right}"] [data-room-shared]`)
+    ).toHaveCount(1)
     await tree.screenshot({ path: '/tmp/forca-shared-step2-one.png' })
 
     // Three shared pages.
@@ -282,7 +287,7 @@ async function dragRow(
 
 // Step 3: drag a room's sidebar row onto the Shared group to share it, and drag a shared row onto
 // a room's own rows to give it to that room.
-test('dragging a tab into the shared section shares it, and dragging it out gives it to the room', async ({
+test('dragging a sidebar row onto the Shared group shares it, and dragging it out gives it to the room', async ({
   electronApp,
   orcaPage
 }) => {
@@ -857,15 +862,11 @@ test('a part with a shared terminal shows in every room, and a room’s own part
     expect(await ptyId()).toBe(pty)
     await orcaPage.screenshot({ path: '/tmp/forca-shared-step7-room-b.png' })
 
-    // Room B adds its own bottom pane; room A does not show it.
+    // Room B's ⋯ menu now hides that part as its bottom pane, instead of adding another.
     await orcaPage.getByText('Room b is ready.').click()
-    const bottomB = await addBottomPane(orcaPage, chatB, worktreeId)
-    const belowB = paneHead(orcaPage, bottomB)
-    await expect(belowB).toBeVisible()
-    await show(chatA)
-    await expect(selectedRoomTab(belowA, dev)).toBeVisible()
-    await expect(belowB).toHaveCount(0)
-    await orcaPage.screenshot({ path: '/tmp/forca-shared-step7-both.png' })
+    await orcaPage.locator(`[data-chat-room-menu="${chatB.key}"]`).click()
+    await expect(orcaPage.getByRole('menuitem', { name: 'Hide bottom pane' })).toBeVisible()
+    await orcaPage.keyboard.press('Escape')
 
     // Nothing moved and no page loaded again through all of it.
     expect(await groupOfTab(orcaPage, worktreeId, dev)).toBe(bottomA)

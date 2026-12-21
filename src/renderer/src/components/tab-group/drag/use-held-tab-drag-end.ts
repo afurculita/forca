@@ -8,7 +8,6 @@ import type { TabGroupPanelGeometrySnapshot } from './tab-group-panel-split-targ
 import type { TabDragItemData } from './tab-drag-data'
 import { resolveSourceGroupRestoreOnDrop } from './tab-drag-preview-target'
 import { tryHoldMainOwnedTabDragDrop } from './tab-drag-drop-commit'
-import { applyRoomShareDrop } from '@/fleet/chat-rooms/room-share-drop'
 
 /** Safety cap if main's RPC neither replies nor rejects and the user does not interrupt. */
 const HELD_DRAG_END_SAFETY_CAP_MS = 10_000
@@ -70,9 +69,6 @@ export function useHeldTabDragEnd({
       if (!tabDragActiveRef.current) {
         return false
       }
-      // Forca fork: share or unshare a tab dropped into or out of a room pane's shared section.
-      // Runs again in onDragEnd when nothing is held; the second call finds nothing left to do.
-      applyRoomShareDrop(event, worktreeId)
       let settled = false
       let cleanupInterrupts = (): void => {}
       let heldResolved: { activeData: TabDragItemData; targetGroupId: string } | null = null

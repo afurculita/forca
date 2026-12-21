@@ -160,7 +160,6 @@ function layOutSplit(worktreeId: string, split: OutsideSplit, focus: SplitPart |
 }
 
 function showSplitOnScreen(worktreeId: string, split: OutsideSplit, focus: SplitPart | null) {
-  useChatRooms.getState().setAllTabsFor(null)
   if (useAppStore.getState().activeWorktreeId !== worktreeId) {
     activateAndRevealWorkspace(worktreeId)
   }

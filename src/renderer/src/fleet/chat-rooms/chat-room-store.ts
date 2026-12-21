@@ -13,8 +13,6 @@ import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms, withLastTab } from
 const STORAGE_KEY = 'forca.chatRooms.rooms.v1'
 
 type ChatRoomState = ChatRoomData & {
-  /** Window only: the workspace whose room shows the all-tabs view. */
-  allTabsFor: string | null
   /** Window only: chats the person turned into a room or a chat, saved entry or not. */
   decided: Partial<Record<ChatKey, true>>
   setOn: (chat: ChatKey, on: boolean) => void
@@ -31,7 +29,6 @@ type ChatRoomState = ChatRoomData & {
   /** The view the room started from: its top row, with the chat under it. */
   setRoot: (chat: ChatKey, tabId: string) => void
   setPanes: (worktreeId: string, panes: ChatRoomPanes) => void
-  setAllTabsFor: (worktreeId: string | null) => void
   /** The chat was deleted, or its terminal closed: its entry goes. */
   forget: (chat: ChatKey) => void
   prune: (
@@ -87,7 +84,6 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
   }
   return {
     ...saved.load(),
-    allTabsFor: null,
     decided: {},
     setOn: (chat, on) => {
       if (!get().decided[chat]) {
@@ -124,7 +120,6 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
       set({ panes: { ...get().panes, [worktreeId]: panes } })
       save()
     },
-    setAllTabsFor: (worktreeId) => set({ allTabsFor: worktreeId }),
     forget: (chat) => {
       if (!get().rooms[chat]) {
         return

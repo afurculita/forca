@@ -140,33 +140,8 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).not.toBe(before)
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toMatch(/^Page A[12]$/)
 
-    // The all-tabs view: every tab as a card, closed with Esc.
-    await orcaPage.locator('[data-chat-room-all-tabs-button]').click()
-    const allTabs = orcaPage.locator('[data-chat-room-all-tabs]')
-    await expect(allTabs).toBeVisible()
-    await expect(allTabs.locator('[data-chat-room-card]')).toHaveCount(2)
-    await orcaPage.screenshot({ path: '/tmp/forca-step3-alltabs.png' })
-    // Esc pressed outside the view (here on the room's tree button) is not the view's.
-    await barA.focus()
-    await orcaPage.keyboard.press('Escape')
-    await expect(allTabs).toBeVisible()
-    // Arrow keys move between cards; Enter in the search box opens the top match.
-    const search = allTabs.getByRole('textbox')
-    const cardButtons = allTabs.locator('[data-chat-room-card-button]')
-    await search.focus()
-    await search.press('ArrowDown')
-    await expect(cardButtons.first()).toBeFocused()
-    await orcaPage.keyboard.press('ArrowRight')
-    await expect(cardButtons.nth(1)).toBeFocused()
-    await search.fill('a2')
-    await search.press('Enter')
-    await expect(allTabs).toBeHidden()
-    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A2')
-    // Esc in the view closes it.
-    await orcaPage.locator('[data-chat-room-all-tabs-button]').click()
-    await expect(allTabs).toBeVisible()
-    await orcaPage.keyboard.press('Escape')
-    await expect(allTabs).toBeHidden()
+    // No all-tabs grid (rooms-simplify.md step 7): the sidebar is the list.
+    await expect(orcaPage.locator('[data-chat-room-all-tabs-button]')).toHaveCount(0)
     const pagesBefore = await guests(electronApp)
     const shownInA = await activeRightTitle(orcaPage, worktreeId, right)
 
@@ -214,8 +189,8 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     expect(await guests(electronApp)).toEqual(pagesBefore)
 
     // A page opened from a terminal in room A is room A's, not the terminal's.
-    await orcaPage.locator('[data-chat-room-all-tabs-button]').click()
-    await orcaPage.getByRole('button', { name: 'New terminal' }).click()
+    await orcaPage.locator(`[data-tab-group-strip-id="${right}"] [data-room-view-add]`).click()
+    await orcaPage.getByRole('menuitem', { name: 'New terminal', exact: true }).click()
     const activeRight = () =>
       orcaPage.evaluate(
         ({ id, right }) => {
