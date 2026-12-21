@@ -1,10 +1,18 @@
 import { useMemo } from 'react'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { useChatRooms } from './chat-room-store'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatOpenTabIds } from './tab-owner-store'
-import { useChatRoomView, useEmptyChatRoomSide, useFoldedChatSide } from './use-chat-room-view'
+import {
+  useChatRoomView,
+  useChatSideView,
+  useEmptyChatRoomSide,
+  useFoldedChatSide
+} from './use-chat-room-view'
+import { ownPanesShown, screenDrawing, screenFromFocus } from './screen-model'
+import { screenPanesFrom } from './screen-state'
+import { useScreens } from './screen-store'
 import { ChatRoomAllTabs } from './ChatRoomAllTabs'
 import { ChatRoomEmptySide } from './ChatRoomEmptySide'
 
@@ -27,6 +35,9 @@ export function ChatRoomCoverLayer({
   // "Hide the view" takes the right pane out of the layout; a cover anchored to it would land
   // over the chat, so the stand-in anchor keeps it (and the pane's pages) drawing nowhere.
   const hidden = useChatRooms((s) => s.sideOnly[worktreeId] === 'chat')
+  // While the screen shows the person's own panes, the room's right pane is not drawn, so its
+  // anchor is gone and the cover would fall back to a small box at the top left.
+  const emptyLeftOut = useIsLeftOutByOwnScreen(worktreeId, empty?.right)
   if (folded) {
     return <FoldedSideAnchor groupId={folded.right} />
   }
@@ -34,7 +45,7 @@ export function ChatRoomCoverLayer({
   if (hiddenRight) {
     return <FoldedSideAnchor groupId={hiddenRight} />
   }
-  if (isVisible && empty) {
+  if (isVisible && empty && !emptyLeftOut) {
     // Over the right pane, so another chat's page still in that pane stays out of sight.
     return (
       <AnchoredCover groupId={empty.right} kind="empty">
@@ -43,6 +54,32 @@ export function ChatRoomCoverLayer({
     )
   }
   return isVisible && view ? <ChatRoomCover view={view} /> : null
+}
+
+/**
+ * Whether the screen shows the person's own panes and leaves this room pane out, the same rule
+ * useChatRoomShownLayout draws by. Only then is the pane's anchor gone. A split, the room alone or
+ * the whole layout all keep the pane, so the cover must still hide other rooms' pages there.
+ */
+function useIsLeftOutByOwnScreen(worktreeId: string, groupId: string | undefined): boolean {
+  const side = useChatSideView(worktreeId)
+  const screen = useScreens((s) => s.screens[worktreeId])
+  return useAppStoreFields(['layoutByWorktree', 'activeGroupIdByWorktree'], (state) => {
+    if (!groupId || !side || screen?.kind === 'split') {
+      return false
+    }
+    const panes = screenPanesFrom(state.layoutByWorktree[worktreeId], {
+      left: side.left,
+      right: side.right,
+      chat: side.chat
+    })
+    const current = screen ?? screenFromFocus(panes, state.activeGroupIdByWorktree[worktreeId])
+    if (screenDrawing(current, panes) !== 'own') {
+      return false
+    }
+    const own = ownPanesShown(current, panes)
+    return own ? !own.includes(groupId) : panes.roomPanes.includes(groupId)
+  })
 }
 
 /** A cover placed over a pane's body by its CSS anchor, like upstream's browser overlays. */
