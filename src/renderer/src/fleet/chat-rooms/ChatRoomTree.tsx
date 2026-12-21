@@ -74,10 +74,7 @@ function showChatTab(worktreeId: string, chatTabId: string, tabId: string, room:
   // A row of a room in the split on screen: the split stays and the room's card gets the cue.
   cueSplitPartForRow(worktreeId, tabId)
   if (room) {
-    // A hidden view comes back when the person picks one.
-    if (useChatRooms.getState().sideOnly[worktreeId] === 'chat') {
-      useChatRooms.getState().setSideOnly(worktreeId, null)
-    }
+    // Hidden tabs come back when the person picks one (selectChatRoomTab).
     selectChatRoomTab(worktreeId, chatTabId, tabId)
     return
   }

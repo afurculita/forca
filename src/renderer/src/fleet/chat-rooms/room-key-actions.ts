@@ -79,15 +79,20 @@ export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
   return true
 }
 
-/** ⌘\: hides the room's view so only the chat shows, or shows it again. False outside a room. */
+/** ⌘\: hides the room's tabs so only its chat shows, or shows them again. False outside a room. */
 export function toggleFleetRoomView(): boolean {
   const view = roomOnScreen()
   if (!view) {
     return false
   }
-  const rooms = useChatRooms.getState()
-  rooms.setSideOnly(view.worktreeId, rooms.sideOnly[view.worktreeId] === 'chat' ? null : 'chat')
+  toggleRoomTabs(view.chat)
   return true
+}
+
+/** The room header's button and ⌘\: the room's tabs hide, or show again. */
+export function toggleRoomTabs(chat: ChatKey): void {
+  const rooms = useChatRooms.getState()
+  rooms.setTabsHidden(chat, rooms.rooms[chat]?.tabsHidden !== true)
 }
 
 /**
@@ -157,22 +162,4 @@ export function registerRoomHistory(): () => void {
     ['groupsByWorktree', 'activeWorktreeId', 'browserTabsByWorktree'],
     recordShownView
   )
-}
-
-/**
- * Close seam: closing the view on screen in a room shows its parent first, when the parent is still
- * open (fleet/plans/room-tree.md: "Closing a view … puts focus on its parent"). The view then closes
- * off screen, so the pane does not jump to its neighbour.
- */
-export function showRoomParentBeforeClose(worktreeId: string, tabId: string): void {
-  const view = currentChatRoomView(worktreeId)
-  const state = useAppStore.getState()
-  if (!view || shownInRoom(state, view) !== tabId) {
-    return
-  }
-  const link = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links[tabId]
-  const parent = link?.chat === view.chat ? link.from : undefined
-  if (parent && liveTabIds(state, worktreeId).has(parent)) {
-    selectChatRoomTab(worktreeId, view.chatTabId, parent)
-  }
 }

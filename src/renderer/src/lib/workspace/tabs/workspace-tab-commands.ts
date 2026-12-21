@@ -31,7 +31,7 @@ import { isBotChatTab } from '@/lib/bots/workspaces/bot-workspace'
 import { displayedTabNavOrder } from '@/lib/workspace/tabs/order/bot-home-tab-order'
 import { reorderTabInGroup } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
-import { showRoomParentBeforeClose } from '@/fleet/chat-rooms/room-key-actions'
+import { closeRoomTab } from '@/fleet/chat-rooms/room-tab-close'
 import { stepSidebarTab } from '@/fleet/no-tab-strip/sidebar-tab-step'
 
 export type WorkspaceTabTarget =
@@ -240,18 +240,18 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
       command.bulk || command.skipEmptyCheck
         ? undefined
         : captureWorkspaceEmptiedReaction(target.worktreeId)
-    const close = (pinConfirmed = false) => {
-      // Forca fork: in a room, the closed view's parent shows first (fleet/plans/room-tree.md).
-      if (!command.bulk) {
-        showRoomParentBeforeClose(target.worktreeId, tab.id)
-      }
+    const closeItem = (pinConfirmed = false) =>
       commands.closeItem(tab.id, {
         whenEmptied,
         skipRunningProcessConfirm: command.bulk,
         beforeClose: command.beforeClose,
         pinConfirmed
       })
-    }
+    // Forca fork: one close path (rooms-simplify.md step 1): a neighbour shows, a shared terminal asks.
+    const close = (pinConfirmed = false) =>
+      command.bulk
+        ? closeItem(pinConfirmed)
+        : closeRoomTab(target.worktreeId, tab.id, () => closeItem(pinConfirmed))
     if (tab.contentType === 'terminal' || command.bulk) {
       close()
     } else {

@@ -41,7 +41,6 @@ import {
 import { sharedSlotIds } from '@/fleet/chat-rooms/shared-tabs-model'
 // Forca fork: a room pane's tabs carry their room tab id and the agent's "new" dot.
 import { RoomTabSlotsContext, useRoomTabSlots } from '@/fleet/chat-rooms/room-tab-slots'
-import { withSharedCloseToast } from '@/fleet/chat-rooms/shared-tab-close'
 
 const EMPTY_ROWS: readonly ClientHostedBrowserRow[] = []
 const itemIdOf = (item: TabBarItem): string => item.id
@@ -140,7 +139,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     }
     runtime.pinTab(item.unifiedTabId, opts)
   }
-  const baseItemActions = useTabBarItemActions({
+  const itemActions = useTabBarItemActions({
     props,
     orderedItems,
     pinnedHomeId,
@@ -148,13 +147,8 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     toggleTabViewMode: runtime.toggleTabViewMode
   })
   const roomShared = useRoomSharedStrip(worktreeId, runtime.resolvedGroupId)
-  // Why a flag, not roomShared: sharing or folding must not hand every tab new actions.
+  // Why a flag, not roomShared: sharing or folding must not hand every tab new slots.
   const inRoomPane = roomShared !== null
-  const itemActions = useMemo(
-    () =>
-      withSharedCloseToast(baseItemActions, worktreeId, runtime.unifiedTabByVisibleId, inRoomPane),
-    [baseItemActions, inRoomPane, runtime.unifiedTabByVisibleId, worktreeId]
-  )
   const roomSharedSlotMap = useMemo(
     () => (roomShared ? roomSharedSlots(sharedSlotIds(orderedItems, roomShared.sharedIds)) : null),
     [orderedItems, roomShared]

@@ -22,9 +22,9 @@ export function useOnScreenTabIds(worktreeId: string): ReadonlySet<string> {
   const split = useScreenSplit(worktreeId, screen?.kind === 'split' ? screen.id : null)
   const layout = useAppStoreKey('layoutByWorktree', (all) => all[worktreeId])
   const roomHidden = useRoomHiddenPanes(worktreeId, side, layout ?? EMPTY_LAYOUT)
-  // "Hide the view" (⌘\): the room's right side is out of the layout, so its tabs are not on
+  // The room's tabs hidden (⌘\): its right side is out of the layout, so its tabs are not on
   // screen and their rows must not light up (only the chat shows).
-  const viewHidden = useChatRooms((s) => !!side?.room && s.sideOnly[worktreeId] === 'chat')
+  const viewHidden = useChatRooms((s) => !!side?.room && s.rooms[side.chat]?.tabsHidden === true)
   const rightPanes = useRoomRightPanes(worktreeId, side)
   const hidden = useMemo(
     () => (viewHidden ? new Set([...roomHidden, ...rightPanes]) : roomHidden),

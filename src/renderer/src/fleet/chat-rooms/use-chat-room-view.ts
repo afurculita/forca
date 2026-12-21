@@ -22,7 +22,6 @@ import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { useSharedSectionFolded } from './shared-strip-fold-store'
 import { stripTabIds } from './shared-tabs-model'
-import { useTabChat } from '../tab-chat/tab-chat-store'
 import { dropRoomChatPane } from '../tab-chat/room-float-model'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
@@ -187,7 +186,8 @@ export function useChatRoomShownLayout(
     (groups) => groups[worktreeId],
     undefined
   )
-  const sideOnly = useChatRooms((s) => (room ? (s.sideOnly[worktreeId] ?? null) : null))
+  // The room's tabs hidden (⌘\): only its chat shows.
+  const tabsHidden = useChatRooms((s) => (room ? s.rooms[room.chat]?.tabsHidden === true : false))
   const onlyLeft = room?.left
   const onlyRight = room?.right
   const left = folded?.left
@@ -198,7 +198,7 @@ export function useChatRoomShownLayout(
   const roomRight = side?.right
   const roomChat = side?.chat
   // Forca fork: a room chat folded into the floating tab chat leaves its pane out.
-  const floating = useTabChat((s) => (room ? s.floating[room.chat] === true : false))
+  const floating = useChatRooms((s) => (room ? s.rooms[room.chat]?.floating === true : false))
   const floatLeft = floating ? room?.left : undefined
   const floatRight = floating ? room?.right : undefined
   // Forca fork: the chat on screen draws only its own splits (and not its folded bottom pane);
@@ -223,7 +223,7 @@ export function useChatRoomShownLayout(
         room: roomPanes,
         split,
         groupOfTab: (tabId) => splitTabPanes.get(tabId),
-        roomSide: floatLeft ? 'view' : sideOnly
+        roomSide: floatLeft ? 'view' : tabsHidden ? 'chat' : null
       })
       if (cards) {
         return cards
@@ -250,15 +250,10 @@ export function useChatRoomShownLayout(
       return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
     }
     const result = shown()
-    // fleet/plans/room-tree.md step 4: the room shows only its chat, or only its view.
-    if (sideOnly && onlyLeft && onlyRight) {
-      const panes = { left: onlyLeft, right: onlyRight }
+    if (tabsHidden && onlyLeft && onlyRight) {
       return {
         ...result,
-        layout:
-          sideOnly === 'chat'
-            ? foldRoomSplit(result.layout, panes)
-            : dropRoomChatPane(result.layout, panes)
+        layout: foldRoomSplit(result.layout, { left: onlyLeft, right: onlyRight })
       }
     }
     return floatLeft && floatRight
@@ -279,7 +274,7 @@ export function useChatRoomShownLayout(
     roomChat,
     floatLeft,
     floatRight,
-    sideOnly,
+    tabsHidden,
     onlyLeft,
     onlyRight,
     split,

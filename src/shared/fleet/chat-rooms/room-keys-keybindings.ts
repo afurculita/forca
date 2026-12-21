@@ -47,7 +47,7 @@ export const FLEET_ROOM_KEYBINDINGS: readonly KeybindingDefinition[] = [
     'history',
     'next'
   ]),
-  roomKey('fleet.room.toggleView', 'Hide or show the room’s view', 'Mod+Backslash', [
+  roomKey('fleet.room.toggleView', 'Hide or show the room’s tabs', 'Mod+Backslash', [
     'hide',
     'show',
     'toggle',

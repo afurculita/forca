@@ -2,6 +2,7 @@ import { useTabChat } from './tab-chat-store'
 import { TabChatWindow } from './TabChatWindow'
 import { RoomFloatWindow } from './RoomFloatWindow'
 import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
+import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { TerminalApprovalBars } from './TerminalApprovalBar'
 import { RootAskBars } from './RootAskBars'
 import { RoomMapLayer } from '../chat-rooms/RoomMap'
@@ -23,7 +24,8 @@ export function TabChatLayer({
 }): React.JSX.Element | null {
   const open = useTabChat((s) => (s.open?.worktreeId === worktreeId ? s.open : null))
   const room = useChatRoomView(worktreeId)
-  const floating = useTabChat((s) => (room ? s.floating[room.chat] === true : false))
+  // Saved with the room (chat-room-store.ts), so a room comes back floating as it was left.
+  const floating = useChatRooms((s) => (room ? s.rooms[room.chat]?.floating === true : false))
   if (!isVisible) {
     return null
   }

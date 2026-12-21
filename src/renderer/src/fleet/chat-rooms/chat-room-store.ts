@@ -8,12 +8,9 @@ import {
   type ChatRoomPanes
 } from './chat-room-model'
 import type { ChatKey } from './tab-owner-model'
-import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms } from './chat-room-saved'
+import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms, withLastTab } from './chat-room-saved'
 
 const STORAGE_KEY = 'forca.chatRooms.rooms.v1'
-
-/** Which side of a room shows alone: the chat, or the view on the right. */
-export type RoomSideOnly = 'chat' | 'view'
 
 type ChatRoomState = ChatRoomData & {
   /** Window only: the workspace whose room shows the all-tabs view. */
@@ -23,15 +20,14 @@ type ChatRoomState = ChatRoomData & {
   setMapFor: (worktreeId: string | null) => void
   /** Window only: chats the person turned into a room or a chat, saved entry or not. */
   decided: Partial<Record<ChatKey, true>>
-  /**
-   * Window only: workspaces whose room shows one side alone: the chat (its view hidden) or the
-   * view (filling the room's space). fleet/plans/room-tree.md, step 4.
-   */
-  sideOnly: Partial<Record<string, RoomSideOnly>>
-  setSideOnly: (worktreeId: string, side: RoomSideOnly | null) => void
   setOn: (chat: ChatKey, on: boolean) => void
   setRatio: (chat: ChatKey, ratio: number) => void
-  setLastTab: (chat: ChatKey, tabId: string) => void
+  /** The room shows `tabId`; it replaces the last tab of its part (`samePart`). */
+  setLastTab: (chat: ChatKey, tabId: string, samePart?: (id: string) => boolean) => void
+  /** Hides the room's tabs (only its chat shows), or shows them. The chat stops floating. */
+  setTabsHidden: (chat: ChatKey, hidden: boolean) => void
+  /** The room's chat floats over its tabs, or goes back to its pane. Hidden tabs show again. */
+  setFloating: (chat: ChatKey, on: boolean) => void
   setTreeOpen: (chat: ChatKey, open: boolean) => void
   /** The view the room started from: its top row, with the chat under it. */
   setRoot: (chat: ChatKey, tabId: string) => void
@@ -45,6 +41,19 @@ type ChatRoomState = ChatRoomData & {
   ) => void
 }
 
+function sameRoomEntry(a: ChatRoomEntry, b: ChatRoomEntry): boolean {
+  return (
+    a.on === b.on &&
+    a.ratio === b.ratio &&
+    a.treeOpen === b.treeOpen &&
+    a.rootTabId === b.rootTabId &&
+    a.tabsHidden === b.tabsHidden &&
+    a.floating === b.floating &&
+    a.lastTabs.length === b.lastTabs.length &&
+    a.lastTabs.every((id, index) => id === b.lastTabs[index])
+  )
+}
+
 // One entry per room and per workspace's panes, so windows saving at once keep each other's.
 const saved = createSharedLocalJson({
   key: STORAGE_KEY,
@@ -53,7 +62,10 @@ const saved = createSharedLocalJson({
   delayMs: 300
 })
 
-/** Forca fork: which chats are rooms, each room's width and last tab, kept in localStorage. */
+/**
+ * Forca fork: one saved entry per room (rooms-simplify.md step 1): whether it is a room, its width,
+ * its last tab per part, and whether its tabs are hidden or its chat floats. Kept in localStorage.
+ */
 export const useChatRooms = create<ChatRoomState>((set, get) => {
   const save = saved.save
   const updateRoom = (chat: ChatKey, change: (entry: ChatRoomEntry) => ChatRoomEntry): void => {
@@ -61,14 +73,7 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     const current = saved ?? { ...newChatRoomEntry(), on: false }
     const next = change(current)
     const blank = isBlankRoomEntry(next)
-    if (
-      next.on === current.on &&
-      next.ratio === current.ratio &&
-      next.lastTabId === current.lastTabId &&
-      next.treeOpen === current.treeOpen &&
-      next.rootTabId === current.rootTabId &&
-      (saved ? !blank : blank)
-    ) {
+    if (sameRoomEntry(next, current) && (saved ? !blank : blank)) {
       return
     }
     const rooms = { ...get().rooms }
@@ -86,19 +91,6 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     mapFor: null,
     setMapFor: (worktreeId) => set({ mapFor: worktreeId }),
     decided: {},
-    sideOnly: {},
-    setSideOnly: (worktreeId, side) => {
-      if ((get().sideOnly[worktreeId] ?? null) === side) {
-        return
-      }
-      const sideOnly = { ...get().sideOnly }
-      if (side) {
-        sideOnly[worktreeId] = side
-      } else {
-        delete sideOnly[worktreeId]
-      }
-      set({ sideOnly })
-    },
     setOn: (chat, on) => {
       if (!get().decided[chat]) {
         set({ decided: { ...get().decided, [chat]: true } })
@@ -107,7 +99,19 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     },
     setRatio: (chat, ratio) =>
       updateRoom(chat, (entry) => ({ ...entry, ratio: clampRoomRatio(ratio) })),
-    setLastTab: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, lastTabId: tabId })),
+    setLastTab: (chat, tabId, samePart) =>
+      updateRoom(chat, (entry) => ({
+        ...entry,
+        lastTabs: withLastTab(entry.lastTabs, tabId, samePart)
+      })),
+    setTabsHidden: (chat, hidden) =>
+      updateRoom(chat, ({ tabsHidden: _was, floating, ...entry }) =>
+        hidden ? { ...entry, tabsHidden: true } : { ...entry, ...(floating ? { floating } : {}) }
+      ),
+    setFloating: (chat, on) =>
+      updateRoom(chat, ({ floating: _was, tabsHidden, ...entry }) =>
+        on ? { ...entry, floating: true } : { ...entry, ...(tabsHidden ? { tabsHidden } : {}) }
+      ),
     setRoot: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, rootTabId: tabId })),
     setTreeOpen: (chat, open) => updateRoom(chat, (entry) => ({ ...entry, treeOpen: open })),
     setPanes: (worktreeId, panes) => {

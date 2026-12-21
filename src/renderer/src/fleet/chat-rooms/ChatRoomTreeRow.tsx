@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { inAskedRoom, newChatRoomTab, type RoomAsk } from './chat-room-new-tab'
-import { closeTabWithSharedToast } from './shared-tab-close'
+import { closeChipTab } from './chat-chips-actions'
 import { useTabRunning } from './chat-room-status'
 import { KIND_ICONS } from './tab-kind-icons'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
@@ -195,7 +195,7 @@ export function ChatRoomTreeRow({
           type="button"
           data-chat-room-tree-close={tab.id}
           aria-label={t('fleet.chatRooms.tree.close', 'Close')}
-          onClick={() => closeTabWithSharedToast(tab.worktreeId, tab.id)}
+          onClick={() => closeChipTab(tab.worktreeId, tab.id)}
           className={TAB_ROW_BUTTON}
         >
           <X className="size-3.5" />

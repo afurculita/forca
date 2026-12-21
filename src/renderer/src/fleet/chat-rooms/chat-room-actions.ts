@@ -18,6 +18,7 @@ import {
   type ChatRoomView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { lastTabAmong } from './chat-room-saved'
 import { roomRightPanes } from './room-right-panes'
 import { isPaneHiddenByScreen, isRoomOnScreen, settleScreenAfterArrange } from './screen-state'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
@@ -95,9 +96,10 @@ export function applyRoomRatio(worktreeId: string, chat: ChatKey, panes: ChatRoo
 }
 
 /**
- * Shows the side of the chat in the left room pane: its last-used tab on the right and, for a
- * room, its width and the chat focused. Called when another chat comes on screen there, so both
- * sides swap together.
+ * Shows the side of the chat in the left room pane: in each part, the tab it showed last there
+ * (its own or a shared one), else its newest own tab, else a shared one; and, for a room, its width
+ * and the chat focused. Called when another chat comes on screen there, so both sides swap
+ * together.
  */
 export function showChatRoomSide(worktreeId: string): void {
   const view = chatSideView(useAppStore.getState(), useChatRooms.getState(), worktreeId)
@@ -105,22 +107,29 @@ export function showChatRoomSide(worktreeId: string): void {
     return
   }
   const state = useAppStore.getState()
-  const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
-  const ids = roomTabIds(worktreeId, view.chat, view.right).filter((id) =>
-    right?.tabOrder.includes(id)
-  )
-  // With none of its own, a shared tab comes up.
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
-  const shown = chatSideTabIds({
-    order: right?.tabOrder ?? [],
-    links: owners.links,
-    shared: owners.shared,
-    chat: view.chat
-  })
-  const last = useChatRooms.getState().rooms[view.chat]?.lastTabId
-  const target = last && ids.includes(last) ? last : (ids.at(-1) ?? shown.at(-1) ?? null)
-  if (target && right?.activeTabId !== target) {
-    useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
+  const entry = useChatRooms.getState().rooms[view.chat]
+  const own = roomTabIds(worktreeId, view.chat, view.right)
+  // The main right pane last, so it is the one selected when the parts are drawn.
+  const parts = roomRightPanes(state.layoutByWorktree[worktreeId], view)
+  for (const paneId of [...parts.filter((id) => id !== view.right), view.right]) {
+    const pane = useAppStore
+      .getState()
+      .groupsByWorktree[worktreeId]?.find((group) => group.id === paneId)
+    const shown = chatSideTabIds({
+      order: pane?.tabOrder ?? [],
+      links: owners.links,
+      shared: owners.shared,
+      chat: view.chat
+    })
+    const last = lastTabAmong(entry, shown)
+    const target =
+      paneId === view.right
+        ? (last ?? own.findLast((id) => shown.includes(id)) ?? shown.at(-1) ?? null)
+        : last
+    if (target && pane?.activeTabId !== target) {
+      useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
+    }
   }
   if (!view.room) {
     return
@@ -267,10 +276,18 @@ export function setChatRoomMode(chat: ChatKey, on: boolean): void {
 /** Shows a room's tab from the tree: the room comes on screen first when it is not. */
 export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: string): void {
   const state = useAppStore.getState()
-  useChatRooms.getState().setAllTabsFor(null)
+  const rooms = useChatRooms.getState()
+  rooms.setAllTabsFor(null)
   if (state.activeWorktreeId !== worktreeId) {
     activateAndRevealWorkspace(worktreeId)
   }
+  const chatTab = findTab(state, worktreeId, chatTabId)
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (!chat) {
+    return
+  }
+  // Picking one of its tabs shows the room's hidden tabs again.
+  rooms.setTabsHidden(chat, false)
   const view = currentChatRoomView(worktreeId)
   const groupId = findTab(state, worktreeId, tabId)?.groupId
   // A tab already in one of the room's right-side panes is selected where it is.
@@ -283,16 +300,10 @@ export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: 
     return
   }
   // The room comes on screen (or gathers its tabs) and then shows this tab, its last-used one.
-  const chatTab = findTab(state, worktreeId, chatTabId)
-  const chat = chatTab ? chatKeyForTab(chatTab) : null
-  if (!chat) {
-    return
-  }
-  // The room's main right pane remembers its last tab; a tab in another part is selected there.
+  // Remembered as its part's last tab: where it sits, or the main right pane it moves to.
   const parts = view ? roomRightPanes(state.layoutByWorktree[worktreeId], view) : ([] as string[])
-  if (!groupId || !parts.includes(groupId) || groupId === view?.right) {
-    useChatRooms.getState().setLastTab(chat, tabId)
-  }
+  const part = groupId && parts.includes(groupId) ? groupId : rooms.panes[worktreeId]?.right
+  rooms.setLastTab(chat, tabId, (id) => findTab(state, worktreeId, id)?.groupId === part)
   arrangeChatRoom(worktreeId, chatTabId, { select: tabId })
 }
 

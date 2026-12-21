@@ -18,13 +18,14 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { lastTabAmong } from './chat-room-saved'
 import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
 import { layOutNewChats, settleScreens } from './screen-watch'
 import { moveLooseTabsOutOfRoom } from './room-move'
 import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
-import { chatClosedTabs, chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
+import { chatClosedTabs, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 
@@ -58,7 +59,6 @@ function keepOwnSide(
   const rooms = useChatRooms.getState()
   const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === paneId)
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
-  const ownIds = chatOpenTabIds(owners, view.chat)
   const was = previous.groupsByWorktree[worktreeId]?.find((group) => group.id === paneId)
   const shownIn = (order: readonly string[] | undefined): string[] =>
     chatSideTabIds({
@@ -70,10 +70,10 @@ function keepOwnSide(
   const shownIds = shownIn(right?.tabOrder)
   const isShown = (id: string | null | undefined): id is string => !!id && shownIds.includes(id)
   const active = right?.activeTabId
-  // The main right pane is every room's, so it remembers each room's tab there. Other parts are
-  // the room's own and keep their selected tab by themselves.
-  if (paneId === view.right && active && ownIds.includes(active)) {
-    rooms.setLastTab(view.chat, active)
+  // Each part remembers the room's tab it shows, its own or a shared one, so the room comes back
+  // as it was left (rooms-simplify.md rule 6).
+  if (isShown(active)) {
+    rooms.setLastTab(view.chat, active, (id) => right?.tabOrder.includes(id) === true)
   }
   if (shownIds.length === 0) {
     if (state.activeGroupIdByWorktree[worktreeId] === paneId) {
@@ -89,16 +89,20 @@ function keepOwnSide(
     !!left &&
     (shownIn(was?.tabOrder).includes(left) ||
       chatClosedTabs(owners, view.chat).some((entry) => entry.tabId === left))
-  if (isShown(active) || !leftShown) {
+  // A closed tab gives way to its neighbour in the part (rooms-simplify.md rule 5), not to the
+  // tab upstream picks (the last one used): also for a terminal's ⌘W, which closes it its own way.
+  const closed =
+    !!left && !(state.unifiedTabsByWorktree[worktreeId] ?? []).some((t) => t.id === left)
+  if (!leftShown || (isShown(active) && !closed)) {
     return
   }
   const target = pickOwnSideTab({
     previousOrder: was?.tabOrder ?? [],
     previousActive: was?.activeTabId ?? null,
     own: (right?.tabOrder ?? []).filter(isShown),
-    lastTabId: rooms.rooms[view.chat]?.lastTabId ?? null
+    lastTabId: lastTabAmong(rooms.rooms[view.chat], shownIds)
   })
-  if (target) {
+  if (target && target !== active) {
     queueMicrotask(() =>
       useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
     )
