@@ -145,7 +145,7 @@ type CompactAgentRowProps = {
   hideIdentityIcon?: boolean
   cacheTimerActive?: boolean
   isUnvisited?: boolean
-  // Forca fork (fleet/SEAMS.md): drop the agent's last words from the line, and show extras beside it.
+  // Forca fork (fleet/SEAMS.md): drop the agent's last words from the line (and its name tooltip), and show extras beside it.
   hideStatusText?: boolean
   extras?: React.ReactNode
 }
@@ -251,7 +251,8 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const line = (
     <span
       className={cn('min-w-0 flex-1 truncate', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
-      title={sendTargetDisabledReason ? undefined : rowTitle}
+      // Forca fork: a chat's own row has a hover card with its name, so no browser tooltip.
+      title={sendTargetDisabledReason || hideStatusText ? undefined : rowTitle}
     >
       <span className={leadClassName}>{shownNode(leadingText)}</span>
       {trailingText && (
