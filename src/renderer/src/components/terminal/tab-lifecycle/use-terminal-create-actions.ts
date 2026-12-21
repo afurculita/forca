@@ -7,6 +7,11 @@ import { createWebRuntimeSessionBrowserTab } from '@/runtime/browser/creation/we
 import { createWebRuntimeSessionTerminal } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-creation'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { openMobileEmulatorTab } from '@/lib/simulator/launch/open-mobile-emulator-tab'
+import {
+  ensureSimulatorTab,
+  getSimulatorTabForWorktree
+} from '@/lib/simulator/tabs/ensure-simulator-tab'
+import { showOpenEmulator } from '@/fleet/chat-rooms/room-emulator'
 import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
 import {
   buildDuplicatedBrowserTabOptions,
@@ -81,6 +86,13 @@ export function useTerminalCreateActions(controller: TerminalColdActivationContr
     const targetGroupId =
       useAppStore.getState().activeGroupIdByWorktree[activeWorktreeId] ??
       useAppStore.getState().groupsByWorktree[activeWorktreeId]?.[0]?.id
+    if (getSimulatorTabForWorktree(activeWorktreeId)) {
+      // Forca fork: shown where it lives, in its room (fleet/chat-rooms/room-emulator.ts).
+      if (!showOpenEmulator(activeWorktreeId, targetGroupId ?? '')) {
+        void ensureSimulatorTab(activeWorktreeId, { surfacePane: true })
+      }
+      return
+    }
     void openMobileEmulatorTab(activeWorktreeId, {
       placement: 'rightSplit',
       targetGroupId: targetGroupId ?? undefined

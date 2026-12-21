@@ -30,6 +30,7 @@ import {
   recordWebSessionFocusIntent,
   resolveWebSessionVisibleTabId
 } from '@/runtime/web-session-tabs-sync/navigation/web-session-focus-intent'
+import { showRoomTerminal } from '@/fleet/chat-rooms/room-show'
 
 /** A launched chat's listing can trail its focus request; follow it then, unless the user picked a tab meanwhile. */
 function focusChatWhenListed(worktreeId: string, hostTabId: string): void {
@@ -204,6 +205,8 @@ export function registerTerminalUiRoutingIpcBridge(unsubs: (() => void)[]): void
         revealWorkspaceSurface(store, worktreeId)
         store.setActiveTab(tabId)
         if (ackPaneKeyOnSuccess || flashFocusedPane || scrollToBottomIfOutputSinceLastView) {
+          // Forca fork: a notification click shows a room's terminal in its room (room-show.ts).
+          showRoomTerminal(worktreeId, tabId)
           activateTabAndFocusPane(tabId, leafId ?? null, {
             ...(ackPaneKeyOnSuccess ? { ackPaneKeyOnSuccess } : {}),
             ...(flashFocusedPane ? { flashFocusedPane: true } : {}),
