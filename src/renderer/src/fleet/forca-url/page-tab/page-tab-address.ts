@@ -43,10 +43,19 @@ export function showPageTabAddress(pageId: string, url: string): void {
  * Closes the tab that shows this page. A close asked from outside the tab (Escape typed in the
  * terminal next to it) is ignored: the page's Escape handlers listen on the whole window.
  */
+function isShown(element: Element): boolean {
+  return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'
+}
+
 export function closePageTab(pageId: string): void {
   const root = document.querySelector(`[data-forca-page-tab-id="${CSS.escape(pageId)}"]`)
   const focused = document.activeElement
   if (root && focused && focused !== document.body && !root.contains(focused)) {
+    return
+  }
+  // Why: a page tab out of sight (another tab in front) keeps its page mounted, and its Escape
+  // handler still hears Escape when nothing has the focus; only the tab on screen closes (FOR-433).
+  if (root && !isShown(root)) {
     return
   }
   const page = findBrowserPage(pageId)

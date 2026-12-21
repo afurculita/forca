@@ -115,7 +115,7 @@ export function runForcaRow(
 ): boolean {
   const { row } = option
   if (row.kind === 'go') {
-    if (!row.valid || !goToTypedForcaAddress(row.url)) {
+    if (!row.valid || !goToTypedForcaAddress(row.url, { files: true })) {
       return false
     }
     entry.onDidOpenEntry?.()
