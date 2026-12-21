@@ -163,18 +163,14 @@ export function commandBoxPresentation(
       return {
         ...ask,
         // Marks the row for ⌘Enter, which sends from the first "Ask" row.
-        icon: <span data-command-box-ask="">{ask.icon}</span>,
+        icon: <span data-command-box-ask="agent">{ask.icon}</span>,
         detail: flatComposerText(useCommandBoxComposer.getState().text.trim()),
         showDetail: true
       }
     }
     case 'send-chat':
       return {
-        icon: (
-          <span data-command-box-ask="">
-            <MessageSquare className={ICON} aria-hidden="true" />
-          </span>
-        ),
+        icon: <MessageSquare className={ICON} aria-hidden="true" />,
         label: t('fleet.commandBox.row.sendTo', 'Send to {{name}}', { name: row.chat.name }),
         detail: stripChatMention(
           flatComposerText(useCommandBoxComposer.getState().text),
@@ -184,11 +180,7 @@ export function commandBoxPresentation(
       }
     case 'ask-room':
       return {
-        icon: (
-          <span data-command-box-ask="">
-            <MessagesSquare className={ICON} aria-hidden="true" />
-          </span>
-        ),
+        icon: <MessagesSquare className={ICON} aria-hidden="true" />,
         label: t('fleet.commandBox.row.askRoom', 'Ask in this room'),
         detail:
           row.target.kind === 'chat'

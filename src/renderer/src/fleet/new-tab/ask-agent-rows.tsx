@@ -105,7 +105,7 @@ export function askAgentPresentation(option: TabAgentLaunchOption): {
     detail: option.setup?.prompt ?? '',
     // The mark lets ⌃Enter find the first "Ask" row (start-box-keys.ts).
     icon: (
-      <span data-command-box-ask="" className="contents">
+      <span data-command-box-ask="agent" className="contents">
         <AgentIcon agent={option.agent} size={16} />
       </span>
     ),

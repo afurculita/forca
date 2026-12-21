@@ -22,6 +22,7 @@ import { askInRoom, sendToChat } from './command-box-targets'
 import { stripChatMention } from './command-box-target-model'
 import { forcaGoRows, startBoxText } from './command-box-go'
 import { goToTypedForcaAddress } from '../forca-url/go/typed-forca-address'
+import { closeStartBox } from '../start-box/start-box-store'
 
 export function useForcaEntryRows(
   rows: ActiveOption[],
@@ -68,6 +69,8 @@ function settle(
   const done = (ok: boolean): boolean => {
     if (ok) {
       onDidOpenEntry?.()
+      // The menu's own close can miss a box picked from in its first moments; close it here too.
+      closeStartBox()
     }
     return ok
   }

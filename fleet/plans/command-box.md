@@ -54,6 +54,11 @@ edit and hide them. A space can add its own.
   2. "Send to ‹chat›", only when a chat is @-mentioned, and only when picked
   3. "Ask in this room", only for a page, file or terminal with no chat yet (a new chat)
   4. "Solved before": matching memory lessons and past rooms, when it's a question
+- **Enter never does nothing.** Starting a chat fast is the box's first job. Enter on a message
+  starts a new chat with the default agent at once, even when the list is not ready: agents still
+  loading, no row selected yet, or a launch still pending. Only arrowing to another row first
+  makes Enter run that row. A short word waits about half a second for its match, then starts a
+  chat too. A second Enter on the same text makes no second chat.
 
 ### Room context
 
