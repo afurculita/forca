@@ -1,4 +1,5 @@
-import { ArrowRight, X } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -6,28 +7,35 @@ import { translate } from '@/i18n/i18n'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { returnMessageToComposer } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-hand-back'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
-import type { NextStepAction } from '../../../../shared/fleet/next-steps/next-steps-prompt'
-import { setNextStepsEntry, useNextStepsChat, type NextStepsChat } from './next-steps-store'
+import { combinedNextSteps } from '../../../../shared/fleet/next-steps/next-steps-prompt'
+import {
+  markNextStepsUsed,
+  setNextStepsEntry,
+  useNextStepsChat,
+  type NextStepsChat
+} from './next-steps-store'
 import { useNextSteps } from './use-next-steps'
 
-function toComposer(scope: string, messageId: string, text: string): void {
-  returnMessageToComposer(scope, `next-step-${messageId}`, [{ type: 'text', text }])
+function toComposer(scope: string, key: string, text: string): void {
+  returnMessageToComposer(scope, `next-step-${key}`, [{ type: 'text', text }])
 }
 
-function sendAction(
+/** Sends the button texts as one message; `edit` puts it in the message box instead. */
+function sendActions(
   chat: NextStepsChat,
   scope: string,
-  messageId: string,
-  action: NextStepAction,
+  key: string,
+  texts: readonly string[],
   edit: boolean
 ): void {
-  setNextStepsEntry(messageId, { phase: 'done' })
+  markNextStepsUsed(key, texts)
+  const message = combinedNextSteps(texts)
   if (edit) {
-    toComposer(scope, messageId, action.message)
+    toComposer(scope, key, message)
     return
   }
   const fallBack = (): void => {
-    toComposer(scope, messageId, action.message)
+    toComposer(scope, key, message)
     toast.message(
       translate(
         'fleet.nextSteps.inComposer',
@@ -36,7 +44,7 @@ function sendAction(
     )
   }
   try {
-    const sent = chat.send(action.message, [])
+    const sent = chat.send(message, [])
     if (sent instanceof Promise) {
       void sent.then((ok) => (ok ? undefined : fallBack()), fallBack)
     } else if (sent === false) {
@@ -47,7 +55,10 @@ function sendAction(
   }
 }
 
-/** Forca fork: buttons for the next steps or options the agent's last reply ended with. */
+/**
+ * Forca fork: buttons for the next steps or options the agent's last reply ended with. A click sends
+ * the button's text; Shift-click picks several, sent together as one message.
+ */
 export function NextStepsChips({
   sessionId,
   messages,
@@ -60,10 +71,21 @@ export function NextStepsChips({
   const t = useTranslate()
   const scope = sessionId ? structuredAgentSessionDraftScopeKey(sessionId) : null
   const chat = useNextStepsChat(scope)
-  const { messageId, entry } = useNextSteps({ sessionId, target: chat?.target, messages, working })
-  if (!chat || !scope || !messageId || entry?.phase !== 'ready' || entry.actions.length === 0) {
+  const { key, actions } = useNextSteps({ sessionId, target: chat?.target, messages, working })
+  // Picked texts belong to one reply's buttons; other buttons start with none picked.
+  const [picks, setPicks] = useState<{ key: string; texts: readonly string[] } | null>(null)
+  if (!chat || !scope || !key || actions.length === 0) {
     return null
   }
+  const picked =
+    picks?.key === key
+      ? picks.texts.filter((text) => actions.some((action) => action.text === text))
+      : []
+  const toggle = (text: string): void =>
+    setPicks({
+      key,
+      texts: picked.includes(text) ? picked.filter((item) => item !== text) : [...picked, text]
+    })
   return (
     <div
       data-fleet-next-steps=""
@@ -71,29 +93,54 @@ export function NextStepsChips({
       aria-label={t('fleet.nextSteps.label', 'Suggested next steps')}
       className="group/next-steps mt-2 flex flex-wrap items-center gap-1.5"
     >
-      {entry.actions.map((action) => (
+      {actions.map((action) => {
+        const isPicked = picked.includes(action.text)
+        return (
+          <Button
+            key={action.text}
+            size="xs"
+            variant={isPicked ? 'secondary' : 'outline'}
+            className="max-w-full rounded-full"
+            aria-pressed={picked.length > 0 ? isPicked : undefined}
+            title={t(
+              'fleet.nextSteps.actionTitle',
+              '{{text}}\nShift-click to pick more than one. Alt-click to edit it first.',
+              { text: action.text }
+            )}
+            onClick={(event) => {
+              if (event.shiftKey || picked.length > 0) {
+                toggle(action.text)
+                return
+              }
+              sendActions(chat, scope, key, [action.text], event.altKey)
+            }}
+          >
+            {isPicked ? <Check aria-hidden /> : <ArrowRight aria-hidden />}
+            <span className="truncate">{action.text}</span>
+          </Button>
+        )
+      })}
+      {picked.length > 0 ? (
         <Button
-          key={action.label}
           size="xs"
-          variant="outline"
-          className="max-w-full rounded-full"
-          title={t(
-            'fleet.nextSteps.actionTitle',
-            'Sends: {{message}}\nAlt-click to edit it first.',
-            { message: action.message }
-          )}
-          onClick={(event) => sendAction(chat, scope, messageId, action, event.altKey)}
+          title={t('fleet.nextSteps.sendPickedTitle', 'Alt-click to edit it first.')}
+          onClick={(event) => {
+            setPicks(null)
+            sendActions(chat, scope, key, picked, event.altKey)
+          }}
         >
-          <ArrowRight aria-hidden />
-          <span className="truncate">{action.label}</span>
+          {t('fleet.nextSteps.sendPicked', 'Send {{number}}', { number: picked.length })}
         </Button>
-      ))}
+      ) : null}
       <Button
         size="icon-xs-round"
         variant="ghost"
         className="opacity-0 group-hover/next-steps:opacity-100 focus-visible:opacity-100"
         aria-label={t('fleet.nextSteps.dismiss', 'Hide suggestions')}
-        onClick={() => setNextStepsEntry(messageId, { phase: 'done' })}
+        onClick={() => {
+          setPicks(null)
+          setNextStepsEntry(key, { phase: 'done' })
+        }}
       >
         <X />
       </Button>
