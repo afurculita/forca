@@ -4,6 +4,9 @@ import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/flo
 import { isPersonWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
+import { roomViewOrder } from '../chat-rooms/room-key-actions'
+import { showRoomTab } from '../chat-rooms/room-show'
+import { isRoomOnScreen } from '../chat-rooms/screen-state'
 import { useSpaces } from '../spaces/spaces-store'
 import { readSidebarTabRows, sidebarTabOrder } from './sidebar-tab-order'
 
@@ -31,22 +34,32 @@ export function sidebarTabIds(worktreeId: string): string[] {
 
 /**
  * Seam for Select tab 1–9 (fleet/plans/no-tab-strip.md, step 4): the tab on the sidebar's row
- * `index`, counting only this workspace's rows. Null when there is no such row. Undefined when
- * the keys keep upstream's order: the strip is shown, a room is on screen, or the sidebar draws
- * no row.
+ * `index`, counting only this workspace's rows. In a room on screen, its own rows (the Shared
+ * group, then its tabs pane by pane). A room's tab is shown where it lives (rooms-simplify.md rule
+ * 7) and the answer is 'shown'. Null when there is no such row. Undefined when the keys keep
+ * upstream's order: the strip is shown, or the sidebar draws no row.
  */
 export function sidebarTabNumberTarget(
   index: number,
   worktreeId: string | null
-): Tab | null | undefined {
-  if (!worktreeId || !sidebarTabKeysOn(worktreeId)) {
+): Tab | 'shown' | null | undefined {
+  if (!worktreeId) {
     return undefined
   }
-  const order = sidebarTabIds(worktreeId)
+  const state = useAppStore.getState()
+  const room = isMainWindow() && isRoomOnScreen(worktreeId) ? currentChatRoomView(worktreeId) : null
+  const order = room
+    ? roomViewOrder(state, worktreeId, room.chat)
+    : sidebarTabKeysOn(worktreeId)
+      ? sidebarTabIds(worktreeId)
+      : []
   if (order.length === 0) {
-    return undefined
+    return room ? null : undefined
   }
   const id = order[index]
-  const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
-  return tabs.find((tab) => tab.id === id) ?? null
+  const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find((entry) => entry.id === id)
+  if (!tab) {
+    return null
+  }
+  return showRoomTab(worktreeId, tab.id) ? 'shown' : tab
 }

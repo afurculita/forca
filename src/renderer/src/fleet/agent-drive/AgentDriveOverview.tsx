@@ -9,13 +9,12 @@ import {
 } from '@/components/ui/dialog'
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
-import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useTranslate } from '@/i18n/use-translate'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import { selectChatRoomTab } from '../chat-rooms/chat-room-actions'
+import { showTab } from '../chat-rooms/room-show'
 import { findBrowserPageTab } from '../chat-rooms/tab-owner-resolve'
 import { useShallow } from '@/store/shallow'
 import {
@@ -92,16 +91,8 @@ function openPage(pageId: string, close: () => void): void {
     return
   }
   close()
-  const page = overviewPages.get(pageId)
-  const chatTab = page ? findChatTab(state, found.worktreeId, page.agentSessionId) : null
-  if (chatTab && chatTab.worktreeId === found.worktreeId) {
-    selectChatRoomTab(found.worktreeId, chatTab.id, found.tab.id)
-    return
-  }
-  if (state.activeWorktreeId !== found.worktreeId) {
-    activateAndRevealWorkspace(found.worktreeId)
-  }
-  state.activateTab(found.tab.id, { worktreeId: found.worktreeId })
+  // Shown where it lives: in its room, or alone (room-show.ts).
+  showTab(found.worktreeId, found.tab.id)
 }
 
 /** The pages the overview shows, for its click handler. */

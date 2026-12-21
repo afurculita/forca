@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emulatorHome, pickRoomEmulatorPane } from './room-emulator-placement'
+import { offersMoveHere, pickRoomEmulatorPane } from './room-emulator-placement'
 import type { ChatKey } from './tab-owner-model'
 
 const room = { rightPanes: ['right', 'right-2'], left: 'left', right: 'right' }
@@ -23,32 +23,22 @@ describe('pickRoomEmulatorPane', () => {
   })
 })
 
-describe('emulatorHome', () => {
+describe('offersMoveHere', () => {
   const a: ChatKey = 'session:a'
   const b: ChatKey = 'session:b'
-  const base = { owner: null, ownerIsRoom: false, shared: false, asked: null }
+  const base = { owner: null, shared: false, asked: null }
 
-  it('lives in this room: shown here, nothing to move', () => {
-    const input = { ...base, owner: a, ownerIsRoom: true, asked: a }
-    expect(emulatorHome(input)).toEqual({ home: a, offerMove: false })
+  it('lives in this room: nothing to move', () => {
+    expect(offersMoveHere({ ...base, owner: a, asked: a })).toBe(false)
   })
 
-  it('lives in another room: shown there, never taken, with an offer to move it here', () => {
-    const input = { ...base, owner: a, ownerIsRoom: true, asked: b }
-    expect(emulatorHome(input)).toEqual({ home: a, offerMove: true })
+  it('lives in another room, or outside any room: offers to move it here', () => {
+    expect(offersMoveHere({ ...base, owner: a, asked: b })).toBe(true)
+    expect(offersMoveHere({ ...base, asked: b })).toBe(true)
   })
 
-  it('lives outside any room: shown where it is, with an offer to move it here', () => {
-    expect(emulatorHome({ ...base, asked: b })).toEqual({ home: null, offerMove: true })
-  })
-
-  it('shared with all rooms: shown in the room that asked', () => {
-    const input = { ...base, owner: a, shared: true, asked: b }
-    expect(emulatorHome(input)).toEqual({ home: b, offerMove: false })
-  })
-
-  it('asked from outside a room: shown in its room, no offer', () => {
-    const input = { ...base, owner: a, ownerIsRoom: true }
-    expect(emulatorHome(input)).toEqual({ home: a, offerMove: false })
+  it('shared with all rooms, or asked from outside a room: no offer', () => {
+    expect(offersMoveHere({ ...base, owner: a, shared: true, asked: b })).toBe(false)
+    expect(offersMoveHere({ ...base, owner: a })).toBe(false)
   })
 })

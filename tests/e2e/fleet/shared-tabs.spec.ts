@@ -536,7 +536,8 @@ test('agents can only read a shared terminal until the person lets them type', a
   await expect.poll(() => groupOfTab(orcaPage, worktreeId, terminalTabId)).toBe(right)
   await sharedGroup(orcaPage, chatA).locator(`[data-chat-room-tree-row="${terminalTabId}"]`).hover()
   await closeRow.click()
-  await ask.getByRole('button', { name: 'Close in all rooms' }).click()
+  // The first ask may still be fading out: the new one is the last.
+  await ask.last().getByRole('button', { name: 'Close in all rooms' }).click()
   await expect.poll(() => groupOfTab(orcaPage, worktreeId, terminalTabId)).toBeNull()
 })
 

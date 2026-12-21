@@ -47,6 +47,7 @@ import type { TabBarCreateEntryProps } from './tab-create-entry-props'
 import { useTranslate } from '@/i18n/use-translate'
 import { OmniboxSearchIcon } from '@/fleet/new-tab/ask-agent-rows'
 import { runForcaRow, useForcaEntryRows } from '@/fleet/command-box/forca-entry-rows'
+import { showRoomTabResult } from '@/fleet/chat-rooms/room-show'
 
 export default function TabBarCreateEntry(props: TabBarCreateEntryProps): React.JSX.Element {
   return <TabBarCreateEntrySession key={String(props.menuOpen)} {...props} />
@@ -232,7 +233,7 @@ function TabBarCreateEntrySession({
     }
     domainSubmit.cancelDomainSubmit()
     if (selectedOption.kind === 'tab') {
-      const outcome = activateOpenTabSearchResult(selectedOption.option)
+      const outcome = showRoomTabResult(selectedOption.option, activateOpenTabSearchResult)
       if (outcome.status === 'blocked') {
         return
       }

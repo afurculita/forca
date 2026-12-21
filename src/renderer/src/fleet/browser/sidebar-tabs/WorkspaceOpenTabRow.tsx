@@ -1,6 +1,5 @@
 import React from 'react'
 import { Globe, Plus, SquareTerminal, X } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   DropdownMenu,
@@ -13,7 +12,7 @@ import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { openFromView } from '../../chat-rooms/loose-tree-actions'
 import { roomRowDragProps } from '../../chat-rooms/room-row-drag-store'
 import { besideOnAltClick } from '../../chat-rooms/outside-splits'
-import { cueSplitPartForRow } from '../../chat-rooms/split-part-cue'
+import { showTab } from '../../chat-rooms/room-show'
 import { openStartBox, useStartBox } from '../../start-box/start-box-store'
 import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
@@ -77,10 +76,9 @@ export function WorkspaceOpenTabRow({
   const Icon = KIND_ICONS[row.kind]
   // Forca fork: with the sidebar Start box, + opens it aimed at this view (launcher-sidebar.md).
   const startBox = useStartBox((state) => state.anchor !== null)
+  // Shown where it lives: alone, or as a part of the split on screen (room-show.ts).
   const show = (): void => {
-    useAppStore.getState().activateTab(row.tabId, { worktreeId })
-    // A part of the split on screen: the split stays and its card gets the cue (step 7).
-    cueSplitPartForRow(worktreeId, row.tabId)
+    showTab(worktreeId, row.tabId)
   }
   return (
     <div

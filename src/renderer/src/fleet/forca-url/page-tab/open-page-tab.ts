@@ -3,6 +3,7 @@
 // chrome://settings). With no workspace on screen the page opens full window as before.
 import { useSyncExternalStore } from 'react'
 import { activateBrowserWorkspaceTab } from '@/lib/browser/workspace/browser-workspace-tab-activation'
+import { showRoomPage } from '../../chat-rooms/room-show'
 import { useAppStore } from '@/store'
 import { forcaTabPageId, forcaTabPageOf } from './forca-page-tab'
 import { setPageTabAddress } from './page-tab-address'
@@ -71,7 +72,11 @@ export function openForcaPageTab(url: string, options: { keepPlace?: boolean } =
     state.createBrowserTab(worktreeId, url, { activate: true })
     return true
   }
-  if (!activateBrowserWorkspaceTab({ worktreeId, workspaceId: existing.id })) {
+  // A room's page shows in its room (rooms-simplify.md rule 7).
+  if (
+    !showRoomPage(worktreeId, existing.id) &&
+    !activateBrowserWorkspaceTab({ worktreeId, workspaceId: existing.id })
+  ) {
     state.setActiveBrowserTab(existing.id, worktreeId)
   }
   const page = state.browserPagesByWorkspace[existing.id]?.find(

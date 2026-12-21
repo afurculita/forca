@@ -12,6 +12,7 @@ import { activateWorkspaceTabPaletteResult } from '@/lib/workspace/search/tabs/w
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { parseForcaUrl } from '../../../../../shared/fleet/forca-url/forca-url-parse'
 import { linkForTab } from '../copy-link/tab-link'
+import { showRoomTab } from '../../chat-rooms/room-show'
 import { forcaTabPageOf } from '../page-tab/forca-page-tab'
 import { remountPageTab } from '../page-tab/open-page-tab'
 import { setPageTabAddress } from '../page-tab/page-tab-address'
@@ -104,8 +105,14 @@ export function canGoToPlace(state: PlaceState, place: Place): boolean {
   return !onScreen || leftForcaPage(state, place, tab)
 }
 
-/** Shows an open tab, in its workspace: the palette's path, or the browser's for web page tabs. */
-function showTab(worktreeId: string, tab: Tab): void {
+/**
+ * Shows an open tab, in its workspace: a room's tab in its room (room-show.ts), else the palette's
+ * path, or the browser's for web page tabs.
+ */
+function showPlaceTab(worktreeId: string, tab: Tab): void {
+  if (showRoomTab(worktreeId, tab.id)) {
+    return
+  }
   const { contentType } = tab
   if (contentType !== 'browser' && contentType !== 'simulator') {
     activateWorkspaceTabPaletteResult({ ...tab, contentType, tabId: tab.id, worktreeId })
@@ -139,7 +146,7 @@ export async function goToPlace(place: Place): Promise<void> {
     }
     return
   }
-  showTab(place.worktreeId, tab)
+  showPlaceTab(place.worktreeId, tab)
   const pageId = place.url ? pageIdOf(state, place.worktreeId, tab) : null
   if (pageId && place.url && leftForcaPage(state, place, tab)) {
     setPageTabAddress(pageId, place.url)

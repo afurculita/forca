@@ -6,7 +6,7 @@ import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { closeChipTab } from './chat-chips-actions'
 import { liveTabTitle } from './chat-chips-model'
-import { selectChatRoomTab } from './chat-room-actions'
+import { showTab } from './room-show'
 import {
   ROOM_TAB_SECTIONS,
   matchesTabSearch,
@@ -70,7 +70,9 @@ export function ChatRoomAllTabs({
   const shown = cards.filter(
     (card) => matchesTabSearch(card.title, query) || matchesTabSearch(card.detail, query)
   )
-  const pick = (card: Card): void => selectChatRoomTab(view.worktreeId, view.chatTabId, card.tab.id)
+  const pick = (card: Card): void => {
+    showTab(view.worktreeId, card.tab.id)
+  }
   // The cards in the order they are drawn: by section, then strip order.
   const top = ROOM_TAB_SECTIONS.flatMap((section) =>
     shown.filter((card) => card.section === section)

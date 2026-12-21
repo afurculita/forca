@@ -154,6 +154,23 @@ export function isSharedTab(owners: WorkspaceTabOwners, tabId: string): boolean 
   return Object.hasOwn(owners.shared, tabId)
 }
 
+/**
+ * The room a tab lives in (rooms-simplify.md rule 7): the room that owns it, or for a Shared tab
+ * the room on screen. Null for a Tabs tab (no owner) or a tab of a chat that is not a room.
+ */
+export function roomOfOwnedTab(
+  owners: WorkspaceTabOwners,
+  tabId: string,
+  isRoom: (chat: ChatKey) => boolean,
+  roomOnScreen: ChatKey | null
+): ChatKey | null {
+  if (isSharedTab(owners, tabId)) {
+    return roomOnScreen
+  }
+  const owner = owners.links[tabId]?.chat ?? null
+  return owner && isRoom(owner) ? owner : null
+}
+
 function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T> {
   if (!Object.hasOwn(record, key)) {
     return record

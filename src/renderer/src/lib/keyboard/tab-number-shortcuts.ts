@@ -76,6 +76,9 @@ export function activateTabNumberShortcut(index: number, workspaceId?: string): 
     index,
     workspaceId ?? (store.activeView === 'terminal' ? store.activeWorktreeId : null)
   )
+  if (sidebar === 'shown') {
+    return true
+  }
   const target =
     sidebar === undefined
       ? resolveTabNumberShortcutTarget(store, index, undefined, workspaceId)

@@ -1,20 +1,20 @@
 // Forca fork: the room's "Mobile emulator" buttons and upstream's emulator buttons (fleet/SEAMS.md).
 // A workspace has one emulator. None open: it opens in the asked room and part, like a new tab.
-// One open: it is shown where it lives, never taken; from another room, a toast offers "Move it here".
+// One open: it is shown where it lives (showTab), never taken; from another room, a toast offers
+// "Move it here".
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { openMobileEmulatorTab } from '@/lib/simulator/launch/open-mobile-emulator-tab'
 import { getSimulatorTabForWorktree } from '@/lib/simulator/tabs/ensure-simulator-tab'
-import { currentChatRoomView, selectChatRoomTab } from './chat-room-actions'
-import { isChatRoomOn } from './chat-room-model'
-import { inAskedRoom, roomAsk, unhideRoomTabs, type RoomAsk } from './chat-room-new-tab'
-import { useChatRooms } from './chat-room-store'
-import { emulatorHome, roomEmulatorPane } from './room-emulator-placement'
-import { canMoveTabIntoChat, moveTabIntoChat } from './room-move'
-import { isSharedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
+import { currentChatRoomView } from './chat-room-actions'
+import { inAskedRoom, roomAsk, type RoomAsk } from './chat-room-new-tab'
+import { offersMoveHere, roomEmulatorPane } from './room-emulator-placement'
+import { offerTabHere, showRoomTab } from './room-show'
+import { isSharedTab, workspaceOwners } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
+import { findTab } from './workspace-tabs'
 
 /** "Mobile emulator" in a room's "+" menus and empty side. */
 export function openRoomEmulator(ask: RoomAsk): void {
@@ -59,43 +59,16 @@ export function showOpenEmulator(worktreeId: string, from: string): boolean {
 }
 
 /**
- * Shows an open emulator in the room it lives in (that room comes on screen). Asked from a room it
+ * Shows an open emulator where it lives (showTab: its room comes on screen). Asked from a room it
  * does not live in, a toast offers to move it there. False when it lives outside any room.
  */
 function showEmulatorWhereItLives(worktreeId: string, tabId: string, ask: RoomAsk | null): boolean {
-  const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
-  const askedTab = ask ? tabs.find((tab) => tab.id === ask.chatTabId) : undefined
+  const askedTab = ask ? findTab(useAppStore.getState(), worktreeId, ask.chatTabId) : undefined
   const asked = askedTab ? chatKeyForTab(askedTab) : null
   const owner = owners.links[tabId]?.chat ?? null
-  const { home, offerMove } = emulatorHome({
-    owner,
-    ownerIsRoom: owner !== null && isChatRoomOn(useChatRooms.getState(), owner),
-    shared: isSharedTab(owners, tabId),
-    asked
-  })
-  if (ask && asked && offerMove && canMoveTabIntoChat(worktreeId, tabId, asked)) {
-    offerToMoveHere(ask, asked, tabId)
+  if (ask && offersMoveHere({ owner, shared: isSharedTab(owners, tabId), asked })) {
+    offerTabHere(ask, tabId)
   }
-  const homeTab = home ? tabs.find((tab) => chatKeyForTab(tab) === home) : undefined
-  if (!homeTab) {
-    return false
-  }
-  unhideRoomTabs(worktreeId, homeTab.id)
-  selectChatRoomTab(worktreeId, homeTab.id, tabId)
-  return true
-}
-
-function offerToMoveHere(ask: RoomAsk, chat: ChatKey, tabId: string): void {
-  toast.message(
-    translate('fleet.chatRooms.emulatorElsewhere', 'The mobile emulator is already open elsewhere'),
-    {
-      id: 'room-emulator-move-here',
-      action: {
-        label: translate('fleet.chatRooms.moveHere', 'Move it here'),
-        onClick: () =>
-          inAskedRoom(ask, (pane) => moveTabIntoChat(ask.worktreeId, tabId, chat, pane))
-      }
-    }
-  )
+  return showRoomTab(worktreeId, tabId)
 }
