@@ -364,6 +364,41 @@ test('command box: ⌘A selects the whole message and the selection stays', asyn
   await expect(input).toBeFocused()
 })
 
+test('command box: Enter on a message always starts a chat, even before the list is ready', async ({
+  orcaPage
+}) => {
+  // The user found Enter doing nothing: only typing worked. Starting a chat fast comes first.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+
+  // Enter right after typing, with no wait for the list to rank its rows.
+  await box.click()
+  await expect(input).toBeFocused(T)
+  // A chat started here gets its message once the agent is ready, so count the starts.
+  const before = startedArgs().length
+  await orcaPage.keyboard.type('check the payment webhooks', { delay: 0 })
+  await orcaPage.keyboard.press('Enter')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+  await expect.poll(() => startedArgs().length, T).toBeGreaterThan(before)
+
+  // A menu marked open that is not on screen does not take Enter.
+  await box.click()
+  await expect(input).toBeFocused(T)
+  const second = startedArgs().length
+  await orcaPage.keyboard.type('rename the billing module')
+  await input.evaluate((field) => {
+    field.setAttribute('aria-expanded', 'true')
+    field.setAttribute('aria-controls', 'forca-gone-menu')
+  })
+  await orcaPage.keyboard.press('Enter')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+  await expect.poll(() => startedArgs().length, T).toBeGreaterThan(second)
+})
+
 test('command box: the agent chip picks the model for this task only', async ({ orcaPage }) => {
   // FOR-467: a blind study found no way to run a typed task on another model.
   test.setTimeout(120_000)

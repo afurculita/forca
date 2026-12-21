@@ -62,6 +62,7 @@ import {
 import { useSolvedBeforeSearch } from './command-box-solved-search'
 import { useCommandBoxReset } from './use-command-box-reset'
 import { noteCommandBoxSession } from './command-box-model-command'
+import { commandBoxEnter, commandBoxSend, composerMenuOpen } from './command-box-enter'
 import {
   caretAtEnd,
   holdFocusInCommandBox,
@@ -78,9 +79,6 @@ const NO_OPTIONS_SURFACE: SessionOptionsSurface = {
   invokeAction: async () => ({ snapshot: [] }),
   subscribe: () => () => {}
 }
-
-/** Marks the "Ask" rows, so ⌘Enter finds the first one in the list. */
-export const COMMAND_BOX_ASK_ATTR = 'data-command-box-ask'
 
 function useDefaultAgent(worktreeId: string | null): AgentType {
   const chosen = useAppStore((state) =>
@@ -285,6 +283,8 @@ export function CommandBoxComposer(): React.JSX.Element {
     [t]
   )
 
+  // The text the user last arrowed through the list for; Enter runs the picked row only for it.
+  const arrowedFor = useRef<string | null>(null)
   const onKeyDownCapture = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     if (isImeOwnedKeyboardEvent(event.nativeEvent)) {
       return
@@ -319,8 +319,7 @@ export function CommandBoxComposer(): React.JSX.Element {
       }
     }
     const action = commandBoxComposerKey(event, {
-      pickerOpen:
-        wrapperRef.current?.querySelector('[aria-expanded="true"][aria-controls]') != null,
+      pickerOpen: composerMenuOpen(wrapperRef.current),
       message,
       text,
       mac: isMacPlatform(),
@@ -335,27 +334,29 @@ export function CommandBoxComposer(): React.JSX.Element {
     const field = listField()
     switch (action) {
       case 'move':
+        // An arrow picks a row on purpose: Enter then runs that row, for this text.
+        arrowedFor.current = text
         field?.dispatchEvent(
           new KeyboardEvent('keydown', { key: event.key, bubbles: true, cancelable: true })
         )
         return
       case 'submit':
+        // Enter never does nothing: a message starts a new chat even before the list is ready.
+        mirrorIntoList(text)
+        noteStartBoxPick({ newRoom: event.altKey, background: false })
+        commandBoxEnter({ text, message, arrowed: arrowedFor.current === text })
+        return
       case 'background':
         mirrorIntoList(text)
-        noteStartBoxPick({ newRoom: event.altKey, background: action === 'background' })
+        noteStartBoxPick({ newRoom: event.altKey, background: true })
         submitWhenListReady()
         return
-      case 'send': {
-        // The first "Ask" row sends the text, whatever row is selected.
-        const ask = useStartBox
-          .getState()
-          .listSlot?.querySelector(`[${COMMAND_BOX_ASK_ATTR}]`)
-          ?.closest<HTMLElement>('[role="option"]')
+      case 'send':
+        // The first "Ask" row sends the text, whatever row is selected; else a new chat.
         mirrorIntoList(text)
         noteStartBoxPick({ newRoom: false })
-        ask?.click()
+        commandBoxSend(text)
         return
-      }
       case 'clear':
         clearInput()
         return

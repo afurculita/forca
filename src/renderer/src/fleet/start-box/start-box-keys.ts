@@ -38,7 +38,7 @@ export const START_BOX_ASK_ATTR = 'data-command-box-ask'
 /** Clicks the first "Ask <agent>" row in `scope`. False when the list has none. */
 export function clickFirstAskRow(scope: ParentNode | null | undefined): boolean {
   const row = scope
-    ?.querySelector(`[${START_BOX_ASK_ATTR}]`)
+    ?.querySelector(`[${START_BOX_ASK_ATTR}="agent"]`)
     ?.closest<HTMLElement>('[role="option"]')
   if (!row) {
     return false
