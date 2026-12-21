@@ -151,6 +151,8 @@ export type UiViewHistory =
   | 'memory'
   // Forca fork: the Links page (fleet/plans/link-routing-next.md).
   | 'links'
+  // Forca fork: the Calls page (fleet/plans/calls.md).
+  | 'calls'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -204,6 +206,8 @@ export type UISliceCore = {
   previousViewBeforeMemory: Exclude<UiViewHistory, 'memory'>
   /** Forca fork: the Links page. */
   previousViewBeforeLinks: Exclude<UiViewHistory, 'links'>
+  // Forca fork: the Calls page's way back.
+  previousViewBeforeCalls: Exclude<UiViewHistory, 'calls'>
   setActiveView: (view: UISliceCore['activeView']) => void
   taskPageData: TaskPageData
   taskResumeState: TaskResumeState | undefined
@@ -291,6 +295,9 @@ export type UISliceCore = {
   // Forca fork: the Links page.
   openLinksPage: () => void
   closeLinksPage: () => void
+  // Forca fork: the Calls page.
+  openCallsPage: () => void
+  closeCallsPage: () => void
   setNewWorkspaceDraft: (draft: NonNullable<UISliceCore['newWorkspaceDraft']>) => void
   clearNewWorkspaceDraft: () => void
   pendingRevealWorktree: PendingSidebarWorktreeReveal | null

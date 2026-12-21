@@ -3,6 +3,20 @@ import type { HandlerGroup } from '../dispatch/handler-group-manifest'
 
 export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
   {
+    name: 'fleet-calls',
+    keys: [
+      'calls list',
+      'calls show',
+      'calls import',
+      'calls assign',
+      'calls speakers',
+      'calls ignore',
+      'calls scan',
+      'calls config'
+    ],
+    load: async () => (await import('./calls/calls-commands.js')).FLEET_CALLS_HANDLERS
+  },
+  {
     name: 'fleet-settings',
     keys: ['settings get', 'settings set'],
     load: async () => (await import('./settings/settings-commands.js')).FLEET_SETTINGS_HANDLERS

@@ -56,6 +56,7 @@ export function forcaTabPageOf(url: string): ForcaTabPage | null {
     case 'page':
       return isForcaTabSimplePage(target.page) ? { kind: 'page', page: target.page } : null
     case 'task-ref':
+    case 'call':
     case 'chat':
     case 'bot':
     case 'workspace':

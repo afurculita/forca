@@ -153,6 +153,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     experimentalSharedMemory?: boolean
     /** Forca fork: the Memory button on the app rail; shown unless turned off. */
     showMemoryButton?: boolean
+    /** Forca fork: the Calls button on the app rail; shown unless turned off (fleet/plans/calls.md). */
+    showCallsButton?: boolean
     /** Forca fork: the Focus button on the app rail; shown unless turned off. */
     showFocusButton?: boolean
     /** Forca fork: where a new agent chat works; absent means this workspace (fleet/plans/chat-worktrees.md). */

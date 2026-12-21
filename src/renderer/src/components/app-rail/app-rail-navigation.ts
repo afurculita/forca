@@ -18,6 +18,7 @@ type PageCloseActions = Pick<
   | 'closePluginsPage'
   | 'closeMemoryPage'
   | 'closeLinksPage'
+  | 'closeCallsPage'
 >
 
 /** The store API the rail navigates through (the real `useAppStore`, or a fake in tests). */
@@ -39,7 +40,9 @@ const CLOSE_PAGE: Record<Exclude<UISlice['activeView'], 'terminal'>, keyof PageC
   // Forca fork: the Memory page.
   memory: 'closeMemoryPage',
   // Forca fork: the Links page.
-  links: 'closeLinksPage'
+  links: 'closeLinksPage',
+  // Forca fork: the Calls page.
+  calls: 'closeCallsPage'
 }
 
 /** Nearest earlier entry that is a live workspace (folder workspaces included), never a page view. */

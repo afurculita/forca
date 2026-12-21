@@ -46,6 +46,8 @@ import { FLEET_VIDEO_METHODS } from './fleet/fleet-video'
 import { FLEET_LINK_ROUTING_METHODS } from './fleet/fleet-link-routing'
 import { FLEET_SHARED_TABS_METHODS } from './fleet/fleet-shared-tabs'
 import { FLEET_COMMAND_OUTPUT_METHODS } from './fleet/fleet-command-output'
+// Forca fork: calls and their transcripts (fleet/plans/calls.md).
+import { FLEET_CALLS_METHODS } from './fleet/fleet-calls'
 import { COMPUTER_METHODS } from './computer/computer'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
@@ -190,6 +192,7 @@ const SERVICE_RPC_METHODS = [
   ...FLEET_LINK_ROUTING_METHODS,
   ...FLEET_SHARED_TABS_METHODS,
   ...FLEET_COMMAND_OUTPUT_METHODS,
+  ...FLEET_CALLS_METHODS,
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,

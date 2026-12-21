@@ -25,6 +25,8 @@ const ROUND_TRIPS: [string, ForcaTarget][] = [
   ['forca://focus', { kind: 'focus', tab: null }],
   ['forca://focus/rules', { kind: 'focus', tab: 'rules' }],
   ['forca://links', { kind: 'page', page: 'links' }],
+  ['forca://calls', { kind: 'page', page: 'calls' }],
+  ['forca://call/3f2a9c1d0b4e', { kind: 'call', callId: '3f2a9c1d0b4e' }],
   ['forca://automations', { kind: 'page', page: 'automations' }],
   [
     'forca://chat/4f6c2a10-1d2b-4c1e-9f00-2b7e1c9d0a11',

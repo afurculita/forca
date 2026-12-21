@@ -39,6 +39,8 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
     previousViewBeforeMemory: 'terminal',
     // Forca fork: the Links page.
     previousViewBeforeLinks: 'terminal',
+    // Forca fork: the Calls page.
+    previousViewBeforeCalls: 'terminal',
     previousViewBeforeArtifacts: 'terminal',
     setActiveView: (view) => set({ activeView: view }),
     taskPageData: {},

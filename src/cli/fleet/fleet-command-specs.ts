@@ -2,6 +2,7 @@
 // `orca go`.
 import { CLI_GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import type { CommandSpec } from '../discovery/command-spec'
+import { FLEET_CALLS_ROOT_HELP, FLEET_CALLS_SPECS } from './calls/calls-specs'
 
 export const FLEET_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -98,7 +99,8 @@ export const FLEET_COMMAND_SPECS: CommandSpec[] = [
       'orca browse --page <browserPageId> "Search for oak tables under $300 and list the first five with prices"',
       'orca browse --page <browserPageId> "Log the error shown after submitting the empty form" --model haiku'
     ]
-  }
+  },
+  ...FLEET_CALLS_SPECS
 ]
 
 const FLAG_HELP: Record<string, Record<string, string>> = {
@@ -138,5 +140,10 @@ export function withFleetRootHelp(text: string): string {
   if (at === -1) {
     return text
   }
-  return [...lines.slice(0, at), ...ROOT_HELP_SECTION, ...lines.slice(at)].join('\n')
+  return [
+    ...lines.slice(0, at),
+    ...ROOT_HELP_SECTION,
+    ...FLEET_CALLS_ROOT_HELP,
+    ...lines.slice(at)
+  ].join('\n')
 }

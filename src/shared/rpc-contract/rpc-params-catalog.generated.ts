@@ -578,6 +578,13 @@ import {
   AgentSandboxRead,
   AgentSandboxSet
 } from './fleet/fleet-agent-rules-params'
+import {
+  FleetCallIdParams,
+  FleetCallsConfigParams,
+  FleetCallsImportParams,
+  FleetCallsListParams,
+  FleetCallsUpdateParams
+} from './fleet/fleet-calls-params'
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
 import { FleetIconsAiPickParams } from './fleet/fleet-icons-params'
 import {
@@ -2048,6 +2055,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'fleetCalls.config': FleetCallsConfigParams,
+  'fleetCalls.import': FleetCallsImportParams,
+  'fleetCalls.list': FleetCallsListParams,
+  'fleetCalls.scan': null,
+  'fleetCalls.show': FleetCallIdParams,
+  'fleetCalls.update': FleetCallsUpdateParams,
   'fleetCommandOutput.tail': FleetCommandOutputTailParams,
   'fleetIcons.aiPick': FleetIconsAiPickParams,
   'fleetKeybindings.reload': null,

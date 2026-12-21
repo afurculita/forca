@@ -33692,7 +33692,8 @@
       "publishLink": "Publish link",
       "signInToPublish": "Sign in to publish",
       "cancelSignIn": "Cancel sign-in",
-      "lines": "{{count}} lines",
+      "lines_one": "{{count}} line",
+      "lines_other": "{{count}} lines",
       "flagOnLine": "{{flag}} on line {{line}}",
       "memory": "Memory",
       "all": "All",
@@ -33823,7 +33824,8 @@
         "ownWorkspace": "You get your own chats, terminals and browser tabs on {{owner}}’s computer, using {{owner}}’s accounts.",
         "everyoneSeesChats": "Everyone with access sees all of {{name}}’s chats.",
         "pausesThere": "It pauses while that computer is off."
-      }
+      },
+      "lines": "{{count}} lines"
     },
     "apps": {
       "close": "Close",
@@ -39205,7 +39207,8 @@
       "planClosedWhy": "All its tasks are closed.",
       "plansClosedMore": "{{names}} and {{more}} more",
       "undo": "Undo",
-      "undoFailed": "Could not undo"
+      "undoFailed": "Could not undo",
+      "plansClosed": "Closed {{count}} finished plans"
     },
     "goalPlace": {
       "kind": "Kind",
@@ -39439,6 +39442,38 @@
       "launchInTerminal": "Launch in terminal",
       "effortTip": "Effort: how long the model thinks before it answers. Default lets the agent choose.",
       "fastTip": "Fast: quicker replies from the same model, at a higher cost."
+    },
+    "calls": {
+      "title": "Calls",
+      "close": "Close",
+      "scan": "Check Krisp",
+      "import": "Import transcript…",
+      "imported": "Imported {{title}}",
+      "alreadyImported": "Already here: {{title}}",
+      "scanResult": "{{count}} new Krisp calls",
+      "scanMissing": "No Krisp folder at {{folder}}",
+      "empty": "No calls yet. Krisp calls show up here by themselves, or import a transcript.",
+      "ignore": "Ignore",
+      "unignore": "Bring back",
+      "filter": {
+        "inbox": "Needs a project",
+        "all": "All",
+        "ignored": "Ignored"
+      },
+      "owner": {
+        "label": "About",
+        "none": "No project yet",
+        "you": "You",
+        "youLong": "You (not a project)"
+      },
+      "source": {
+        "krisp": "Krisp",
+        "file": "Imported file"
+      },
+      "speakers": {
+        "placeholder": "Real name",
+        "lines": "{{count}} lines"
+      }
     }
   },
   "projectSetup": {

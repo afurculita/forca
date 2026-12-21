@@ -215,6 +215,17 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforeLinks
       })),
+    // Forca fork: the Calls page (fleet/calls).
+    openCallsPage: () =>
+      set((state) => ({
+        activeView: 'calls',
+        previousViewBeforeCalls:
+          state.activeView === 'calls' ? state.previousViewBeforeCalls : state.activeView
+      })),
+    closeCallsPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeCalls
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

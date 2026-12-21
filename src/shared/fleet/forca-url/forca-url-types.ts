@@ -16,7 +16,9 @@ export const FORCA_SIMPLE_PAGES = [
   'activity',
   'plugins',
   'artifacts',
-  'mobile'
+  'mobile',
+  // Forca fork: the Calls page (fleet/plans/calls.md).
+  'calls'
 ] as const
 export type ForcaSimplePage = (typeof FORCA_SIMPLE_PAGES)[number]
 
@@ -44,6 +46,8 @@ export type ForcaTarget =
   | { kind: 'page'; page: ForcaSimplePage }
   /** `forca://chat/<orca session id>#item-<id>` */
   | { kind: 'chat'; sessionId: string; itemId: string | null }
+  /** `forca://call/<call id>`: a call on the Calls page (fleet/plans/calls.md). */
+  | { kind: 'call'; callId: string }
   /** `forca://bot/<id>?…`, the same query as the old `orca://bot/…` links. */
   | { kind: 'bot'; link: BotDeepLink }
   /** `forca://workspace/<workspace id>` */

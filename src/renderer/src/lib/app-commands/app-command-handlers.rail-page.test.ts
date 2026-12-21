@@ -19,6 +19,8 @@ const OPEN_PAGE: Record<RailPageId, (s: AppState) => void> = {
   tasks: (s) => s.openTaskPage(),
   // Forca fork: the Memory page.
   memory: (s) => s.openMemoryPage(),
+  // Forca fork: the Calls page.
+  calls: (s) => s.openCallsPage(),
   automations: (s) => s.openAutomationsPage(),
   artifacts: (s) => s.openArtifactsPage(),
   skills: (s) => s.openSkillsPage(),

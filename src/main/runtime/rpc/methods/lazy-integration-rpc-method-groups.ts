@@ -104,6 +104,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['agentRules.'],
     async () => (await import('./fleet/fleet-agent-rules')).FLEET_AGENT_RULES_METHODS
   ),
+  // Forca fork: calls and their transcripts (fleet/plans/calls.md).
+  prefixRpcMethodGroup(
+    ['fleetCalls.'],
+    async () => (await import('./fleet/fleet-calls')).FLEET_CALLS_METHODS
+  ),
   // Forca fork: `orca keybindings reload`.
   prefixRpcMethodGroup(
     ['fleetKeybindings.'],

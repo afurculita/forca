@@ -143,6 +143,8 @@ export type TopLevelView =
   | 'memory'
   // Forca fork: the Links page.
   | 'links'
+  // Forca fork: the Calls page (fleet/plans/calls.md).
+  | 'calls'
   | 'plugins'
   | 'artifacts'
   | 'mobile'
