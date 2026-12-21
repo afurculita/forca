@@ -144,7 +144,7 @@ export function startRoomAgentFor(tab: Tab, text: string): void {
     launchInputs: tabChatLaunchInputs(choice),
     onStarted: (chat) => {
       useChatTabOwners.getState().link(tab.worktreeId, tab.id, chat, 'user')
-      // Views opened from this one while it had no chat come along, under it.
+      // Views opened from this one while it had no chat come along, as flat tabs of the room.
       moveLooseTreeIntoChat(tab.worktreeId, tab.id, chat)
       useChatRooms.getState().setLastTab(chat, tab.id)
       // The room started from this tab: it is the room's top row, the chat under it.

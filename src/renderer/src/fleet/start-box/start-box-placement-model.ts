@@ -23,8 +23,8 @@ export type StartBoxPlacement =
 export type StartBoxPlacementResult =
   /** Nobody owns it: a view in a new room, or an agent chat, which is a room of its own. */
   | { kind: 'own-room' }
-  /** Into a chat's room, under `from` (null: right under the chat). */
-  | { kind: 'link'; chat: ChatKey; from: string | null }
+  /** Into a chat's room. */
+  | { kind: 'link'; chat: ChatKey }
   /** Under a view no chat owns. */
   | { kind: 'loose'; parent: string }
   /** No rule applies: the room watcher places it as before. */
@@ -66,7 +66,7 @@ export function placeStartBoxTab({
   }
   const link = links[parentTab.id]
   if (link) {
-    return { kind: 'link', chat: link.chat, from: parentTab.id }
+    return { kind: 'link', chat: link.chat }
   }
   const parentChat = chatKeyForTab(parentTab)
   // A chat is a room's root; a terminal counts as one only once it owns views.
@@ -75,7 +75,7 @@ export function placeStartBoxTab({
     (parentTab.contentType === 'agent-session' ||
       Object.values(links).some((entry) => entry.chat === parentChat))
   if (parentChat && isRoomChat) {
-    return { kind: 'link', chat: parentChat, from: null }
+    return { kind: 'link', chat: parentChat }
   }
   return { kind: 'loose', parent: parentTab.id }
 }

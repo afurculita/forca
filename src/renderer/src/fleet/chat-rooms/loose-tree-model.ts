@@ -1,10 +1,11 @@
-import type { RoomTreeNode } from './room-tree-model'
-
 /**
  * Forca fork (fleet/plans/room-tree.md, step 6): views opened from a view no chat owns. Each one
  * records the view it came from; the top view of such a tree is a room's root with no chat yet.
  */
 export type LooseLink = { from: string; at: number }
+
+/** A view in a Tabs tree and the views opened from it. */
+export type LooseTreeNode = { tabId: string; at: number; children: LooseTreeNode[] }
 export type LooseLinks = Readonly<Record<string, LooseLink>>
 export type LooseLinksByWorkspace = Readonly<Record<string, LooseLinks>>
 
@@ -118,9 +119,9 @@ export function takeLooseBranch(
 export function looseTrees(
   loose: LooseLinks,
   listed: readonly string[]
-): { top: string[]; children: ReadonlyMap<string, RoomTreeNode[]> } {
+): { top: string[]; children: ReadonlyMap<string, LooseTreeNode[]> } {
   const inList = new Set(listed)
-  const nodes = new Map<string, RoomTreeNode>(
+  const nodes = new Map<string, LooseTreeNode>(
     listed.map((id) => [id, { tabId: id, at: loose[id]?.at ?? 0, children: [] }])
   )
   const top: string[] = []
@@ -134,11 +135,11 @@ export function looseTrees(
       top.push(id)
     }
   }
-  const byOpenTime = (list: RoomTreeNode[]): void => {
+  const byOpenTime = (list: LooseTreeNode[]): void => {
     list.sort((a, b) => a.at - b.at)
     list.forEach((node) => byOpenTime(node.children))
   }
-  const children = new Map<string, RoomTreeNode[]>()
+  const children = new Map<string, LooseTreeNode[]>()
   for (const id of top) {
     const node = nodes.get(id)
     if (node && node.children.length > 0) {
@@ -151,7 +152,7 @@ export function looseTrees(
 
 /** The rows of a tree, top to bottom, with their depth (0 right under the root). */
 export function looseTreeRows(
-  nodes: readonly RoomTreeNode[],
+  nodes: readonly LooseTreeNode[],
   depth = 0
 ): { tabId: string; depth: number }[] {
   return nodes.flatMap((node) => [

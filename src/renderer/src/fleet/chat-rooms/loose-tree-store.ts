@@ -20,8 +20,6 @@ type LooseTreeState = {
   drop: (worktreeId: string, tabId: string) => void
   /** A chat took `rootId`: removes its tree and returns the views under it, parents first. */
   take: (worktreeId: string, rootId: string) => LooseTaken[]
-  /** A branch left its chat (⇱): records its views' parents, parents first. */
-  addBranch: (worktreeId: string, links: readonly LooseTaken[]) => void
 }
 
 // One entry per view, so windows saving at once keep each other's.
@@ -58,15 +56,7 @@ export const useLooseTrees = create<LooseTreeState>((set, get) => {
       )
       update(worktreeId, rest)
       return taken
-    },
-    addBranch: (worktreeId, links) =>
-      update(
-        worktreeId,
-        links.reduce(
-          (loose, link) => addLooseLink(loose, link.tabId, link.from, link.at),
-          workspaceLooseLinks(get().byWorkspace, worktreeId)
-        )
-      )
+    }
   }
 })
 

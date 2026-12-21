@@ -33,10 +33,8 @@ function parseLink(value: unknown): TabOwnerLink | null {
   if (typeof record.at !== 'number') {
     return null
   }
-  const link: TabOwnerLink = { chat: record.chat, by: record.by, at: record.at }
-  return typeof record.from === 'string' && record.from.length > 0
-    ? { ...link, from: record.from }
-    : link
+  // An old `from` (the tab it was opened from) is dropped: rooms are flat (rooms-simplify step 6).
+  return { chat: record.chat, by: record.by, at: record.at }
 }
 
 function parseShared(value: unknown): SharedTab | null {
@@ -76,7 +74,6 @@ function parseClosed(value: unknown): ClosedOwnedTab | null {
     ...(typeof record.url === 'string' ? { url: record.url } : {}),
     ...(typeof record.path === 'string' ? { path: record.path } : {}),
     ...(typeof record.openedAt === 'number' ? { openedAt: record.openedAt } : {}),
-    ...(typeof record.from === 'string' && record.from.length > 0 ? { from: record.from } : {}),
     closedAt: record.closedAt
   }
 }

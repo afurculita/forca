@@ -59,7 +59,7 @@ export function moveTabIntoChat(
   }
   // It leaves the Tabs list's tree; anything opened from it there moves up.
   useLooseTrees.getState().drop(worktreeId, tabId)
-  useChatTabOwners.getState().link(worktreeId, tabId, chat, 'user', { from: null })
+  useChatTabOwners.getState().link(worktreeId, tabId, chat, 'user')
   const state = useAppStore.getState()
   const tab = findTab(state, worktreeId, tabId)
   if (!tab) {

@@ -100,11 +100,11 @@ export function linkPopupToView(worktreeId: string, openerTabId: string, tabId: 
 
 /**
  * "Let it act" made a chat for `rootId`, and the chat owns it now. The views opened under it join
- * the chat too, each under the same parent, so the room's tree keeps their shape.
+ * the chat too, as flat tabs of its room.
  */
 export function moveLooseTreeIntoChat(worktreeId: string, rootId: string, chat: ChatKey): void {
   const owners = useChatTabOwners.getState()
   for (const view of useLooseTrees.getState().take(worktreeId, rootId)) {
-    owners.link(worktreeId, view.tabId, chat, 'user', { at: view.at, from: view.from })
+    owners.link(worktreeId, view.tabId, chat, 'user', { at: view.at })
   }
 }

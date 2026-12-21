@@ -5,7 +5,6 @@ import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { TerminalApprovalBars } from './TerminalApprovalBar'
 import { RootAskBars } from './RootAskBars'
-import { RoomMapLayer } from '../chat-rooms/RoomMap'
 import { RoomPaneDropZones } from '../chat-rooms/RoomPaneDropZones'
 import { PaneDropTargets } from '../no-tab-strip/PaneDropTargets'
 import { ScreenEdgeDrops } from '../chat-rooms/ScreenEdgeDrops'
@@ -37,8 +36,6 @@ export function TabChatLayer({
       ) : null}
       <TerminalApprovalBars worktreeId={worktreeId} />
       <RootAskBars worktreeId={worktreeId} />
-      {/* The room's Map (room-tree step 7) rides on this overlay seam too. */}
-      <RoomMapLayer worktreeId={worktreeId} />
       <RoomPaneDropZones worktreeId={worktreeId} />
       {/* No tab strip: sidebar rows drop into panes and onto their edges (no-tab-strip.md). */}
       <PaneDropTargets worktreeId={worktreeId} />

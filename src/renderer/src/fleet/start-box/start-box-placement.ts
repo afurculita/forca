@@ -56,9 +56,7 @@ export function placeNewTabFromStartBox(state: AppState, worktreeId: string, tab
     case 'own-room':
       return true
     case 'link':
-      useChatTabOwners.getState().link(worktreeId, tab.id, result.chat, 'user', {
-        from: result.from
-      })
+      useChatTabOwners.getState().link(worktreeId, tab.id, result.chat, 'user')
       return true
     case 'loose':
       useLooseTrees.getState().add(worktreeId, tab.id, result.parent)

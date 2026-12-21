@@ -14,7 +14,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 // pane. Never where focus is, never in the person's panes, never in another chat's room.
 
 /** The chat a call names, and the chat that owns what it opens (a chat's terminal hands it on). */
-export type AgentOwner = { owner: ChatKey; from: string | null }
+export type AgentOwner = { owner: ChatKey }
 
 export function agentOwnerOf(
   tabs: readonly Tab[],
@@ -24,10 +24,7 @@ export function agentOwnerOf(
 ): AgentOwner {
   const chatTab = tabs.find((tab) => chatKeyForTab(tab) === chat)
   const terminalIsChat = chatTab?.viewMode === 'chat' || isChatRoomOn(rooms, chat)
-  const owner = ownerThroughTerminal(owners, chat, terminalIsChat)
-  // The chat's own call puts the tab right under the chat; a call from a terminal the chat owns
-  // (a script, a dev server) puts it under that terminal.
-  return { owner, from: owner === chat ? null : chat.slice('tab:'.length) }
+  return { owner: ownerThroughTerminal(owners, chat, terminalIsChat) }
 }
 
 /**

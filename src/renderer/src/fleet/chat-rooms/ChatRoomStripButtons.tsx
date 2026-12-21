@@ -1,4 +1,4 @@
-import { Globe, LayoutGrid, Network, Plus, SquareTerminal } from 'lucide-react'
+import { Globe, LayoutGrid, Plus, SquareTerminal } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -14,7 +14,6 @@ import { RoomEmulatorMenuItem } from './RoomEmulatorMenuItem'
 import { openRoomEmulator } from './room-emulator'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { useChatRooms } from './chat-room-store'
-import { toggleRoomMap } from './room-map-actions'
 import { RoomPaneButtons } from './RoomPaneButtons'
 import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView, useChatSideTabIds, useRoomRightPanes } from './use-chat-room-view'
@@ -45,9 +44,7 @@ export function ChatRoomStripButtons({
 }
 
 function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: string }) {
-  const t = useTranslate()
   const { worktreeId } = view
-  const mapOpen = useChatRooms((s) => s.mapFor === worktreeId)
   const activeTabId = useAppStoreKey(
     'groupsByWorktree',
     (groups) => groups[worktreeId]?.find((group) => group.id === groupId)?.activeTabId ?? null
@@ -67,13 +64,6 @@ function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: stri
         groupId={groupId}
         tabId={activeTabId && shownIds.includes(activeTabId) ? activeTabId : null}
       />
-      <HeadButton
-        data-room-view-map={mapOpen ? 'on' : 'off'}
-        label={t('fleet.chatRooms.head.map', 'See the whole room as a map (⌃⌘M)')}
-        onClick={() => toggleRoomMap(worktreeId)}
-      >
-        <Network className="size-3.5" />
-      </HeadButton>
     </span>
   )
 }
@@ -164,35 +154,5 @@ function OpenFromMenu({
         <RoomEmulatorMenuItem onSelect={() => openRoomEmulator(roomAsk(view, groupId))} />
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-function HeadButton({
-  label,
-  onClick,
-  children,
-  ...data
-}: {
-  label: string
-  onClick: () => void
-  children: React.ReactNode
-} & Record<`data-${string}`, string>): React.JSX.Element {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          onClick={onClick}
-          className={ICON_BUTTON}
-          {...data}
-        >
-          {children}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={4}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
   )
 }

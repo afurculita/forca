@@ -86,19 +86,13 @@ describe('agent views go to their own room', () => {
     expect(ownerHasRoom(tabs, asRoom as typeof input.rooms, 'tab:term')).toBe(true)
   })
 
-  it("hands a view from a chat's own terminal to that chat, under the terminal", () => {
+  it("hands a view from a chat's own terminal to that chat", () => {
     const owners = {
       ...noOwners,
       links: { term: { chat: 'session:b', by: 'agent', at: 1 } }
     } as WorkspaceTabOwners
-    expect(agentOwnerOf(tabs, owners, input.rooms, 'tab:term')).toEqual({
-      owner: 'session:b',
-      from: 'term'
-    })
-    expect(agentOwnerOf(tabs, owners, input.rooms, 'session:b')).toEqual({
-      owner: 'session:b',
-      from: null
-    })
+    expect(agentOwnerOf(tabs, owners, input.rooms, 'tab:term')).toEqual({ owner: 'session:b' })
+    expect(agentOwnerOf(tabs, owners, input.rooms, 'session:b')).toEqual({ owner: 'session:b' })
     const { takesKind: _unused, ...rest } = input
     expect(agentTerminalHomes({ ...rest, owners, takes: () => true })).toEqual({
       'session:a': 'R',

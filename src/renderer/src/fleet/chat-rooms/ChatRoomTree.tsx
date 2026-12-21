@@ -21,7 +21,6 @@ import { roomRowAltClick } from './outside-splits'
 import { cueSplitPartForRow } from './split-part-cue'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
-import { moveBranchToNewRoom } from './room-branch-actions'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_ROW_INDENT } from './ChatRoomTreeRow'
@@ -178,9 +177,6 @@ function ChatRoomTreeBody({
                     room={room}
                     chatTabId={chatTab.id}
                     onSelect={() => show(tab.id)}
-                    onMoveOut={
-                      room ? () => moveBranchToNewRoom(worktreeId, chat, tab.id) : undefined
-                    }
                   />
                 </div>
               ) : null
