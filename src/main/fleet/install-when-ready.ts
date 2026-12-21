@@ -23,6 +23,7 @@ import { registerForcaUrlIpc } from './forca-url/forca-url-open'
 import { registerTrayDigestIpc } from './tray/tray-digest-ipc'
 import { outsideLinkModeKnown } from './link/outside-link-route'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
+import { installCallsWatcher } from './calls/calls-watcher'
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
 import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
 import { registerFocusNoticeIpc } from './focus/focus-notice-ipc'
@@ -58,6 +59,8 @@ export function installFleetWhenReady(): void {
   installElementSourceWatch()
   installAgentSandboxDenials()
   installScreenshotWatcher()
+  // New Krisp call transcripts go into the calls store (fleet/plans/calls.md).
+  installCallsWatcher()
   // A build that updates on save offers a reload or restart (fleet/live.sh --build).
   installFleetLiveBuildWatch()
   // The "focus time is up" notice while Forca is in the background (fleet/plans/focus-tools.md).

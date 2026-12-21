@@ -215,6 +215,17 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
     closeLinksPage: () =>
       set((state) => ({
         activeView: state.previousViewBeforeLinks
+      })),
+    // Forca fork: the Calls page (fleet/calls).
+    openCallsPage: () =>
+      set((state) => ({
+        activeView: 'calls',
+        previousViewBeforeCalls:
+          state.activeView === 'calls' ? state.previousViewBeforeCalls : state.activeView
+      })),
+    closeCallsPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeCalls
       }))
   }
 }

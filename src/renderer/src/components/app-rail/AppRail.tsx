@@ -248,6 +248,9 @@ export function AppRail({
       // Forca fork: the Memory page.
       case 'memory':
         return t('fleet.memoryPage.title', 'Memory')
+      // Forca fork: the Calls page.
+      case 'calls':
+        return t('fleet.calls.title', 'Calls')
       case 'focus':
         return t('fleet.focus.pageTitle', 'Focus')
       case 'automations':

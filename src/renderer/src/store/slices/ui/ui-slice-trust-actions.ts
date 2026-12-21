@@ -169,6 +169,8 @@ export function createUiTrustActions(set: AppStoreSet, get: AppStoreGet): Partia
                   previousViewBeforeMemory: s.previousViewBeforeMemory,
                   // Forca fork: the Links page's way back.
                   previousViewBeforeLinks: s.previousViewBeforeLinks,
+                  // Forca fork: the Calls page's way back.
+                  previousViewBeforeCalls: s.previousViewBeforeCalls,
                   taskPageData: s.taskPageData,
                   githubTaskDrawerWorkItem: s.githubTaskDrawerWorkItem,
                   automationsPageBotFilterRequest: s.automationsPageBotFilterRequest,

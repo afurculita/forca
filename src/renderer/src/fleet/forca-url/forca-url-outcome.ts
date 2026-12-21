@@ -37,6 +37,7 @@ function goneText(what: ForcaTargetKind): string {
     case 'focus':
     case 'page':
     case 'bot':
+    case 'call':
     case 'web':
       return translate('fleet.forcaUrl.placeGone', 'This place is gone')
   }

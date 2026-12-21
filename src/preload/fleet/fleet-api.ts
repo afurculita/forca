@@ -2,6 +2,7 @@ import { ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { FleetApi } from '../../shared/fleet/link-window-types'
 import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
 import { fleetFocusApi } from './fleet-focus-api'
+import { fleetCallsApi } from './fleet-calls-api'
 import { fleetMiniPlayerApi } from './fleet-mini-player-api'
 import { CHAT_EXPORT_CHANNELS } from '../../shared/fleet/chat-export/chat-export-types'
 import { CHAT_NAMING_CHANNELS } from '../../shared/fleet/chat-naming/chat-naming-style'
@@ -208,6 +209,7 @@ export const fleetApi: FleetApi = {
     restart: () => ipcRenderer.invoke(FLEET_LIVE_BUILD_CHANNELS.restart)
   },
   focus: fleetFocusApi,
+  calls: fleetCallsApi,
   miniPlayer: fleetMiniPlayerApi,
   agentWheel: {
     set: (browserPageId, held) =>

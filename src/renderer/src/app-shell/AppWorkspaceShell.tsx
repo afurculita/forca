@@ -69,6 +69,8 @@ const PluginsPage = lazy(() => import('../components/plugins/PluginsPage'))
 const MemoryPage = lazy(() => import('../fleet/memory-page/MemoryPage'))
 // Forca fork: the Links page.
 const LinksPage = lazy(() => import('../fleet/link-routing/links-page/LinksPage'))
+// Forca fork: the Calls page (fleet/plans/calls.md).
+const CallsPage = lazy(() => import('../fleet/calls/CallsPage'))
 const Terminal = lazy(
   withTerminalWebglPrime(() => import('../components/terminal/workbench/Terminal'))
 )
@@ -196,6 +198,7 @@ function ActivePage({
       {activeView === 'plugins' ? <PluginsPage /> : null}
       {activeView === 'memory' ? <MemoryPage /> : null}
       {activeView === 'links' ? <LinksPage /> : null}
+      {activeView === 'calls' ? <CallsPage /> : null}
       <BotDialogMounts />
       {windowUsesUnifiedSidebar(unifiedSidebar) && startPageShown ? <StartPageSidebarTour /> : null}
       {startPages.map((page) =>

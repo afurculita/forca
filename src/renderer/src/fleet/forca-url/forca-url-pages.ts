@@ -78,7 +78,8 @@ const SIMPLE_PAGE_OPEN: Record<ForcaSimplePage, (state: AppState) => void> = {
   activity: (state) => state.openActivityPage(),
   plugins: (state) => state.openPluginsPage(),
   artifacts: (state) => state.openArtifactsPage(),
-  mobile: (state) => state.openMobilePage()
+  mobile: (state) => state.openMobilePage(),
+  calls: (state) => state.openCallsPage()
 }
 
 /**

@@ -34,6 +34,8 @@ export function formatForcaUrl(target: ForcaTarget): string {
       return `${FORCA_URL_PREFIX}chat/${enc(target.sessionId)}${
         target.itemId ? `#item-${enc(target.itemId)}` : ''
       }`
+    case 'call':
+      return `${FORCA_URL_PREFIX}call/${target.callId}`
     case 'bot':
       return `${FORCA_URL_PREFIX}${formatBotDeepLink(target.link).slice('orca://'.length)}`
     case 'workspace':

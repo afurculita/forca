@@ -28,6 +28,8 @@ const DESTINATION_VISIBLE: Record<
   // Forca fork: while shared memory is on.
   memory: (settings) =>
     settings?.experimentalSharedMemory === true && settings?.showMemoryButton !== false,
+  // Forca fork: the Calls page.
+  calls: (settings) => settings?.showCallsButton !== false,
   // Forca fork: the Focus page.
   focus: (settings) => settings?.showFocusButton !== false,
   automations: shouldShowAutomationsButton,
@@ -42,6 +44,7 @@ const DESTINATION_SETTING: Record<
   AppRailDestinationId,
   | 'showTasksButton'
   | 'showMemoryButton'
+  | 'showCallsButton'
   | 'showFocusButton'
   | 'showAutomationsButton'
   | 'showArtifactsButton'
@@ -51,6 +54,7 @@ const DESTINATION_SETTING: Record<
 > = {
   tasks: 'showTasksButton',
   memory: 'showMemoryButton',
+  calls: 'showCallsButton',
   focus: 'showFocusButton',
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
@@ -67,6 +71,7 @@ export function setRailDestinationShown(id: AppRailDestinationId, shown: boolean
 const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> = {
   tasks: (state) => state.openTaskPage(),
   memory: () => openMemoryPage(),
+  calls: (state) => state.openCallsPage(),
   focus: () => openFocusPage('now'),
   automations: (state) => state.openAutomationsPage(),
   artifacts: (state) => state.openArtifactsPage(),

@@ -125,6 +125,15 @@ function parseChat(segments: string[], hash: string | null): ForcaTarget | null 
   return { kind: 'chat', sessionId, itemId: item && ITEM_ID.test(item) ? item : null }
 }
 
+const CALL_ID = /^[a-f0-9]{12}$/
+
+function parseCall(segments: string[]): ForcaTarget | null {
+  const [callId, ...extra] = segments
+  return callId !== undefined && extra.length === 0 && CALL_ID.test(callId)
+    ? { kind: 'call', callId }
+    : null
+}
+
 function parseBot(text: string): ForcaTarget | null {
   const asOrca = `orca://${text.slice(FORCA_URL_PREFIX.length)}`
   // Why: an access request is a review action, not a place; it keeps its own orca:// link.
@@ -163,6 +172,8 @@ function parseForcaScheme(text: string): ForcaTarget | null {
     }
     case 'chat':
       return parseChat(segments, hash)
+    case 'call':
+      return parseCall(segments)
     case 'bot':
       return parseBot(text)
     case 'workspace':

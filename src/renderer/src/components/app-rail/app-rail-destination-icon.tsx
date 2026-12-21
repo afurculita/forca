@@ -6,6 +6,7 @@ import {
   Brain,
   CalendarClock,
   Files,
+  Headphones,
   List,
   Smartphone,
   Target
@@ -24,6 +25,8 @@ export function appRailDestinationIcon(
       return <List {...props} />
     case 'memory':
       return <Brain {...props} />
+    case 'calls':
+      return <Headphones {...props} />
     case 'focus':
       return <Target {...props} />
     case 'automations':

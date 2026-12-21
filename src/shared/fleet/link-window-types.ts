@@ -18,6 +18,7 @@ import type { FleetScreenshotsApi } from './screenshot-suggest'
 import type { FleetTrackersApi } from './trackers/task-change-ipc'
 import type { FleetLiveBuildApi } from './live-build'
 import type { FleetFocusApi } from './focus/focus-notice'
+import type { FleetCallsApi } from './calls/calls-config'
 import type { FleetMiniPlayerApi } from './mini-player/mini-player'
 import type { FleetDevServerApi } from './dev-server'
 import type { FleetPageErrorsApi } from './page-errors'
@@ -97,6 +98,7 @@ export type FleetApi = {
   trackers: FleetTrackersApi
   liveBuild: FleetLiveBuildApi
   focus: FleetFocusApi
+  calls: FleetCallsApi
   miniPlayer: FleetMiniPlayerApi
   linkRouting: FleetLinkRoutingApi
   relayServer: FleetRelayServerApi

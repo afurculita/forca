@@ -4,7 +4,8 @@
 // rule 3). A place that is gone says so in a short note and returns `gone` (rule 5).
 import { parseForcaUrl } from '../../../../shared/fleet/forca-url/forca-url-parse'
 import type { ForcaTarget } from '../../../../shared/fleet/forca-url/forca-url-types'
-import { invalid, type NavigateOutcome } from './forca-url-outcome'
+import { invalid, OPENED, type NavigateOutcome } from './forca-url-outcome'
+import { openCallsPage } from '../calls/calls-page-store'
 import {
   openFocusUrl,
   openMemoryUrl,
@@ -36,6 +37,9 @@ export async function navigateForcaTarget(target: ForcaTarget): Promise<Navigate
       return openSimplePage(target.page)
     case 'chat':
       return openChatUrl(target.sessionId, target.itemId)
+    case 'call':
+      openCallsPage(target.callId)
+      return OPENED
     case 'bot':
       return openBotUrl(target.link)
     case 'workspace':
