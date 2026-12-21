@@ -37440,6 +37440,12 @@
         "showOnly": "Show only these chats"
       }
     },
+    "chatRename": {
+      "command": "Rename this chat",
+      "argumentHint": "<name>",
+      "needName": "Type the new name after /rename.",
+      "noTab": "Couldn't find this chat's tab to rename it."
+    },
     "sessionRecap": {
       "working": "Working…",
       "nowLine": "Now: {{text}}",

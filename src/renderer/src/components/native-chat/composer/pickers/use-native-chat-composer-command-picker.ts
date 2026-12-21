@@ -18,6 +18,7 @@ import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/
 import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 import { useForcaRecapCommand } from '@/fleet/session-recap/use-forca-recap-command'
 import { useForcaModelCommand } from '@/fleet/command-box/use-forca-model-command'
+import { useForcaRenameCommand } from '@/fleet/chat-rename/use-forca-rename-command'
 import {
   isCommandBoxSession as commandBoxOwnsModel,
   MODEL_COMMAND
@@ -150,8 +151,13 @@ export function useNativeChatComposerCommandPicker(
     }),
     [resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
   )
+  const forcaRecap = useForcaRecapCommand(orcaBase, { structuredTransport, editor, setNotice })
   const orcaCommands = useForcaModelCommand(
-    useForcaRecapCommand(orcaBase, { structuredTransport, editor, setNotice }),
+    useForcaRenameCommand(forcaRecap, {
+      structuredTransport: forcaModel || mode !== undefined ? undefined : structuredTransport,
+      editor,
+      setNotice
+    }),
     { structuredTransport, editor }
   )
   return {
