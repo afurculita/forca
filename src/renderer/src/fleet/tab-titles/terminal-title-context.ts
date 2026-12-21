@@ -8,11 +8,17 @@ import { snapshotText } from './tab-title-sources'
 
 const SNAPSHOT_ROWS = 60
 
-function relativeFolder(cwd: string, workspacePath: string): string {
-  if (workspacePath && (cwd === workspacePath || cwd.startsWith(`${workspacePath}/`))) {
-    return cwd.slice(workspacePath.length + 1) || '.'
+/**
+ * The terminal's folder, starting at the project folder's own name ("listio/apps/web"). A bare "."
+ * for the project root would hide the project name, which is often the best part of the tab name.
+ */
+export function relativeFolder(cwd: string, workspacePath: string): string {
+  const parts = (path: string): string[] => path.split('/').filter(Boolean)
+  const project = parts(workspacePath).at(-1)
+  if (project && (cwd === workspacePath || cwd.startsWith(`${workspacePath}/`))) {
+    return [project, ...parts(cwd.slice(workspacePath.length))].join('/')
   }
-  return cwd.split('/').filter(Boolean).slice(-2).join('/')
+  return parts(cwd).slice(-2).join('/')
 }
 
 /** A terminal's last lines and folder. Both are empty when the terminal cannot be read. */
