@@ -214,5 +214,11 @@ Agents use the same commands, so a chat can say "pull the tasks from yesterday's
 - **Phase 1** landed on main (`c1f80bdfed`, FOR-487, in review). Code: `src/main/fleet/calls/`,
   `src/shared/fleet/calls/`, `src/renderer/src/fleet/calls/`, `src/cli/fleet/calls/`. The Krisp
   watcher looks again when Forca comes back into focus (at most every 5 minutes) instead of on a
-  timer. E2E: `tests/e2e/fleet/calls-page.spec.ts`. Still to check: the live app after a restart,
-  with the real Krisp calls.
+  timer. E2E: `tests/e2e/fleet/calls-page.spec.ts`. Checked live: the 12 real Krisp calls came in.
+- **Phase 2** landed on main (`99044a8ffb`, FOR-488, in review). "Pull out items" runs Claude Sonnet
+  with no tools on the transcript, plus the project's open tasks and current decisions. Every item
+  keeps its time and quote and waits for Keep or Drop. Apply sends kept items: tasks to the Local
+  tracker (label `call`), task updates as comments, decisions to the knowledge base, the rest to the
+  call notes. `forca://call/<id>#t-<s>` opens a call at a moment. CLI: `orca calls extract`,
+  `items`, `review`, `apply`, `config --me`. Tasks go to Local only until a project can name its
+  tracker. Tried on two real calls: 17 minutes gave 2 items, 77 minutes gave 15, in 5 to 14 s.
