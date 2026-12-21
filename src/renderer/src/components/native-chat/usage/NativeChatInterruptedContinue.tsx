@@ -263,6 +263,7 @@ export function useNativeChatInterruptedContinuation(input: {
       continueUsageLimit,
       networkFailureRowId: network.rowItemId,
       networkAutoWaiting: network.autoWaiting,
+      cancelNetworkAutoContinue: network.cancelAuto,
       continueNetworkFailure: network.continueNow
     }),
     [
@@ -286,6 +287,7 @@ export function useNativeChatInterruptedContinuation(input: {
       continueUsageLimit,
       network.rowItemId,
       network.autoWaiting,
+      network.cancelAuto,
       network.continueNow
     ]
   )
@@ -301,11 +303,11 @@ export function useNativeChatInterruptedContinuation(input: {
       : network.failedTurnItemId !== null
         ? { text: failedText, onDismiss: network.clearFailure }
         : failedHere
-        ? {
-            text: failedText,
-            onDismiss: () => setAttempt((current) => ({ ...current, failedOn: null }))
-          }
-        : null
+          ? {
+              text: failedText,
+              onDismiss: () => setAttempt((current) => ({ ...current, failedOn: null }))
+            }
+          : null
   }
 }
 

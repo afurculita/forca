@@ -423,7 +423,7 @@ export function NativeChatNoticeRow({
             <NativeChatNetworkContinueButton onContinue={networkContinue} />
           ) : null)}
       </div>
-      {networkContinue && orcaStopView.networkAutoWaiting ? <NativeChatNetworkAutoNote /> : null}
+      {networkContinue ? <NativeChatNetworkAutoNote view={orcaStopView} /> : null}
       {setupButton}
       {details}
     </div>
