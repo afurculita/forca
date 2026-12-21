@@ -4,6 +4,7 @@ import {
   readOnlySharedPtyIds,
   shareDropIntent,
   shareMenuChoice,
+  sharedGroupTakesRow,
   sharedSlotIds,
   stripTabIds
 } from './shared-tabs-model'
@@ -54,6 +55,22 @@ describe('shared section in the strip', () => {
     expect(canUndoSharedClose('browser')).toBe(true)
     expect(canUndoSharedClose('editor')).toBe(true)
     expect(canUndoSharedClose('terminal')).toBe(false)
+  })
+})
+
+describe('sharedGroupTakesRow', () => {
+  const links = { own: { chat: 'session:a' }, other: { chat: 'session:b' } }
+  const row = (tabId: string, shared = false, worktreeId = 'w') => ({ worktreeId, tabId, shared })
+
+  it("takes only this room's own rows", () => {
+    expect(sharedGroupTakesRow(row('own'), 'w', 'session:a', links)).toBe(true)
+  })
+
+  it("ignores a loose row, another room's row, a shared row and another workspace's row", () => {
+    expect(sharedGroupTakesRow(row('loose'), 'w', 'session:a', links)).toBe(false)
+    expect(sharedGroupTakesRow(row('other'), 'w', 'session:a', links)).toBe(false)
+    expect(sharedGroupTakesRow(row('own', true), 'w', 'session:a', links)).toBe(false)
+    expect(sharedGroupTakesRow(row('own', false, 'x'), 'w', 'session:a', links)).toBe(false)
   })
 })
 

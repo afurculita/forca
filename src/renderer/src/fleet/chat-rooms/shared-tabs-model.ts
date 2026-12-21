@@ -38,6 +38,20 @@ export function canUndoSharedClose(kind: string): kind is 'browser' | 'editor' {
   return kind === 'browser' || kind === 'editor'
 }
 
+/**
+ * Whether a room's sidebar "Shared with all rooms" group takes a dragged row: only one of this
+ * room's own rows. A row from the Tabs list or another room passing over it on the way to a chat's
+ * row must not share that tab with every room.
+ */
+export function sharedGroupTakesRow(
+  drag: { worktreeId: string; tabId: string; shared: boolean },
+  worktreeId: string,
+  chat: string,
+  links: Readonly<Record<string, { chat: string }>>
+): boolean {
+  return !drag.shared && drag.worktreeId === worktreeId && links[drag.tabId]?.chat === chat
+}
+
 /** Where a dragged tab lands in a room pane's strip: the section icon, or a tab (shared or not). */
 export type ShareDropTarget = { kind: 'section' } | { kind: 'tab'; shared: boolean } | null
 

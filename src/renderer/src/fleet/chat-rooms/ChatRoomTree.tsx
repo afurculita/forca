@@ -145,7 +145,12 @@ function ChatRoomTreeBody({
     <div data-chat-room-tree={chat} className="ms-5 mt-0.5 mb-1 flex flex-col">
       <div role="group" className="flex flex-col" {...giveDrop}>
         {room ? (
-          <ChatRoomSharedGroup worktreeId={worktreeId} selected={selectedIds} onSelect={show} />
+          <ChatRoomSharedGroup
+            worktreeId={worktreeId}
+            chat={chat}
+            selected={selectedIds}
+            onSelect={show}
+          />
         ) : null}
         {tree.panes.map((paneIds, index) => (
           <div
