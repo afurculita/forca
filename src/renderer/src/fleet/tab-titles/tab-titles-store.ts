@@ -2,7 +2,10 @@
 // "key"), saved across restarts, so a tab is named once and again only when it shows something new.
 import { create } from 'zustand'
 
-const STORAGE_KEY = 'forca.tabTitles.v1'
+const STORAGE_KEY = 'forca.tabTitles.v2'
+// v1 named terminals after their output ("Next.js dev server response times"). Its page and file
+// names are kept; its terminal names are dropped so they are asked again with the better prompt.
+const OLD_STORAGE_KEY = 'forca.tabTitles.v1'
 const MAX_SAVED = 800
 
 type TabTitlesState = {
@@ -10,9 +13,22 @@ type TabTitlesState = {
   byKey: Record<string, string>
 }
 
+function readSaved(): unknown {
+  const current = localStorage.getItem(STORAGE_KEY)
+  if (current !== null) {
+    return JSON.parse(current)
+  }
+  const old: unknown = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) ?? '{}')
+  localStorage.removeItem(OLD_STORAGE_KEY)
+  if (!old || typeof old !== 'object' || Array.isArray(old)) {
+    return {}
+  }
+  return Object.fromEntries(Object.entries(old).filter(([key]) => !key.startsWith('terminal|')))
+}
+
 function load(): Record<string, string> {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    const saved: unknown = readSaved()
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
       return {}
     }

@@ -46,9 +46,35 @@ describe('tab titles prompt', () => {
   })
 
   it('keeps the last non-empty terminal lines', () => {
-    const text = Array.from({ length: 40 }, (_, index) => `line ${index}`).join('\n\n')
+    // Lines that differ in more than their numbers, so none fold.
+    const text = Array.from({ length: 40 }, (_, index) => 'x'.repeat(index + 1)).join('\n\n')
     const tail = terminalTail(text)
     expect(tail.split('\n')).toHaveLength(30)
-    expect(tail.endsWith('line 39')).toBe(true)
+    expect(tail.endsWith('x'.repeat(40))).toBe(true)
+  })
+
+  it('folds a run of look-alike log lines so the command that started them stays in', () => {
+    const requests = Array.from(
+      { length: 60 },
+      (_, index) => `GET / 200 in ${70 + index}ms (next.js: ${index}ms, proxy.ts: 3ms)`
+    )
+    const text = ['$ make', 'next dev', ...requests, '# ~/Boxador/listio [master]'].join('\n')
+    const tail = terminalTail(text).split('\n')
+    expect(tail).toEqual([
+      '$ make',
+      'next dev',
+      'GET / 200 in 70ms (next.js: 0ms, proxy.ts: 3ms)  [and 59 more lines like it]',
+      '# ~/Boxador/listio [master]'
+    ])
+  })
+
+  it('keeps two look-alike lines as they are', () => {
+    expect(terminalTail('build 1 ok\nbuild 2 ok')).toBe('build 1 ok\nbuild 2 ok')
+  })
+
+  it('tells the model to name a terminal after its job, not its output', () => {
+    const prompt = buildTabTitlesPrompt({ tabs: [{ id: 'a', kind: 'terminal', title: 'make' }] })
+    expect(prompt).toContain('name the job, not its output')
+    expect(prompt).toContain('response times')
   })
 })
