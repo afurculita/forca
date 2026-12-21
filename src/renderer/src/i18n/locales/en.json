@@ -37231,7 +37231,8 @@
         "label": "Show too (⌥-click)",
         "full": "A room shows up to three parts",
         "alone": "It has a part of its own already",
-        "chatSide": "A room’s tabs stay on its right side"
+        "chatSide": "A room’s tabs stay on its right side",
+        "rootSide": "The room’s parent stays alone on the left"
       }
     },
     "spaces": {

@@ -1,10 +1,9 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { tabAgentState } from '../chat-rooms/chat-room-status'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
-import { whenBrowserStripTab } from '../chat-rooms/workspace-tabs'
+import { placeOpenedPage } from '../chat-rooms/room-placement'
 import { chatKeyForTab } from '../chat-rooms/tab-owner-resolve'
 import { sendToTabRoomAgent } from '../tab-chat/hand-to-agent'
 import { startRoomAgentFor } from '../tab-chat/tab-chat-actions'
@@ -51,7 +50,10 @@ export function pullRequestChat(
   return chats.length === 1 ? (chats[0] ?? null) : null
 }
 
-/** Puts a page the link just opened into the pull request chat's room, once its tab is there. */
+/**
+ * Puts a page the link just opened into the pull request chat's room, once its tab is there, by
+ * placeNewTab's rule (room-placement-model.ts).
+ */
 export function placeInPullRequestRoom(
   worktreeId: string,
   browserTabId: string,
@@ -62,9 +64,7 @@ export function placeInPullRequestRoom(
   }
   const chat = pullRequestChat(useAppStore.getState(), worktreeId, action.number)
   if (chat) {
-    whenBrowserStripTab(worktreeId, browserTabId, (tabId) =>
-      bringAgentOpenedPageIntoRoom(worktreeId, tabId, chat)
-    )
+    placeOpenedPage(worktreeId, browserTabId, { from: 'pr-link', chat })
   }
 }
 

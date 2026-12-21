@@ -23,6 +23,13 @@ describe('the parts of a room', () => {
     expect(roomSplitAllowed({ from: 'X', to: 'L', left: 'L', parts: ['R'] })).toBe(true)
   })
 
+  it("never split a page room's parent on the left", () => {
+    const room = { left: 'L', parts: ['R'], root: 'P' }
+    expect(roomSplitAllowed({ from: 'R', to: 'P', ...room })).toBe(false)
+    expect(roomSplitAllowed({ from: 'X', to: 'P', ...room })).toBe(false)
+    expect(roomSplitAllowed({ from: 'X', to: 'R', ...room })).toBe(true)
+  })
+
   it('leave panes outside the room alone', () => {
     expect(roomSplitAllowed({ from: 'X', to: 'Y', left: 'L', parts: ['R', 'P2', 'P3'] })).toBe(true)
   })

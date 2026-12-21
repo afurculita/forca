@@ -205,6 +205,18 @@ const rows: [string, PlaceIntent, PlaceState, Partial<Placement>][] = [
     { home: 'tab:term', pane: null, move: 'P', select: false }
   ],
   [
+    "a pull request's link, landed in the person's pane: that chat's room, moved to its first part",
+    { from: 'pr-link', chat: 'session:a' },
+    landed('P'),
+    { ...shown('session:a', 'R'), move: 'R' }
+  ],
+  [
+    "a pull request's link whose chat is gone: as if nobody asked",
+    { from: 'pr-link', chat: 'session:gone' },
+    landed('P'),
+    shown('tabs', 'P')
+  ],
+  [
     "upstream emulator button from room B's chat pane: the focused part, room B's",
     { from: 'app-button', pane: 'L', kind: 'simulator' },
     state,

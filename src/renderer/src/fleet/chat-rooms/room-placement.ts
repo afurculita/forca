@@ -227,6 +227,26 @@ export function declareStartBoxTab(
   declareNewTab(worktreeId, intent, () => true, { slot: 'start-box' })
 }
 
+/** Places a tab that already opened, by the intent it was opened with, once its strip tab is there. */
+export function placeOpenedPage(
+  worktreeId: string,
+  newBrowserTabId: string,
+  intent: PlaceIntent
+): void {
+  whenBrowserStripTab(worktreeId, newBrowserTabId, (tabId) => {
+    const state = useAppStore.getState()
+    const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find((entry) => entry.id === tabId)
+    if (tab) {
+      const landed = { pane: tab.groupId, tab }
+      applyPlacement(
+        worktreeId,
+        tab,
+        placeNewTab(intent, placeState(state, worktreeId, { landed }))
+      )
+    }
+  })
+}
+
 /**
  * Seam in upstream's "open beside this page" (a link with target=_blank, window.open, Open Link in
  * New Tab): the page goes where its opener lives. Its strip tab can come a moment after the page.
@@ -236,21 +256,9 @@ export function placePageOpenedFromPage(
   openerTabId: string | null,
   newBrowserTabId: string
 ): void {
-  if (!openerTabId) {
-    return
+  if (openerTabId) {
+    placeOpenedPage(worktreeId, newBrowserTabId, { from: 'page-link', openerTabId })
   }
-  whenBrowserStripTab(worktreeId, newBrowserTabId, (tabId) => {
-    const state = useAppStore.getState()
-    const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find((entry) => entry.id === tabId)
-    if (tab) {
-      const landed = { pane: tab.groupId, tab }
-      const placement = placeNewTab(
-        { from: 'page-link', openerTabId },
-        placeState(state, worktreeId, { landed })
-      )
-      applyPlacement(worktreeId, tab, placement)
-    }
-  })
 }
 
 /** The pane upstream's emulator button opens a new emulator in, inside the room on screen, or null. */

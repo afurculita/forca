@@ -45,6 +45,8 @@ export type PlaceIntent =
     ))
   /** An agent's `orca tab create`, `terminal create` or `file open`, its chat named by the CLI. */
   | { from: 'agent'; chat: ChatKey; kind: PaneTabKind }
+  /** A review comment or failed run link, routed to the chat that made the pull request. */
+  | { from: 'pr-link'; chat: ChatKey }
   /** Upstream's emulator buttons (a pane's "+" menu, an empty pane), asked from `pane`. */
   | { from: 'app-button'; pane: string; kind: 'simulator' }
   /** Nobody declared anything. */
@@ -240,6 +242,19 @@ function placeAgent(state: PlaceState, chat: ChatKey, kind: PaneTabKind): Placem
   return placement
 }
 
+/**
+ * A pull request's link: that chat's room, in its first part, shown. A page that landed elsewhere
+ * moves there. A plain chat (no room) just owns it. A chat that is gone: as if nobody asked.
+ */
+function placePullRequestLink(state: PlaceState, chat: ChatKey): Placement {
+  if (!state.tabs.some((tab) => chatKeyForTab(tab) === chat)) {
+    return placeLanded(state)
+  }
+  const pane = roomHomePane({ ...state, takesKind: (id) => state.takes(id, 'browser') }, chat)
+  const from = state.landed?.pane
+  return { ...shown(chat, pane), ...(pane && from && from !== pane ? { move: pane } : {}) }
+}
+
 function placeAppButton(state: PlaceState, from: string): Placement {
   const { side } = state
   const pane =
@@ -314,6 +329,8 @@ function placeByIntent(intent: PlaceIntent, state: PlaceState): Placement {
     }
     case 'agent':
       return placeAgent(state, intent.chat, intent.kind)
+    case 'pr-link':
+      return placePullRequestLink(state, intent.chat)
     case 'app-button':
       return placeAppButton(state, intent.pane)
     case 'none':

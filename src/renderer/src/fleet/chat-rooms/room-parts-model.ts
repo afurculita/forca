@@ -12,17 +12,19 @@ export function canAddRoomPart(parts: readonly string[]): boolean {
 
 /**
  * Whether a tab dragged out of `from` may make a new pane beside `to`. A room on screen keeps its
- * tabs among its parts: one of its tabs never makes a pane beside the chat on the left. And a new
- * part beside one of its parts only fits while it has fewer than three.
+ * tabs among its parts: one of its tabs never makes a pane beside the chat on the left. A page
+ * room's parent (its `root` pane) stays alone on the left: nothing splits it. And a new part beside
+ * one of its parts only fits while it has fewer than three.
  */
 export function roomSplitAllowed(input: {
   from: string
   to: string
   left: string
   parts: readonly string[]
+  root?: string | null
 }): boolean {
-  const { from, to, left, parts } = input
-  if (parts.includes(from) && to === left) {
+  const { from, to, left, parts, root } = input
+  if ((parts.includes(from) && to === left) || to === root) {
     return false
   }
   return !parts.includes(to) || canAddRoomPart(parts)

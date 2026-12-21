@@ -21,7 +21,7 @@ export function roomPartsFor(
   state: PartsState,
   worktreeId: string,
   chat: ChatKey
-): { left: string; parts: string[] } | null {
+): { left: string; parts: string[]; root: string | null } | null {
   const panes = useChatRooms.getState().panes[worktreeId]
   if (!panes) {
     return null
@@ -37,20 +37,23 @@ export function roomPartsFor(
   // A page room's parent is its left, not a part (step 6b).
   const rootPane = roomRootPaneNow(worktreeId, view)
   const parts = roomRightPanes(layout, view).filter((id) => !hidden.includes(id) && id !== rootPane)
-  return { left: panes.left, parts }
+  return { left: panes.left, parts, root: rootPane }
 }
 
 /** The parts of the room in the workspace's left room pane. Null when it shows no room. */
 export function roomPartsNow(
   state: PartsState,
   worktreeId: string
-): { left: string; parts: string[] } | null {
+): { left: string; parts: string[]; root: string | null } | null {
   const view = chatSideView(state, useChatRooms.getState(), worktreeId)
   return view?.room ? roomPartsFor(state, worktreeId, view.chat) : null
 }
 
-/** Why a room cannot take one more part, or keep a tab on its right side, in plain words. */
-export function roomPartBlockText(block: ShowTooBlock | 'chatSide'): string {
+/** Why a room cannot take one more part, keep a tab on its right side or split its parent. */
+export type RoomPartBlock = ShowTooBlock | 'chatSide' | 'rootSide'
+
+/** The reason, in plain words. */
+export function roomPartBlockText(block: RoomPartBlock): string {
   switch (block) {
     case 'full':
       return translate('fleet.chatRooms.showToo.full', 'A room shows up to three parts')
@@ -58,11 +61,16 @@ export function roomPartBlockText(block: ShowTooBlock | 'chatSide'): string {
       return translate('fleet.chatRooms.showToo.alone', 'It has a part of its own already')
     case 'chatSide':
       return translate('fleet.chatRooms.showToo.chatSide', 'A room’s tabs stay on its right side')
+    case 'rootSide':
+      return translate(
+        'fleet.chatRooms.showToo.rootSide',
+        'The room’s parent stays alone on the left'
+      )
   }
 }
 
 /** Says why a part action is blocked. One toast at a time, so a drag hovering does not pile up. */
-export function sayRoomPartBlocked(block: ShowTooBlock | 'chatSide'): void {
+export function sayRoomPartBlocked(block: RoomPartBlock): void {
   toast(roomPartBlockText(block), { id: 'room-part-blocked' })
 }
 
@@ -91,8 +99,8 @@ export function showTooBlockFor(
 
 /**
  * The tab-drag seam: whether dragging this tab onto a side of `groupId` may make a new pane there.
- * Inside a room, at most three parts, and a room tab never splits the chat side. When not, a
- * toast says why while the drag is there.
+ * Inside a room, at most three parts; a room tab never splits the chat side, and nothing splits a
+ * page room's parent. When not, a toast says why while the drag is there.
  */
 export function roomTabSplitAllowed(worktreeId: string, tabId: string, groupId: string): boolean {
   const state = useAppStore.getState()
@@ -101,6 +109,8 @@ export function roomTabSplitAllowed(worktreeId: string, tabId: string, groupId: 
   if (!room || !from || roomSplitAllowed({ from, to: groupId, ...room })) {
     return true
   }
-  sayRoomPartBlocked(groupId === room.left ? 'chatSide' : 'full')
+  sayRoomPartBlocked(
+    groupId === room.left ? 'chatSide' : groupId === room.root ? 'rootSide' : 'full'
+  )
   return false
 }
