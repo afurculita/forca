@@ -49,7 +49,7 @@ export function ChatRoomCoverLayer({
     // Over the right pane, so another chat's page still in that pane stays out of sight.
     return (
       <AnchoredCover groupId={empty.right} kind="empty">
-        <ChatRoomEmptySide worktreeId={worktreeId} />
+        <ChatRoomEmptySide view={empty} />
       </AnchoredCover>
     )
   }

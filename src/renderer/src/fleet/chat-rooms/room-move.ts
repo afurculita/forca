@@ -35,9 +35,15 @@ export function canMoveTabOutOfRoom(worktreeId: string, tabId: string): boolean 
 
 /**
  * Makes a tab part of `chat`'s room. Its row moves under the chat; when the room is laid out, the
- * tab moves to the end of the room's first right-side part (through main, as a drag does).
+ * tab moves to the end of the room's first right-side part, or `pane` when it takes the tab
+ * (through main, as a drag does).
  */
-export function moveTabIntoChat(worktreeId: string, tabId: string, chat: ChatKey): void {
+export function moveTabIntoChat(
+  worktreeId: string,
+  tabId: string,
+  chat: ChatKey,
+  pane?: string
+): void {
   if (!canMoveTabIntoChat(worktreeId, tabId, chat)) {
     return
   }
@@ -51,19 +57,22 @@ export function moveTabIntoChat(worktreeId: string, tabId: string, chat: ChatKey
   }
   const groups = state.groupsByWorktree[worktreeId] ?? []
   const kind = paneTabKindOf(tab.contentType, tab.viewMode)
-  const target = moveInPane(
-    {
-      worktreeId,
-      groups,
-      tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
-      layout: state.layoutByWorktree[worktreeId],
-      rooms: useChatRooms.getState(),
-      roomOwnPanes: useRoomOwnPanes.getState().byRoom,
-      takesKind: (groupId) => paneTakesKind(groups, groupId, kind)
-    },
-    chat,
-    tab
-  )
+  const target =
+    pane && paneTakesKind(groups, pane, kind)
+      ? pane
+      : moveInPane(
+          {
+            worktreeId,
+            groups,
+            tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
+            layout: state.layoutByWorktree[worktreeId],
+            rooms: useChatRooms.getState(),
+            roomOwnPanes: useRoomOwnPanes.getState().byRoom,
+            takesKind: (groupId) => paneTakesKind(groups, groupId, kind)
+          },
+          chat,
+          tab
+        )
   if (!target) {
     return
   }

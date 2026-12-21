@@ -47,6 +47,7 @@ export function ChatRoomRootRow({
         isNew={false}
         selected={selected}
         room
+        chatTabId={chatTab.id}
         onSelect={show}
       />
     </div>

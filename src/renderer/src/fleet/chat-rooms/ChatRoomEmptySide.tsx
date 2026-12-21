@@ -1,12 +1,13 @@
 import { PanelRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { ChatRoomNewButtons } from './ChatRoomNewButtons'
+import type { ChatRoomView } from './chat-room-model'
 
 /**
  * A room's right side before it has any tabs: it says so and offers a page or a terminal, instead
  * of folding away and leaving the chat alone at full width.
  */
-export function ChatRoomEmptySide({ worktreeId }: { worktreeId: string }): React.JSX.Element {
+export function ChatRoomEmptySide({ view }: { view: ChatRoomView }): React.JSX.Element {
   const t = useTranslate()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
@@ -20,7 +21,7 @@ export function ChatRoomEmptySide({ worktreeId }: { worktreeId: string }): React
           'Pages, terminals and files this chat opens show up here.'
         )}
       </div>
-      <ChatRoomNewButtons worktreeId={worktreeId} />
+      <ChatRoomNewButtons view={view} />
     </div>
   )
 }

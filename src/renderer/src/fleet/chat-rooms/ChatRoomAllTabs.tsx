@@ -145,7 +145,7 @@ export function ChatRoomAllTabs({
         </p>
       ) : null}
       <div className="mt-3">
-        <ChatRoomNewButtons worktreeId={view.worktreeId} />
+        <ChatRoomNewButtons view={view} />
       </div>
     </div>
   )

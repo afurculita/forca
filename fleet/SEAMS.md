@@ -1416,11 +1416,14 @@ its prompt and the box's model ticked. In the Start box its buttons read "Launch
 
 Asked for from inside a room, the mobile emulator opens on the room's right side instead of in a new
 split to the right. The code is in `src/renderer/src/fleet/chat-rooms/room-emulator*.ts`; the room's
-"+" menus get a "Mobile emulator" item (`RoomEmulatorMenuItem.tsx`).
+"+" menus get a "Mobile emulator" item (`RoomEmulatorMenuItem.tsx`). One already open is shown where
+it lives (its room comes on screen), never taken; asked from another room, a toast offers "Move it here".
 
 | Upstream file                                        | Our change                                                                                                                         | If a sync conflicts                                                                                                    |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `src/renderer/src/lib/simulator/tabs/ensure-simulator-tab.ts` | In `ensureSimulatorTab`, `roomPane` from `roomEmulatorPane(worktreeId, sourceGroupId)` for a shown `rightSplit` open; `placement` replaces `options?.placement` below it, and `groupId` tries `roomPane` first. Plus its import | Keep upstream's new code and put the `roomPane` lines back before `reusableRightGroupId`. With no room on screen nothing changes. |
+| `src/renderer/src/components/tab-group/landing/SplitPaneLanding.tsx` | In `openEmulator`, with an emulator open: `showOpenEmulator(worktreeId, groupId)` first, upstream's `ensureSimulatorTab` only when it returns false. Plus its import | Keep the check before upstream's "bring it forward" call. Outside a room it returns false. |
+| `src/renderer/src/components/tab-group/workspace-model/useTabGroupCreationCommands.ts` | `newSimulatorTab`, with an emulator open: the same `showOpenEmulator(worktreeId, groupId)` check. Plus its import | As above. |
 
 ## Calls page and `orca calls` (fleet/plans/calls.md, phase 1, FOR-487)
 

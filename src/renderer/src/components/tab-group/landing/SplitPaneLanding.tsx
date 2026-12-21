@@ -42,6 +42,7 @@ import { LandingFileResults } from './split-pane-landing-files'
 import { LandingItemShortcut, landingQueryMatches } from './split-pane-landing-item'
 import { PaneCard } from '../panel/PaneCard'
 import { keepFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
+import { showOpenEmulator } from '@/fleet/chat-rooms/room-emulator'
 
 /** Fills an empty split pane so the user picks what opens there; each action creates into this group. */
 export function SplitPaneLanding({
@@ -120,7 +121,10 @@ export function SplitPaneLanding({
   const openEmulator = (): void => {
     // A workspace has one emulator; the + menu brings an existing one forward the same way.
     if (getSimulatorTabForWorktree(worktreeId)) {
-      void ensureSimulatorTab(worktreeId, { surfacePane: true })
+      // Forca fork: shown where it lives, in its room (fleet/chat-rooms/room-emulator.ts).
+      if (!showOpenEmulator(worktreeId, groupId)) {
+        void ensureSimulatorTab(worktreeId, { surfacePane: true })
+      }
       return
     }
     void openMobileEmulatorTab(worktreeId, { targetGroupId: groupId }).catch(
