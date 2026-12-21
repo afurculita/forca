@@ -1,6 +1,6 @@
 # Plan: simpler rooms. Few rules, one place for each decision
 
-Status: approved 2026-12-21 with the owner's answers (end of file). Nothing built yet.
+Status: approved 2026-12-21 with the owner's answers (end of file). Goal "Simpler rooms", tasks FOR-491 to FOR-500. Step 0 done.
 
 Source: a review by Fable (two rounds) and Astra (one round; its second round hit a usage limit) of
 `src/renderer/src/fleet/chat-rooms/` (about 140 files, 14k lines) and the eight room plans. Both
@@ -104,6 +104,24 @@ upstream seams. These are estimates.
    Tabs. Tab keys, ⌃Tab order and the highlight read it instead of the DOM.
 4. **`roomFrame`** (pure): what a room draws: left, parts with tabs and selection, tabs hidden,
    chat floating. Read from one saved entry per room.
+
+## User journeys to test
+
+Each step adds or updates e2e checks for the journeys it touches. Use seeded data, a fixed window
+size and one narrow size where nothing depends on hover.
+
+1. Open a page, terminal and emulator from room B right after room A was on screen.
+2. Open from Part 2, by its tab row "+" and by its sidebar row "+".
+3. Open the emulator from every button, when none is open, when one is open in this room, and when
+   one is open in another room.
+4. Hide the tabs in an empty room, a full room and a room with several parts; switch rooms and come
+   back.
+5. Float the chat, switch rooms, come back.
+6. Close a popup tab: the neighbour shows, not a hidden opener.
+7. Select a Shared tab, switch rooms, come back: the Shared tab is still selected.
+8. Add a chat to a room started from a page: the page stays left, the chat floats.
+9. Close a shared terminal: Forca asks first.
+10. Move a tab out of a room, then click it in Tabs: it shows alone, the same in every pane.
 
 ## Steps (each ships working)
 

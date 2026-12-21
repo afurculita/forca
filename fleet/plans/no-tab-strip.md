@@ -1,5 +1,7 @@
 # Plan: every workspace switches tabs from the sidebar (no tab strip)
 
+Note 2026-12-21: `rooms-simplify.md` replaces parts of this plan. Where they disagree, that plan wins.
+
 Status: approved 2026-12-18. Head: variant B, the quiet head. Task: LOCAL-317 (goal g-ddc1a0f7, room tree).
 
 Decided 2026-12-16 (LOCAL-315): normal workspaces lose the tab strip too, so the app has one way
