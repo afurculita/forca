@@ -2,9 +2,10 @@
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { CallMeta, CallState, CallTranscript } from '../../../../shared/fleet/calls/call-types'
 import type { CallsConfig } from '../../../../shared/fleet/calls/calls-config'
+import type { CallExtract, CallItemReview } from '../../../../shared/fleet/calls/call-items'
 
-const call = <T>(method: string, params?: unknown) =>
-  callRuntimeRpc<T>({ kind: 'local' }, `fleetCalls.${method}`, params, { timeoutMs: 30_000 })
+const call = <T>(method: string, params?: unknown, timeoutMs = 30_000) =>
+  callRuntimeRpc<T>({ kind: 'local' }, `fleetCalls.${method}`, params, { timeoutMs })
 
 export const callsClient = {
   list: () => call<{ calls: CallMeta[] }>('list', {}).then((result) => result.calls),
@@ -17,5 +18,16 @@ export const callsClient = {
   ) => call<{ call: CallMeta }>('update', { id, ...patch }).then((result) => result.call),
   scan: () =>
     call<{ krisp: { folder: string; found: boolean; added: string[]; skipped: number } }>('scan'),
-  config: () => call<{ config: CallsConfig }>('config', {}).then((result) => result.config)
+  config: () => call<{ config: CallsConfig }>('config', {}).then((result) => result.config),
+  // A long call takes Sonnet a minute or two; the run itself stops at ten.
+  extract: (id: string) =>
+    call<{ extract: CallExtract }>('extract', { id }, 11 * 60_000).then((result) => result.extract),
+  items: (id: string) =>
+    call<{ extract: CallExtract | null }>('items', { id }).then((result) => result.extract),
+  review: (
+    id: string,
+    changes: { itemId: string; review?: CallItemReview; text?: string; due?: string | null }[]
+  ) => call<{ extract: CallExtract }>('review', { id, changes }).then((result) => result.extract),
+  apply: (id: string) =>
+    call<{ extract: CallExtract; applied: number; notesPath: string }>('apply', { id }, 120_000)
 }

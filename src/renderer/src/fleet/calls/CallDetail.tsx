@@ -1,6 +1,7 @@
 // Forca fork: one call on the Calls page: who it belongs to, its speakers and its transcript.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/class-names'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -20,6 +21,8 @@ import {
 } from '../../../../shared/fleet/calls/call-types'
 import { callsClient } from './calls-client'
 import { callLength, callWhen, type OwnerChoice } from './call-labels'
+import { CallItems } from './CallItems'
+import { useCallsPage } from './calls-page-store'
 
 const NO_OWNER = '__none__'
 
@@ -57,7 +60,7 @@ function SpeakerName({
         className="h-7 max-w-56"
       />
       <span className="text-xs text-muted-foreground">
-        {t('fleet.calls.speakers.lines', '{{count}} lines', { count: lines })}
+        {t('fleet.calls.speakers.lineCount', 'Lines: {{value}}', { value: lines })}
       </span>
     </label>
   )
@@ -73,6 +76,17 @@ export function CallDetail({
   const t = useTranslate()
   const [call, setCall] = useState<{ meta: CallMeta; transcript: CallTranscript } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [tab, setTab] = useState<'transcript' | 'items'>('transcript')
+  const [markedMs, setMarkedMs] = useState<number | null>(null)
+  const transcriptRef = useRef<HTMLOListElement>(null)
+  const focusMs = useCallsPage((state) => state.focusMs)
+  const focusSeq = useCallsPage((state) => state.focusSeq)
+
+  /** Shows the transcript at the last line that starts at or before the moment. */
+  const jumpTo = useCallback((ms: number) => {
+    setTab('transcript')
+    setMarkedMs(ms)
+  }, [])
 
   useEffect(() => {
     let live = true
@@ -116,6 +130,34 @@ export function CallDetail({
       sameSpeaker: at > 0 && segments[at - 1].speaker === segment.speaker
     }))
   }, [call])
+
+  // The line to mark: the last one that starts at or before the moment asked for.
+  const markedStart = useMemo(() => {
+    if (markedMs === null || !call) {
+      return null
+    }
+    let found: number | null = null
+    for (const segment of call.transcript.segments) {
+      if (segment.startMs !== null && segment.startMs <= markedMs) {
+        found = segment.startMs
+      }
+    }
+    return found
+  }, [call, markedMs])
+
+  useEffect(() => {
+    if (focusMs !== null) {
+      jumpTo(focusMs)
+    }
+  }, [focusMs, focusSeq, jumpTo])
+
+  useEffect(() => {
+    if (tab === 'transcript' && markedStart !== null) {
+      transcriptRef.current
+        ?.querySelector(`[data-start-ms="${markedStart}"]`)
+        ?.scrollIntoView({ block: 'center' })
+    }
+  }, [tab, markedStart])
 
   if (error) {
     return <p className="p-6 text-sm text-destructive">{error}</p>
@@ -196,13 +238,45 @@ export function CallDetail({
               ))}
           </div>
         ) : null}
+        <div className="flex gap-1" role="tablist">
+          {(
+            [
+              ['transcript', t('fleet.calls.tab.transcript', 'Transcript')],
+              ['items', t('fleet.calls.tab.items', 'Items')]
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={cn(
+                'rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground',
+                tab === id && 'bg-accent text-foreground'
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </header>
+      {tab === 'items' ? <CallItems meta={meta} onJump={jumpTo} /> : null}
       <ol
+        ref={transcriptRef}
+        hidden={tab !== 'transcript'}
         className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-6 py-4"
         data-testid="fleet-call-transcript"
       >
         {rows.map(({ key, segment, sameSpeaker }) => (
-          <li key={key} className={sameSpeaker ? 'pt-1' : 'pt-3'}>
+          <li
+            key={key}
+            data-start-ms={segment.startMs ?? undefined}
+            className={cn(
+              sameSpeaker ? 'pt-1' : 'pt-3',
+              segment.startMs !== null && segment.startMs === markedStart && 'rounded-sm bg-accent'
+            )}
+          >
             {sameSpeaker ? null : (
               <div className="text-xs font-medium">
                 {segment.speaker ? speakerDisplayName(meta, segment.speaker) : null}

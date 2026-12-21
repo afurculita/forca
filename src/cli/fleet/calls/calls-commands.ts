@@ -17,7 +17,7 @@ import {
 } from '../../../shared/fleet/calls/call-types'
 import { callProjectSettings, type CallsConfig } from '../../../shared/fleet/calls/calls-config'
 
-function userError(message: string): RuntimeClientError {
+export function userError(message: string): RuntimeClientError {
   return new RuntimeClientError('invalid_argument', message)
 }
 
@@ -117,6 +117,7 @@ export function parseSpeakerPairs(text: string): Record<string, string> {
 function configText(config: CallsConfig, all: Repo[], repoId: string | null): string {
   const lines = [
     `Krisp: ${config.krisp.enabled ? 'on' : 'off'}, folder ${config.krisp.folder}`,
+    `Me: ${config.myName ?? '(your git user.name)'}`,
     'Calls store: ~/.orca/calls'
   ]
   const ids = repoId ? [repoId] : Object.keys(config.projects)
@@ -135,7 +136,7 @@ function configText(config: CallsConfig, all: Repo[], repoId: string | null): st
   return lines.join('\n')
 }
 
-type CallResult = { meta: CallMeta; transcript: CallTranscript }
+export type CallResult = { meta: CallMeta; transcript: CallTranscript }
 
 export const FLEET_CALLS_HANDLERS: Record<string, CommandHandler> = {
   'calls list': async (context) => {
@@ -258,8 +259,10 @@ export const FLEET_CALLS_HANDLERS: Record<string, CommandHandler> = {
       throw userError('Project settings need --project <name|id>.')
     }
     const krispFolder = flag('krisp-folder')
+    const me = flag('me')
     const response = await context.client.call<{ config: CallsConfig }>('fleetCalls.config', {
       ...(krisp !== undefined ? { krispEnabled: krisp === 'on' } : {}),
+      ...(me !== undefined ? { myName: me || null } : {}),
       ...(krispFolder ? { krispFolder: resolve(expandHome(krispFolder)) } : {}),
       ...(repoId && Object.keys(project).length > 0 ? { repoId, project } : {})
     })

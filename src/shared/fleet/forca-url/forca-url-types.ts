@@ -46,8 +46,8 @@ export type ForcaTarget =
   | { kind: 'page'; page: ForcaSimplePage }
   /** `forca://chat/<orca session id>#item-<id>` */
   | { kind: 'chat'; sessionId: string; itemId: string | null }
-  /** `forca://call/<call id>`: a call on the Calls page (fleet/plans/calls.md). */
-  | { kind: 'call'; callId: string }
+  /** `forca://call/<call id>#t-<seconds>`: a call on the Calls page, at a moment (fleet/plans/calls.md). */
+  | { kind: 'call'; callId: string; atMs: number | null }
   /** `forca://bot/<id>?…`, the same query as the old `orca://bot/…` links. */
   | { kind: 'bot'; link: BotDeepLink }
   /** `forca://workspace/<workspace id>` */

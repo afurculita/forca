@@ -44,6 +44,7 @@ export const FleetCallsUpdateParams = lazyZodSchema(() =>
 export const FleetCallsConfigParams = lazyZodSchema(() =>
   z.object({
     krispEnabled: z.boolean().optional(),
+    myName: z.string().trim().max(200).nullable().optional(),
     krispFolder: z.string().trim().min(1).max(4096).optional(),
     repoId: z.string().trim().min(1).max(512).optional(),
     project: z
@@ -56,5 +57,26 @@ export const FleetCallsConfigParams = lazyZodSchema(() =>
         review: z.enum(CALL_REVIEW_MODES).optional()
       })
       .optional()
+  })
+)
+
+export const FleetCallsReviewParams = lazyZodSchema(() =>
+  z.object({
+    id: callId(),
+    changes: z
+      .array(
+        z.object({
+          itemId: z.string().regex(/^i\d{1,4}$/, 'Unknown item id'),
+          review: z.enum(['pending', 'kept', 'dropped']).optional(),
+          text: z.string().max(1000).optional(),
+          due: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+            .nullable()
+            .optional()
+        })
+      )
+      .min(1)
+      .max(200)
   })
 )

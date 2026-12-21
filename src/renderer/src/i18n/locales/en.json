@@ -39476,7 +39476,43 @@
       },
       "speakers": {
         "placeholder": "Real name",
-        "lines": "{{count}} lines"
+        "lineCount": "Lines: {{value}}"
+      },
+      "tab": {
+        "transcript": "Transcript",
+        "items": "Items"
+      },
+      "items": {
+        "kind": {
+          "myAction": "My action items",
+          "followUp": "Follow-ups",
+          "taskUpdate": "Task updates",
+          "decision": "Decisions",
+          "othersAction": "Others' action items",
+          "question": "Open questions",
+          "person": "People"
+        },
+        "target": {
+          "task": "new task",
+          "comment": "comment on {{key}}",
+          "decision": "decision file",
+          "notes": "notes"
+        },
+        "keep": "Keep",
+        "drop": "Drop",
+        "due": "due {{day}}",
+        "sentTo": "sent to {{ref}}",
+        "needOwner": "Say which project this call is about (or You) first.",
+        "intro": "Claude reads the call and pulls out action items, task updates, decisions, open questions and people facts. Nothing is sent anywhere until you keep items and press Apply.",
+        "reading": "Reading the call…",
+        "extract": "Pull out items",
+        "none": "Nothing to follow up in this call.",
+        "keepRest": "Keep the rest",
+        "applying": "Sending…",
+        "apply": "Apply {{count}} kept",
+        "applyNone": "Apply",
+        "by": "Read by {{model}}",
+        "applied": "Items sent: {{count}}"
       }
     }
   },

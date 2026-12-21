@@ -468,6 +468,8 @@
 2 src/main/filesystem/local-file-io/filesystem-path-containment.ts
 7 src/main/filesystem/owner-only-durable-file-write.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 4 src/main/filesystem/rolling-file-backup.ts # stageRollingFileBackup + commit (same sync copy and rename); the staged-copy rmSync moved into removeFileWithWindowsRetry so Windows AV locks are retried
+1 src/main/fleet/calls/call-extract-run.ts # only when the user clicks Pull out on a call: the agent env prep commit-message generation shares; its sync read is a shell rc lookup
+1 src/main/fleet/calls/call-project-context.ts # only on Pull out or Apply for a call: finds the project knowledge folder (one existsSync)
 1 src/main/fleet/link/link-sender.ts # callComputerSidecarListWindows: the first sender window-title read starts the computer-use sidecar (one existsSync for its entry path, once per run)
 1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
 6 src/main/gemini/hook-service.ts

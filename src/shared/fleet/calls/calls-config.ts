@@ -30,6 +30,8 @@ export const DEFAULT_CALL_PROJECT_SETTINGS: CallProjectSettings = {
 
 export type CallsConfig = {
   krisp: { enabled: boolean; folder: string }
+  /** Whose notes these are, so the model knows which action items are "mine". */
+  myName: string | null
   /** Keyed by Orca repo id. A project with no entry uses the defaults. */
   projects: Record<string, Partial<CallProjectSettings>>
 }

@@ -44,7 +44,7 @@ export function callIdFor(source: CallSource, sourceKey: string): string {
   return createHash('sha256').update(`${source}:${sourceKey}`).digest('hex').slice(0, 12)
 }
 
-function callFolder(root: string, id: string): string {
+export function callFolder(root: string, id: string): string {
   if (!ID_PATTERN.test(id)) {
     throw new CallUserError(`No call with id "${id}".`)
   }
@@ -79,6 +79,7 @@ const metaSchema = lazyZodSchema(() =>
 const savedConfigSchema = lazyZodSchema(() =>
   z.object({
     krisp: z.object({ enabled: z.boolean(), folder: z.string() }).partial().optional(),
+    myName: z.string().nullable().optional(),
     projects: z
       .record(
         z.string(),
@@ -98,7 +99,7 @@ const savedConfigSchema = lazyZodSchema(() =>
 )
 
 /** A JSON file read through its schema; missing, broken or unknown-shaped files read as null. */
-async function readJson<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
+export async function readJson<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
   try {
     return schema.safeParse(JSON.parse(await readFile(path, 'utf8'))).data ?? null
   } catch {
@@ -113,11 +114,13 @@ export async function readCallsConfig(root: string): Promise<CallsConfig> {
       enabled: saved?.krisp?.enabled ?? true,
       folder: saved?.krisp?.folder || defaultKrispFolder(homedir())
     },
+    myName: saved?.myName ?? null,
     projects: saved?.projects ?? {}
   }
 }
 
 export type CallsConfigPatch = {
+  myName?: string | null
   krispEnabled?: boolean
   krispFolder?: string
   repoId?: string
@@ -134,6 +137,9 @@ export async function updateCallsConfig(
   }
   if (patch.krispFolder !== undefined) {
     config.krisp.folder = patch.krispFolder
+  }
+  if (patch.myName !== undefined) {
+    config.myName = patch.myName?.trim() || null
   }
   if (patch.repoId && patch.project) {
     config.projects[patch.repoId] = { ...config.projects[patch.repoId], ...patch.project }

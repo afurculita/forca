@@ -38,7 +38,7 @@ export async function navigateForcaTarget(target: ForcaTarget): Promise<Navigate
     case 'chat':
       return openChatUrl(target.sessionId, target.itemId)
     case 'call':
-      openCallsPage(target.callId)
+      openCallsPage(target.callId, target.atMs)
       return OPENED
     case 'bot':
       return openBotUrl(target.link)
