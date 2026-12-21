@@ -12,6 +12,7 @@ import { ChatRoomEmptySide } from './ChatRoomEmptySide'
  * Overlay seam: the all-tabs view, or "Nothing open yet" for an empty room, over a room's right
  * pane (placed by its CSS anchor, like upstream's browser overlays). While the room's side is folded, a zero-size stand-in carries the
  * right pane's anchor, so pages and terminals still in that pane draw nowhere instead of over the chat.
+ * The same goes while the room's view is hidden ("Hide the view": only the chat shows).
  */
 export function ChatRoomCoverLayer({
   worktreeId,
@@ -23,8 +24,15 @@ export function ChatRoomCoverLayer({
   const view = useChatRoomView(worktreeId)
   const folded = useFoldedChatSide(worktreeId)
   const empty = useEmptyChatRoomSide(worktreeId)
+  // "Hide the view" takes the right pane out of the layout; a cover anchored to it would land
+  // over the chat, so the stand-in anchor keeps it (and the pane's pages) drawing nowhere.
+  const hidden = useChatRooms((s) => s.sideOnly[worktreeId] === 'chat')
   if (folded) {
     return <FoldedSideAnchor groupId={folded.right} />
+  }
+  const hiddenRight = hidden ? (view?.right ?? empty?.right) : undefined
+  if (hiddenRight) {
+    return <FoldedSideAnchor groupId={hiddenRight} />
   }
   if (isVisible && empty) {
     // Over the right pane, so another chat's page still in that pane stays out of sight.

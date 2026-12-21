@@ -182,6 +182,16 @@ test('a new chat is a room, with no Chat or Room choice, before and after its fi
   // A room with nothing open shows its right side, saying so, instead of folding it away.
   await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
   await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
+  // ⌘\ hides the view: the "Nothing open yet" side goes too, instead of landing over the chat.
+  await orcaPage
+    .locator('[data-native-chat-root="true"]')
+    .last()
+    .getByRole('textbox')
+    .click({ force: true })
+  await orcaPage.keyboard.press('Meta+Backslash')
+  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
+  await orcaPage.keyboard.press('Meta+Backslash')
+  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
   // The first terminal shares the chat's pane, so the room took a pane of its own beside it.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
   // No switch in the prompt box: a chat is always a room.
