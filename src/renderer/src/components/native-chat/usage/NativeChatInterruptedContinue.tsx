@@ -46,6 +46,7 @@ import { useNativeChatTargetRestartResuming } from '@/components/native-chat-rec
 import { useNativeChatLaunchResumePending } from '@/components/native-chat-recovery/offers/native-chat-launch-resume-decision'
 import type { NativeChatComposerNoticeContent } from '@/components/native-chat/composer/controls/native-chat-composer-notice'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
+import { useNativeChatNetworkContinue } from './use-native-chat-network-continue'
 
 export type NativeChatInterruptedContinuation = {
   /** Host identity and continuation availability for the cut’s transcript row. */
@@ -137,6 +138,20 @@ export function useNativeChatInterruptedContinuation(input: {
     [usageLimitCut, unresolvedUsageLimitCut, structureRows, submissions, latestTurn, agent]
   )
   const queueUsageLimitContinueAt = queueLimited ? usageLimitContinueAt : undefined
+  const network = useNativeChatNetworkContinue({
+    target,
+    agent,
+    sessionId,
+    structureRows,
+    submissions,
+    latestTurn,
+    isWorking: input.isWorking,
+    resuming,
+    pending: input.pending,
+    transport,
+    reportComposerError,
+    focusComposer
+  })
   // Kept with the chat tab: a view released while Continue is being asked returns without offering it again.
   const [attempt, setAttempt] = useNativeChatViewGuard(
     'interrupted-continue',
@@ -245,7 +260,10 @@ export function useNativeChatInterruptedContinuation(input: {
       queueUsageLimitContinueAt,
       usageLimitLimitedAccount,
       usageLimitContinueDisabled: usageCapability === 'unknown',
-      continueUsageLimit
+      continueUsageLimit,
+      networkFailureRowId: network.rowItemId,
+      networkAutoWaiting: network.autoWaiting,
+      continueNetworkFailure: network.continueNow
     }),
     [
       hostLabel,
@@ -265,7 +283,10 @@ export function useNativeChatInterruptedContinuation(input: {
       queueUsageLimitContinueAt,
       usageLimitLimitedAccount,
       usageCapability,
-      continueUsageLimit
+      continueUsageLimit,
+      network.rowItemId,
+      network.autoWaiting,
+      network.continueNow
     ]
   )
   const failedText = t(
@@ -277,7 +298,9 @@ export function useNativeChatInterruptedContinuation(input: {
     view,
     continueError: usageFailedHere
       ? { text: failedText, onDismiss: () => setUsageFailure(null) }
-      : failedHere
+      : network.failedTurnItemId !== null
+        ? { text: failedText, onDismiss: network.clearFailure }
+        : failedHere
         ? {
             text: failedText,
             onDismiss: () => setAttempt((current) => ({ ...current, failedOn: null }))

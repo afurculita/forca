@@ -29,6 +29,11 @@ export type NativeChatOrcaStopView = {
   usageLimitLimitedAccount?: string
   usageLimitContinueDisabled?: boolean
   continueUsageLimit: (hadFocus?: boolean) => void
+  /** The error row of a turn a lost connection ended; it gets Continue. */
+  networkFailureRowId?: string | null
+  /** Orca continues that turn by itself once the API answers again. */
+  networkAutoWaiting?: boolean
+  continueNetworkFailure?: (hadFocus?: boolean) => void
 }
 
 export const NativeChatOrcaStopContext = createContext<NativeChatOrcaStopView>({

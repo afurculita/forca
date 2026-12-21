@@ -50,6 +50,11 @@ import {
   nativeChatOrcaStopWords,
   nativeChatUnnamedServerText
 } from './native-chat-orca-stop-words-text'
+import {
+  NativeChatNetworkAutoNote,
+  NativeChatNetworkContinueButton,
+  nativeChatNetworkContinueOf
+} from './NativeChatNetworkContinue'
 import { openBotSettings } from '@/lib/bots/settings/bot-settings-open'
 import {
   BOT_CONTEXT_NOTE_COPY,
@@ -333,6 +338,10 @@ export function NativeChatNoticeRow({
   if (orcaStop?.cause === 'move' && !continueOffered) {
     return null
   }
+  // The latest turn ended because the agent could not reach its API.
+  const networkContinue = continueOffered
+    ? null
+    : nativeChatNetworkContinueOf(orcaStopView, messageId)
   const failure = readWholeAgentSessionFailureFact(block.failure)
   const tooOld = ownCliTooOld(failure)
   if (tooOld) {
@@ -409,8 +418,12 @@ export function NativeChatNoticeRow({
     >
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
-        {continueButton}
+        {continueButton ??
+          (networkContinue ? (
+            <NativeChatNetworkContinueButton onContinue={networkContinue} />
+          ) : null)}
       </div>
+      {networkContinue && orcaStopView.networkAutoWaiting ? <NativeChatNetworkAutoNote /> : null}
       {setupButton}
       {details}
     </div>
