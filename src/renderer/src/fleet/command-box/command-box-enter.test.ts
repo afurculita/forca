@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const startQuickChat = vi.fn()
-const state = { listSlot: null as HTMLElement | null }
+const state: { listSlot: HTMLElement | null } = { listSlot: null }
 
 vi.mock('@/store', () => ({ useAppStore: { getState: () => ({ activeWorktreeId: 'wt-1' }) } }))
 vi.mock('../chat-rooms/quick-chat/quick-chat-launch', () => ({
@@ -63,7 +63,9 @@ describe('commandBoxEnter', () => {
   })
 
   it('uses the Ask row when it is ready', () => {
-    const slot = list('<button role="option"><span data-command-box-ask="agent"></span>Ask Claude</button>')
+    const slot = list(
+      '<button role="option"><span data-command-box-ask="agent"></span>Ask Claude</button>'
+    )
     const click = vi.fn()
     slot.querySelector('button')?.addEventListener('click', click)
     commandBoxEnter({ text: 'write the release notes', message: true, arrowed: false })
@@ -110,7 +112,8 @@ describe('composerMenuOpen', () => {
     wrapper.innerHTML = '<textarea aria-expanded="true" aria-controls="menu-2"></textarea>'
     const menu = document.createElement('div')
     menu.id = 'menu-2'
-    menu.getClientRects = () => [new DOMRect(0, 0, 10, 10)] as unknown as DOMRectList
+    // An element on screen has a box; happy-dom draws none, so give it one.
+    Object.defineProperty(menu, 'getClientRects', { value: () => ({ length: 1 }) })
     document.body.append(wrapper, menu)
     expect(composerMenuOpen(wrapper)).toBe(true)
   })
