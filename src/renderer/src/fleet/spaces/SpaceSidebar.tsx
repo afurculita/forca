@@ -15,6 +15,7 @@ import {
 } from './space-data'
 import { switchToSpace } from './space-actions'
 import { SpaceDock } from './SpaceDock'
+import { SidebarBackdrop } from './SidebarBackdrop'
 import { SidebarCommands } from '../sidebar-commands/SidebarCommands'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceFavorites } from './SpaceFavorites'
@@ -112,15 +113,7 @@ export function SpaceSidebar(): React.JSX.Element {
       data-forca-space-sidebar={shownId ?? ''}
       className="relative flex min-h-0 flex-1 flex-col"
     >
-      {shown ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-28"
-          style={{
-            background: `linear-gradient(to bottom, color-mix(in srgb, ${shown.color} 22%, transparent), transparent)`
-          }}
-        />
-      ) : null}
+      {shown ? <SidebarBackdrop color={shown.color} /> : null}
       <SpaceDragContext>
         <div
           className="relative flex min-h-0 flex-1 flex-col"
