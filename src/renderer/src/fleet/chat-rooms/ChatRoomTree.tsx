@@ -2,24 +2,15 @@ import { useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { chatTabForPane } from '../no-tab-strip/sidebar-tab-order'
 import { liveTabTitle } from './chat-chips-model'
 import { useRoomTabAiTitles } from '../tab-titles/use-room-tab-ai-titles'
-import { roomTabSection } from './chat-room-model'
-import { useChatRooms } from './chat-room-store'
-import type { ChatKey } from './tab-owner-model'
-import { chatKeyForTab } from './tab-owner-resolve'
-import { useChatOpenTabIds } from './tab-owner-store'
-import { useOnScreenTabIds } from './use-on-screen-tabs'
-import { useRoomTreeRows } from './use-room-tree-rows'
-import { useRoomRootTabId } from './use-room-root'
+import { chatTabForPane, type SidebarChat } from './sidebar-model'
+import { useSidebarChat } from './use-sidebar-model'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
 import { roomRowAltClick } from './outside-splits'
 import { showTab } from './room-show'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
-import { workspaceOwners } from './tab-owner-model'
-import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_ROW_INDENT } from './ChatRoomTreeRow'
 import { ChatRoomPartBreak } from './ChatRoomPartBreak'
 import { StartBoxLandingRow } from '../start-box/StartBoxLandingRow'
@@ -38,10 +29,11 @@ export function useChatTabForPane(worktreeId: string, paneKey: string): Tab | nu
 
 /**
  * Sidebar seam: under a chat's row, the views it opened, flat and in the same order as the room's
- * tab rows (fleet/plans/simple-screens.md, "Inside a room"). With more than one pane on the room's
- * right side, the rows group by pane with a thin line between, no labels. Nothing folds. A room and a plain chat both list them, with no "Room · N tabs" line above: rows
- * under a chat already say they belong to it. The room header and its shortcut fold the list.
- * Draws nothing for a chat with no tabs yet.
+ * tab rows (fleet/plans/simple-screens.md, "Inside a room"), as the sidebar model lists them
+ * (sidebar-model.ts). With more than one part on the room's right side, the rows group by part
+ * with a labeled break. Nothing folds but the whole list (the room header and its shortcut). Rows
+ * under a chat already say they belong to it, so no summary line. Draws nothing for a chat with no
+ * tabs yet.
  */
 export function ChatRoomTree({
   worktreeId,
@@ -50,64 +42,37 @@ export function ChatRoomTree({
   worktreeId: string
   paneKey: string
 }): React.JSX.Element | null {
-  const chatTab = useChatTabForPane(worktreeId, paneKey)
-  const chat = chatTab ? chatKeyForTab(chatTab) : null
-  const room = useChatRooms((s) => (chat ? s.rooms[chat]?.on === true : false))
-  const open = useChatRooms((s) => (chat ? s.rooms[chat]?.treeOpen !== false : true))
-  return chatTab && chat ? (
-    <ChatRoomTreeBody
-      worktreeId={worktreeId}
-      chatTab={chatTab}
-      chat={chat}
-      room={room}
-      open={open}
-    />
-  ) : null
+  const entry = useSidebarChat(worktreeId, paneKey)
+  return entry ? <ChatRoomTreeBody worktreeId={worktreeId} entry={entry} /> : null
 }
 
 function ChatRoomTreeBody({
   worktreeId,
-  chatTab,
-  chat,
-  room,
-  open
+  entry
 }: {
   worktreeId: string
-  chatTab: Tab
-  chat: ChatKey
-  room: boolean
-  open: boolean
+  entry: SidebarChat
 }): React.JSX.Element | null {
-  const ownedIds = useChatOpenTabIds(worktreeId, chat)
+  const { chat, chatTabId, room } = entry
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
-  // The one highlight: the rows of what is on screen now, one per part (use-on-screen-tabs.ts).
-  const selectedIds = useOnScreenTabIds(worktreeId)
-  const owned = useMemo(
+  const byId = useMemo(() => new Map((tabs ?? []).map((tab) => [tab.id, tab])), [tabs])
+  const listed = useMemo(
     () =>
-      ownedIds.flatMap((id) => {
-        const tab = tabs?.find((entry) => entry.id === id)
+      entry.parts.flat().flatMap((row) => {
+        const tab = byId.get(row.tabId)
         return tab ? [tab] : []
       }),
-    [ownedIds, tabs]
+    [entry, byId]
   )
-  // The view the room started from is its top row, above the chat (ChatRoomRootRow).
-  const rootTabId = useRoomRootTabId(worktreeId, chat)
-  // Chats and room tabs themselves are not views of this room.
-  const listed = useMemo(
-    () => owned.filter((tab) => roomTabSection(tab.contentType) !== null && tab.id !== rootTabId),
-    [owned, rootTabId]
-  )
-  const tree = useRoomTreeRows(worktreeId, listed)
-  const byId = useMemo(() => new Map(listed.map((tab) => [tab.id, tab])), [listed])
   // Forca fork: short AI names; the tab's own title stays on hover.
   const aiTitles = useRoomTabAiTitles(worktreeId, listed, pages, (tab) => liveTabTitle(tab, pages))
-  // A room also lists the workspace's shared tabs (they used to sit in its tab strip).
-  const sharedCount = useChatTabOwners((s) =>
-    room ? Object.keys(workspaceOwners(s.byWorkspace, worktreeId).shared).length : 0
-  )
   // Forca fork: while the Start box is open, a dashed row shows where its new view lands.
   const landing = useStartBoxLanding(worktreeId)
+  const aimed =
+    landing !== null &&
+    !landing.newRoom &&
+    (landing.parentTabId === chatTabId || listed.some((tab) => tab.id === landing.parentTabId))
   // A row shows its tab where it lives (rooms-simplify.md rule 7).
   const show = (tabId: string): void => {
     showTab(worktreeId, tabId)
@@ -118,8 +83,8 @@ function ChatRoomTreeBody({
     (drag) => room && drag.shared && drag.worktreeId === worktreeId,
     (drag) => giveSharedTabToRoom(worktreeId, drag.tabId, chat)
   )
-  // A chat with no tabs has nothing to list. Rows under a chat are its room, so no summary line.
-  if (!open || (owned.length === 0 && sharedCount === 0)) {
+  const empty = entry.parts.length === 0 && entry.shared.length === 0 && !entry.root
+  if (!entry.open || (empty && !aimed)) {
     return null
   }
   return (
@@ -129,38 +94,38 @@ function ChatRoomTreeBody({
           <ChatRoomSharedGroup
             worktreeId={worktreeId}
             chat={chat}
-            chatTabId={chatTab.id}
-            selected={selectedIds}
+            chatTabId={chatTabId}
+            rows={entry.shared}
             onSelect={show}
           />
         ) : null}
-        {tree.panes.map((paneIds, index) => (
+        {entry.parts.map((part, index) => (
           <div
-            key={paneIds[0]}
+            key={part[0]?.tabId}
             data-chat-room-tree-pane={index}
             className={cn('flex flex-col', index > 0 && 'mt-1')}
           >
             {/* A labeled break, so a part's rows still read as this chat's (FOR-464). */}
             {index > 0 ? <ChatRoomPartBreak part={index + 1} /> : null}
-            {paneIds.map((id) => {
-              const tab = byId.get(id)
+            {part.map((row) => {
+              const tab = byId.get(row.tabId)
               return tab ? (
                 <div
                   key={tab.id}
                   {...roomRowDragProps({ worktreeId, tabId: tab.id, shared: false })}
                   // ⌥-click: "Show too" (its own part) for the room on screen, else "Beside".
                   onClickCapture={(event) =>
-                    roomRowAltClick(event, worktreeId, chatTab.id, tab.id, room ? chat : null)
+                    roomRowAltClick(event, worktreeId, chatTabId, tab.id, room ? chat : null)
                   }
                 >
                   <ChatRoomTreeRow
                     tab={tab}
                     title={aiTitles[tab.id] ?? liveTabTitle(tab, pages)}
                     fullTitle={liveTabTitle(tab, pages)}
-                    isNew={tree.newIds.has(tab.id)}
-                    selected={selectedIds.has(tab.id)}
+                    isNew={row.isNew}
+                    selected={row.on}
                     room={room}
-                    chatTabId={chatTab.id}
+                    chatTabId={chatTabId}
                     onSelect={() => show(tab.id)}
                   />
                 </div>
@@ -169,11 +134,7 @@ function ChatRoomTreeBody({
           </div>
         ))}
         {/* New tabs join the end, so the Start box's landing row sits last. */}
-        {landing &&
-        !landing.newRoom &&
-        (landing.parentTabId === chatTab.id || byId.has(landing.parentTabId)) ? (
-          <StartBoxLandingRow indent={ROOM_ROW_INDENT} newRoom={false} />
-        ) : null}
+        {aimed ? <StartBoxLandingRow indent={ROOM_ROW_INDENT} newRoom={false} /> : null}
       </div>
     </div>
   )

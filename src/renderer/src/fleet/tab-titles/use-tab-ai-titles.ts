@@ -106,6 +106,24 @@ function rowKeys(worktreeId: string | null, rows: readonly TitleRow[]): Map<stri
   )
 }
 
+/** The AI names already saved for these rows, read now (the sidebar model sorts Tabs by them). */
+export function savedTabAiTitles(
+  worktreeId: string,
+  rows: readonly TitleRow[]
+): Record<string, string> {
+  const byKey = useTabTitles.getState().byKey
+  const titles: Record<string, string> = {}
+  if (namesOn()) {
+    for (const [tabId, entry] of rowKeys(worktreeId, rows)) {
+      const title = byKey[entry.key]
+      if (title) {
+        titles[tabId] = title
+      }
+    }
+  }
+  return titles
+}
+
 /**
  * Queues the wanted rows that still lack a name and asks for them. Resolves true when a terminal
  * had nothing to read yet, so the caller looks again later.

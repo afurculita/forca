@@ -19,7 +19,7 @@ import { LeftOpenMark } from './LeftOpenMark'
 import { FileIcon, PageIcon } from './PageIcon'
 import { PageSoundButton } from '../../chat-rooms/RoomPageSound'
 import { TabChecksMark, TabUnreadCount } from '../../reading/site-themes/social/MailUnread'
-import type { WorkspaceOpenTabRowData } from './WorkspaceOpenTabRows'
+import type { WorkspaceOpenTabRowData } from './open-tab-row-data'
 
 /** Indent of a row: what was opened from a view sits one step in (fleet/plans/room-tree.md). */
 const INDENT_PX = 12

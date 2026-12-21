@@ -4,8 +4,6 @@
  */
 export type LooseLink = { from: string; at: number }
 
-/** A view in a Tabs tree and the views opened from it. */
-export type LooseTreeNode = { tabId: string; at: number; children: LooseTreeNode[] }
 export type LooseLinks = Readonly<Record<string, LooseLink>>
 export type LooseLinksByWorkspace = Readonly<Record<string, LooseLinks>>
 
@@ -19,7 +17,7 @@ export function workspaceLooseLinks(
 }
 
 /** The views above a view, nearest first. Stops before a loop. */
-function ancestors(loose: LooseLinks, tabId: string): string[] {
+export function looseAncestors(loose: LooseLinks, tabId: string): string[] {
   const chain: string[] = []
   const seen = new Set([tabId])
   for (let step = loose[tabId]?.from; step && !seen.has(step); step = loose[step]?.from) {
@@ -36,7 +34,7 @@ export function addLooseLink(
   from: string,
   at: number
 ): LooseLinks {
-  if (tabId === from || ancestors(loose, from).includes(tabId)) {
+  if (tabId === from || looseAncestors(loose, from).includes(tabId)) {
     return loose
   }
   return { ...loose, [tabId]: { from, at } }
@@ -68,7 +66,7 @@ export function dropLooseTab(loose: LooseLinks, tabId: string): LooseLinks {
 
 /** Every view in the tree under `rootId`, nearest first. */
 export function looseDescendants(loose: LooseLinks, rootId: string): string[] {
-  return Object.keys(loose).filter((id) => ancestors(loose, id).includes(rootId))
+  return Object.keys(loose).filter((id) => looseAncestors(loose, id).includes(rootId))
 }
 
 /** Whether a view has views opened from it: a room's root with no chat yet. */
@@ -109,56 +107,6 @@ export function takeLooseBranch(
     }
   }
   return { taken, rest }
-}
-
-/**
- * The Tabs list as trees. `listed` is the list's rows in their order. A view goes under its
- * nearest listed ancestor; a view with none stays at the top. Children keep the order they were
- * opened in.
- */
-export function looseTrees(
-  loose: LooseLinks,
-  listed: readonly string[]
-): { top: string[]; children: ReadonlyMap<string, LooseTreeNode[]> } {
-  const inList = new Set(listed)
-  const nodes = new Map<string, LooseTreeNode>(
-    listed.map((id) => [id, { tabId: id, at: loose[id]?.at ?? 0, children: [] }])
-  )
-  const top: string[] = []
-  for (const id of listed) {
-    const parent = ancestors(loose, id).find((step) => inList.has(step))
-    const parentNode = parent ? nodes.get(parent) : undefined
-    const node = nodes.get(id)
-    if (parentNode && node) {
-      parentNode.children.push(node)
-    } else {
-      top.push(id)
-    }
-  }
-  const byOpenTime = (list: LooseTreeNode[]): void => {
-    list.sort((a, b) => a.at - b.at)
-    list.forEach((node) => byOpenTime(node.children))
-  }
-  const children = new Map<string, LooseTreeNode[]>()
-  for (const id of top) {
-    const node = nodes.get(id)
-    if (node && node.children.length > 0) {
-      byOpenTime(node.children)
-      children.set(id, node.children)
-    }
-  }
-  return { top, children }
-}
-
-/** The rows of a tree, top to bottom, with their depth (0 right under the root). */
-export function looseTreeRows(
-  nodes: readonly LooseTreeNode[],
-  depth = 0
-): { tabId: string; depth: number }[] {
-  return nodes.flatMap((node) => [
-    { tabId: node.tabId, depth },
-    ...looseTreeRows(node.children, depth + 1)
-  ])
 }
 
 /** Reads saved loose links, dropping anything malformed. */

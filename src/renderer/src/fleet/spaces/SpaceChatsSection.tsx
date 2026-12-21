@@ -17,6 +17,7 @@ import {
   CHAT_SORTS,
   CHAT_VIEW_LABEL,
   CHAT_VIEWS,
+  chatLastActivityAt as lastActivityAt,
   countChats,
   listChats,
   type ChatView
@@ -27,9 +28,6 @@ import { SpaceChatRow } from './SpaceRows'
 import { splitArchived, staleArchiveKeys } from './chat-archive'
 import { useChatArchive } from './chat-archive-store'
 import { SIDEBAR_COUNT } from './sidebar-look'
-
-const lastActivityAt = (chat: DashboardAgentRow): number =>
-  Math.max(chat.entry.updatedAt, chat.startedAt)
 
 const EMPTY_NOTE: Record<ChatView, string> = {
   all: 'No chats yet.',

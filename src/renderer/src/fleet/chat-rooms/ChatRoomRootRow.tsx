@@ -1,16 +1,14 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { liveTabTitle } from './chat-chips-model'
-import { useChatTabForPane } from './ChatRoomTree'
 import { ChatRoomTreeRow } from './ChatRoomTreeRow'
 import { showTab } from './room-show'
-import { chatKeyForTab } from './tab-owner-resolve'
-import { useOnScreenTabIds } from './use-on-screen-tabs'
-import { useRoomRootTabId } from './use-room-root'
+import { useSidebarChat } from './use-sidebar-model'
 
 /**
  * Sidebar seam, placed right before a chat's row: when the chat's room started from a page, file
- * or terminal, that view's row comes first. Everything after it in the same box (the chat's row,
- * its room tree, its sub-agents) moves one step in, under it. Draws nothing otherwise.
+ * or terminal, that view's row comes first (the sidebar model's root row). Everything after it in
+ * the same box (the chat's row, its room tree, its sub-agents) moves one step in, under it. Draws
+ * nothing otherwise.
  */
 export function ChatRoomRootRow({
   worktreeId,
@@ -19,31 +17,27 @@ export function ChatRoomRootRow({
   worktreeId: string
   paneKey: string
 }): React.JSX.Element | null {
-  const chatTab = useChatTabForPane(worktreeId, paneKey)
-  const chat = chatTab ? chatKeyForTab(chatTab) : null
-  const rootTabId = useRoomRootTabId(worktreeId, chat)
+  const entry = useSidebarChat(worktreeId, paneKey)
+  const rootTabId = entry?.root?.tabId
   const root = useAppStoreKey('unifiedTabsByWorktree', (all) =>
     rootTabId ? (all[worktreeId] ?? []).find((tab) => tab.id === rootTabId) : undefined
   )
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
-  // The one highlight: lit while the view is on screen (use-on-screen-tabs.ts).
-  const selected = useOnScreenTabIds(worktreeId).has(rootTabId ?? '')
-  if (!root || !chatTab || !chat) {
+  if (!root || !entry) {
     return null
   }
-  const show = (): void => {
-    showTab(worktreeId, root.id)
-  }
   return (
-    <div data-chat-room-root={root.id} data-chat-room-root-of={chat} className="[&~*]:ms-3">
+    <div data-chat-room-root={root.id} data-chat-room-root-of={entry.chat} className="[&~*]:ms-3">
       <ChatRoomTreeRow
         tab={root}
         title={liveTabTitle(root, pages)}
         isNew={false}
-        selected={selected}
+        selected={entry.root?.on === true}
         room
-        chatTabId={chatTab.id}
-        onSelect={show}
+        chatTabId={entry.chatTabId}
+        onSelect={() => {
+          showTab(worktreeId, root.id)
+        }}
       />
     </div>
   )
