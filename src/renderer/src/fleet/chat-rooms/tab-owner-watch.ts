@@ -43,7 +43,6 @@ import {
 import { useLooseTrees } from './loose-tree-store'
 import { moveLooseTabsOutOfRoom } from './room-move'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
-import { placeDevPageUnderItsTerminal } from './dev-page-parent'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 import { hasStartBoxPlacement, placeNewTabFromStartBox } from '../start-box/start-box-placement'
 import { splitsE2eHook } from './outside-splits'
@@ -154,7 +153,7 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
       // An agent's tab, made in its chat's room: owned from the moment it lands (FOR-448).
       const agent = takeComingAgentTab(state, worktreeId, tab)
       if (agent) {
-        owners.link(worktreeId, tab.id, agent.owner, 'agent', { from: agent.from })
+        owners.link(worktreeId, tab.id, agent.owner, 'agent')
         continue
       }
       // A new chat that landed on a room's right side (another chat's panes) moves to the chat pane.
@@ -168,15 +167,14 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
       if (!canHaveChatOwner(tab)) {
         continue
       }
-      // A click in a chat names the owner first, and the tab sits right under the chat. Else a
-      // room on screen owns what lands on its right, under the view that was showing there.
+      // A click in a chat names the owner first. Else a room on screen owns what lands on its right.
       const clicked = claimChatClick(tabs)
       const from = clicked ? null : shownBefore(previous, worktreeId, tab)
-      // Opened from a page no chat owns, it stays out of the room, under that page (step 6).
+      // Opened from a page no chat owns, it stays out of the room, under that page in Tabs.
       const fromLoose = from !== null && isLooseOpener(before, worktreeId, from)
       const chat = clicked ?? (fromLoose ? null : chatRoomOwnerForNewTab(state, worktreeId, tab))
       if (chat && chatKeyForTab(tab) !== chat) {
-        owners.link(worktreeId, tab.id, chat, 'user', { from })
+        owners.link(worktreeId, tab.id, chat, 'user')
       } else if (!chat) {
         // No chat took it: it may still sit under the view it was opened from (step 6).
         linkNewTabToView(state, worktreeId, tab)
@@ -252,7 +250,7 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
     if (found) {
       const tabs = state.unifiedTabsByWorktree[found.worktreeId] ?? []
       const rooms = useChatRooms.getState()
-      const { owner, from } = agentOwnerOf(
+      const { owner } = agentOwnerOf(
         tabs,
         workspaceOwners(useChatTabOwners.getState().byWorkspace, found.worktreeId),
         rooms,
@@ -260,20 +258,11 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
       )
       const terminal = tabs.find((tab) => chatKeyForTab(tab) === chat)
       const terminalIsChat = terminal?.viewMode === 'chat' || isChatRoomOn(rooms, chat)
-      useChatTabOwners.getState().link(found.worktreeId, found.tab.id, owner, 'agent', { from })
+      useChatTabOwners.getState().link(found.worktreeId, found.tab.id, owner, 'agent')
       // An owner with a room had the tab made there (agent-home.ts). One without (a plain
       // terminal) had it placed by focus, maybe in a chat's room: it moves out to the person's panes.
       if (!ownerHasRoom(tabs, rooms, owner)) {
         moveViewOutOfOtherRoom(found.worktreeId, found.tab.id, owner)
-      }
-      // A local page from the chat itself goes under the room terminal serving it (LOCAL-316).
-      if (event.browserPageId && from === null) {
-        void placeDevPageUnderItsTerminal(
-          found.worktreeId,
-          found.tab.id,
-          owner,
-          event.browserPageId
-        )
       }
       // A page an agent opens opens in a room with its chat. A plain terminal is no chat to sit by.
       if (

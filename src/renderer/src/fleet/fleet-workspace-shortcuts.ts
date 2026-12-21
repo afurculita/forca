@@ -4,7 +4,6 @@ import { toggleFleetChatRoomTree } from './chat-rooms/chat-room-actions'
 import { openQuickChat } from './chat-rooms/quick-chat/quick-chat-launch'
 import { toggleRoomBottomPane } from './chat-rooms/room-bottom-pane'
 import { stepFleetRoomHistory, toggleFleetRoomView } from './chat-rooms/room-key-actions'
-import { toggleFleetRoomMap } from './chat-rooms/room-map-actions'
 import { goToFleetSpace } from './spaces/space-actions'
 import {
   evenOutActiveSplits,
@@ -65,7 +64,6 @@ export function handleFleetWorkspaceShortcut(
     // Back and forward through the room's views, and hide or show its view.
     (matchShortcut('fleet.room.back') && stepFleetRoomHistory(-1)) ||
     (matchShortcut('fleet.room.forward') && stepFleetRoomHistory(1)) ||
-    (matchShortcut('fleet.room.toggleView') && toggleFleetRoomView()) ||
-    (matchShortcut('fleet.room.map') && toggleFleetRoomMap())
+    (matchShortcut('fleet.room.toggleView') && toggleFleetRoomView())
   )
 }

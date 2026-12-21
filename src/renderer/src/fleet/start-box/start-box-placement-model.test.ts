@@ -63,7 +63,7 @@ describe('placeStartBoxTab', () => {
     ).toEqual({ kind: 'own-room' })
   })
 
-  it('puts a view under a room view, in that room', () => {
+  it('puts a view started from a room view in that room', () => {
     expect(
       placeStartBoxTab({
         placement: under('page-0'),
@@ -72,10 +72,10 @@ describe('placeStartBoxTab', () => {
         links: { 'page-0': roomLink() },
         parentShared: false
       })
-    ).toEqual({ kind: 'link', chat: 'session:s1', from: 'page-0' })
+    ).toEqual({ kind: 'link', chat: 'session:s1' })
   })
 
-  it('puts a view right under the chat when the chat is on screen', () => {
+  it('puts a view in the room of the chat on screen', () => {
     expect(
       placeStartBoxTab({
         placement: under('chat-1'),
@@ -84,7 +84,7 @@ describe('placeStartBoxTab', () => {
         links: {},
         parentShared: false
       })
-    ).toEqual({ kind: 'link', chat: 'session:s1', from: null })
+    ).toEqual({ kind: 'link', chat: 'session:s1' })
   })
 
   it('treats a terminal as a room chat only once it owns views', () => {
@@ -98,7 +98,7 @@ describe('placeStartBoxTab', () => {
         links: termRoom,
         parentShared: false
       })
-    ).toEqual({ kind: 'link', chat: 'tab:term-1', from: null })
+    ).toEqual({ kind: 'link', chat: 'tab:term-1' })
     expect(
       placeStartBoxTab({
         placement: under('term-1'),

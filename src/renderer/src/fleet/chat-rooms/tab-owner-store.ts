@@ -17,36 +17,28 @@ import {
   type ClosedOwnedTab,
   type TabOpenedBy,
   type TabOwnerLink,
-  type TabParentChoice,
   type TabOwnersByWorkspace
 } from './tab-owner-model'
 import { parseTabOwners } from './tab-owner-parse'
 import { setSharedHomes } from './shared-tab-home'
 
-import { releaseBranch } from './room-branch-model'
-
 const STORAGE_KEY = 'forca.chatRooms.tabOwners.v1'
 
 type TabOwnerState = {
   byWorkspace: TabOwnersByWorkspace
-  /**
-   * `at` keeps an older open time, for a closed tab that opens again in its old place. `from` is
-   * the tab it was opened from (see `TabParentChoice`; left out, a re-link keeps the old parent).
-   */
+  /** `at` keeps an older open time, for a closed tab that opens again in its old place. */
   link: (
     worktreeId: string,
     tabId: string,
     chat: ChatKey,
     by: TabOpenedBy,
-    options?: { at?: number; from?: TabParentChoice }
+    options?: { at?: number }
   ) => void
   close: (worktreeId: string, closed: Omit<ClosedOwnedTab, 'chat' | 'by'>) => void
   /** Removes a closed record, for example once its tab is open again. */
   dropClosed: (worktreeId: string, tabId: string) => void
   /** Takes a tab out of its chat; it stays open, with no owner. */
   release: (worktreeId: string, tabId: string) => void
-  /** Takes a view and the views under it out of their chat at once (⇱, room-tree step 7). */
-  releaseBranch: (worktreeId: string, branch: readonly string[]) => void
   /** The chat was deleted: its tabs stay open and lose their owner. */
   forgetChat: (chat: ChatKey) => void
   /** Shows a tab in every room of the workspace, with no chat owner. */
@@ -85,19 +77,11 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
     byWorkspace: saved.load(),
     link: (worktreeId, tabId, chat, by, options) =>
       update((state) =>
-        linkTabOwner(
-          state,
-          worktreeId,
-          tabId,
-          { chat, by, at: options?.at ?? Date.now() },
-          options?.from
-        )
+        linkTabOwner(state, worktreeId, tabId, { chat, by, at: options?.at ?? Date.now() })
       ),
     close: (worktreeId, closed) => update((state) => closeOwnedTab(state, worktreeId, closed)),
     dropClosed: (worktreeId, tabId) => update((state) => dropClosedTab(state, worktreeId, tabId)),
     release: (worktreeId, tabId) => update((state) => releaseTabOwner(state, worktreeId, tabId)),
-    releaseBranch: (worktreeId, branch) =>
-      update((state) => releaseBranch(state, worktreeId, branch)),
     forgetChat: (chat) => update((state) => forgetChat(state, chat)),
     share: (worktreeId, tabId) => update((state) => shareTab(state, worktreeId, tabId, Date.now())),
     unshare: (worktreeId, tabId) => update((state) => unshareTab(state, worktreeId, tabId)),

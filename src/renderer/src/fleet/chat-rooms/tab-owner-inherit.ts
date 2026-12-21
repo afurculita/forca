@@ -9,7 +9,7 @@ const TAB_WAIT_MS = 10_000
 
 /**
  * Seam in upstream's "open beside this page" (a link with target=_blank, window.open, Open Link in
- * New Tab): a page opened by a chat's page joins the same chat, under the page that opened it.
+ * New Tab): a page opened by a chat's page joins the same chat.
  */
 export function inheritFleetChatOwner(
   worktreeId: string,
@@ -23,7 +23,7 @@ export function inheritFleetChatOwner(
     openerTabId
   ]
   if (link) {
-    linkBrowserTabOwnerWhenReady(worktreeId, newBrowserTabId, { ...link, from: openerTabId })
+    linkBrowserTabOwnerWhenReady(worktreeId, newBrowserTabId, link)
     return
   }
   // No chat owns the opener: the page still sits under it (fleet/plans/room-tree.md, step 6).
@@ -39,10 +39,10 @@ export function inheritFleetChatOwner(
 export function linkBrowserTabOwnerWhenReady(
   worktreeId: string,
   browserTabId: string,
-  link: Pick<TabOwnerLink, 'chat' | 'by'> & { from?: string | null }
+  link: Pick<TabOwnerLink, 'chat' | 'by'>
 ): void {
   whenBrowserStripTab(worktreeId, browserTabId, (tabId) =>
-    useChatTabOwners.getState().link(worktreeId, tabId, link.chat, link.by, { from: link.from })
+    useChatTabOwners.getState().link(worktreeId, tabId, link.chat, link.by)
   )
 }
 

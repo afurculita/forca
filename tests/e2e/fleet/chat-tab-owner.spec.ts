@@ -30,7 +30,7 @@ function servePage(): Promise<{ server: Server; url: string }> {
 type SavedOwners = Record<
   string,
   {
-    links: Record<string, { chat: string; by: string; from?: string }>
+    links: Record<string, { chat: string; by: string; at: number }>
     closed: { tabId: string; chat: string; url?: string }[]
   }
 >
@@ -117,8 +117,8 @@ test('a tab an agent opens belongs to its chat and leaves a record when closed',
   }
 })
 
-// fleet/plans/room-tree.md, step 1: a tab remembers the tab it was opened from.
-test('a page an agent opens from its own terminal sits under that terminal, then moves up', async ({
+// A page from a chat's own terminal joins that chat as a flat tab (rooms-simplify step 6).
+test('a page an agent opens from its own terminal joins that chat, flat, and stays when the terminal closes', async ({
   electronApp,
   orcaPage
 }) => {
@@ -147,7 +147,7 @@ test('a page an agent opens from its own terminal sits under that terminal, then
       .poll(async () => (await readOwners(orcaPage))[worktreeId]?.links[terminalTabId]?.chat)
       .toBe(chat)
 
-    // A script in that terminal opens a page: it joins the chat, under the terminal.
+    // A script in that terminal opens a page: it joins the chat, with no "opened from" link.
     await runCli(['tab', 'create', '--url', url, '--worktree', `id:${worktreeId}`, '--json'], {
       ...base,
       ORCA_TAB_ID: terminalTabId
@@ -160,16 +160,16 @@ test('a page an agent opens from its own terminal sits under that terminal, then
           ? (await readOwners(orcaPage))[worktreeId]?.links[found.tabId]
           : undefined
       })
-      .toEqual(expect.objectContaining({ chat, by: 'agent', from: terminalTabId }))
+      .toEqual({ chat, by: 'agent', at: expect.any(Number) })
 
-    // Closing the terminal moves the page up, right under the chat.
+    // Closing the terminal leaves the page in the chat.
     await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), terminalTabId)
     await expect
       .poll(async () => {
         const link = (await readOwners(orcaPage))[worktreeId]?.links[found.tabId ?? '']
-        return link ? { chat: link.chat, from: link.from ?? null } : null
+        return link?.chat ?? null
       })
-      .toEqual({ chat, from: null })
+      .toBe(chat)
   } finally {
     server.close()
   }

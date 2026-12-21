@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Globe, Moon, Plus, SquareArrowOutUpRight, SquareTerminal, X } from 'lucide-react'
+import { Globe, Moon, Plus, SquareTerminal, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -32,13 +32,10 @@ import { TabChecksMark, TabUnreadCount } from '../reading/site-themes/social/Mai
 
 const NO_PAGES: readonly string[] = []
 
-// Room for the buttons at the row's end: + and ✕ (and ⇱), plus the speaker while a page plays.
-function rowEndPadding(room: boolean, moveOut: boolean, sound: boolean): string {
+// Room for the buttons at the row's end: + and ✕, plus the speaker while a page plays.
+function rowEndPadding(room: boolean, sound: boolean): string {
   if (!room) {
     return sound ? 'pe-[4.25rem]' : 'pe-12'
-  }
-  if (moveOut) {
-    return sound ? 'pe-[7rem]' : 'pe-[5.75rem]'
   }
   return sound ? 'pe-[5.5rem]' : 'pe-[4.25rem]'
 }
@@ -52,7 +49,7 @@ export const ROOM_TREE_ROW = cn(
 export const ROOM_ROW_INDENT = 12
 const GROUP_ROW_INDENT = 24
 
-/** One view in a chat's sidebar rows: icon, title, dots, and on hover +, ⇱, ✕ and "…". */
+/** One view in a chat's sidebar rows: icon, title, dots, and on hover +, ✕ and "…". */
 export function ChatRoomTreeRow({
   tab,
   title,
@@ -62,8 +59,7 @@ export function ChatRoomTreeRow({
   selected,
   room,
   chatTabId,
-  onSelect,
-  onMoveOut
+  onSelect
 }: {
   tab: Tab
   title: string
@@ -78,8 +74,6 @@ export function ChatRoomTreeRow({
   /** The chat whose room this row is in: its "+" opens there, in this row's part. */
   chatTabId: string
   onSelect: () => void
-  /** ⇱: moves this view and the views under it into a new room (room-tree step 7). */
-  onMoveOut?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const running = useTabRunning(tab)
@@ -102,7 +96,7 @@ export function ChatRoomTreeRow({
         aria-current={selected ? 'true' : undefined}
         data-forca-active-glass={selected}
         onClick={onSelect}
-        className={cn(ROOM_TREE_ROW, rowEndPadding(room, Boolean(onMoveOut), sound !== null))}
+        className={cn(ROOM_TREE_ROW, rowEndPadding(room, sound !== null))}
         style={{ paddingInlineStart: inGroup ? GROUP_ROW_INDENT : ROOM_ROW_INDENT }}
       >
         <TabIcon
@@ -178,18 +172,6 @@ export function ChatRoomTreeRow({
               <RoomEmulatorMenuItem onSelect={() => openRoomEmulator(ask)} />
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : null}
-        {onMoveOut ? (
-          <button
-            type="button"
-            data-chat-room-tree-move-out={tab.id}
-            aria-label={t('fleet.chatRooms.tree.moveOut', 'Move this branch into a new room')}
-            title={t('fleet.chatRooms.tree.moveOut', 'Move this branch into a new room')}
-            onClick={onMoveOut}
-            className={TAB_ROW_BUTTON}
-          >
-            <SquareArrowOutUpRight className="size-3.5" />
-          </button>
         ) : null}
         <button
           type="button"

@@ -30316,7 +30316,6 @@
       "fleetRoomBack": "Back to the room’s previous view",
       "fleetRoomForward": "Forward to the room’s next view",
       "fleetRoomToggleView": "Hide or show the room’s tabs",
-      "fleetRoomMap": "Show or hide the room’s map",
       "fleetDevPanel": "Dev panel"
     },
     "group": {
@@ -37190,7 +37189,6 @@
         "new": "New since you looked",
         "openFrom": "Open something from here",
         "close": "Close",
-        "moveOut": "Move this branch into a new room",
         "part": "Part {{part}}",
         "partHint": "These show in part {{part}} of this chat's screen"
       },
@@ -37215,20 +37213,10 @@
       },
       "head": {
         "hideTabs": "Hide the room's tabs",
-        "showTabs": "Show the room's tabs",
-        "map": "See the whole room as a map (⌃⌘M)"
+        "showTabs": "Show the room's tabs"
       },
       "askAboutThis": "Ask about this…",
       "askHide": "Hide the Ask bar",
-      "branch": {
-        "moved": "{{title}} moved into a new room, listed in Tabs.",
-        "movedMany": "{{title}} and {{count}} more moved into a new room, listed in Tabs."
-      },
-      "map": {
-        "title": "Room map",
-        "hint": "· {{count}} views · click any box to open it",
-        "close": "Close the map (Esc)"
-      },
       "sound": {
         "playing": "A page here is playing sound",
         "muted": "A page here is muted",
