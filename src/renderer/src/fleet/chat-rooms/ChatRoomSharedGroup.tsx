@@ -8,20 +8,25 @@ import { ChatRoomTreeRow, ROOM_ROW_INDENT, ROOM_TREE_ROW } from './ChatRoomTreeR
 import { roomRowDragProps, roomRowDropProps, useRoomRowDrag } from './room-row-drag-store'
 import { shareTabWithAllRooms } from './shared-tab-actions'
 import { useSharedSectionFolded, useSharedStripFold } from './shared-strip-fold-store'
-import { workspaceOwners } from './tab-owner-model'
+import { sharedGroupTakesRow } from './shared-tabs-model'
+import { workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
 /**
  * Forca fork (fleet/plans/room-tree.md, step 4): the tabs shared with every room, at the top of a
  * room's sidebar tree. The tab strip used to hold them. The header folds the group; dropping one of
- * the room's own rows on it shares that tab. Shows only with shared tabs, or while a row is dragged.
+ * the room's own rows on it shares that tab. Shows only with shared tabs, or while one of the room's
+ * own rows is dragged.
  */
 export function ChatRoomSharedGroup({
   worktreeId,
+  chat,
   selected,
   onSelect
 }: {
   worktreeId: string
+  /** The room this group sits in: only its own rows can be dropped here. */
+  chat: ChatKey
   /** The tab selected in each pane on screen. */
   selected: ReadonlySet<string>
   onSelect: (tabId: string) => void
@@ -33,8 +38,11 @@ export function ChatRoomSharedGroup({
   // Folding is per workspace here: the same shared tabs show under every room.
   const foldKey = `sidebar:${worktreeId}`
   const folded = useSharedSectionFolded(foldKey)
+  const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
+  // Only this room's own rows: a row from Tabs or another room on its way to a chat's row once
+  // landed here and was shared with every room.
   const dragIn = useRoomRowDrag(
-    (s) => s.drag !== null && !s.drag.shared && s.drag.worktreeId === worktreeId
+    (s) => s.drag !== null && sharedGroupTakesRow(s.drag, worktreeId, chat, links)
   )
   const list = useMemo(
     () => (tabs ?? []).filter((tab) => Object.hasOwn(shared, tab.id)),
@@ -44,7 +52,13 @@ export function ChatRoomSharedGroup({
     return null
   }
   const drop = roomRowDropProps(
-    (drag) => !drag.shared && drag.worktreeId === worktreeId,
+    (drag) =>
+      sharedGroupTakesRow(
+        drag,
+        worktreeId,
+        chat,
+        workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links
+      ),
     (drag) => shareTabWithAllRooms(worktreeId, drag.tabId)
   )
   return (
