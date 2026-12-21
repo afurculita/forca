@@ -12,6 +12,7 @@ import {
 } from '@/lib/pane-manager/terminal-scroll/terminal-scroll-intent'
 import type { resolveTerminalShortcutAction as resolveTerminalKeyboardShortcutAction } from './terminal-shortcut-policy'
 import { equalizeTerminalPanes } from '../../layout/ownership/terminal-pane-layout-owner-commands'
+import { closeTerminalThroughRoom } from '@/fleet/chat-rooms/room-tab-close'
 
 type TerminalShortcutAction = NonNullable<ReturnType<typeof resolveTerminalKeyboardShortcutAction>>
 
@@ -213,6 +214,10 @@ export function dispatchTerminalShortcutAction(
     event.preventDefault()
     event.stopImmediatePropagation()
     const pane = manager.getActivePane() ?? manager.getPanes()[0]
+    // Forca fork: a shared terminal or a room's parent closes through the rooms' close path, which asks first.
+    if (pane && closeTerminalThroughRoom(worktreeId, tabId, manager.getPanes().length)) {
+      return
+    }
     if (pane) {
       onRequestClosePane(pane.id)
     }

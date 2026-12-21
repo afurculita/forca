@@ -14,6 +14,7 @@ import {
   isChatRoomOn,
   pickOwnSideTab,
   chatSideTabIds,
+  tabRowOrder,
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
@@ -84,8 +85,14 @@ function keepOwnSide(
   if (!leftShown || (isShown(active) && !closed)) {
     return
   }
+  // The tab row as it was, with the tab that left in its place: the neighbour is then the one a
+  // row's ✕ picks (room-tab-close.ts), not the next one in the pane's hidden order.
+  const rowBefore = new Set(shownIn(was?.tabOrder))
   const target = pickOwnSideTab({
-    previousOrder: was?.tabOrder ?? [],
+    previousOrder: tabRowOrder(
+      (was?.tabOrder ?? []).filter((id) => id === left || rowBefore.has(id)),
+      (id) => Object.hasOwn(owners.shared, id)
+    ),
     previousActive: was?.activeTabId ?? null,
     own: (right?.tabOrder ?? []).filter(isShown),
     lastTabId: lastTabAmong(rooms.rooms[view.chat], shownIds)

@@ -14,6 +14,11 @@ function roomOfRoot(worktreeId: string, tabId: string): ChatKey | null {
   return owner && roomRootOf(worktreeId, owner.chat) === tabId ? owner.chat : null
 }
 
+/** Whether a tab is a page room's parent, so closing it asks first. */
+export function isRoomRootTab(worktreeId: string, tabId: string): boolean {
+  return roomOfRoot(worktreeId, tabId) !== null
+}
+
 /** The room ends: its parent closes, then its other tabs close or move to Tabs. Its chat stays. */
 function endRoom(worktreeId: string, chat: ChatKey, close: () => void, keepTabs: boolean): void {
   const owners = useChatTabOwners.getState()

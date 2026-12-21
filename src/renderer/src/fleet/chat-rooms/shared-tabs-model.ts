@@ -19,6 +19,31 @@ export function shareMenuChoice(args: {
   return !args.isChat && args.roomCount > 0 ? 'share' : null
 }
 
+/**
+ * The tab a terminal's own ⌘W should close through the room close path (room-tab-close.ts), so
+ * that it asks first: a terminal with one pane (⌘W then ends the whole tab) that is shared or is a
+ * room's parent. Null for any other terminal, which upstream closes its own way (one split pane,
+ * or the tab with its running-process check).
+ */
+export function terminalCloseForRoom(args: {
+  tabs: readonly { id: string; entityId: string; contentType: string }[]
+  /** The terminal's own tab id (a tab's `entityId`). */
+  terminalTabId: string
+  paneCount: number
+  /** Whether closing this tab asks first: it is shared, or a room's parent. */
+  asks: (tabId: string) => boolean
+}): string | null {
+  if (args.paneCount > 1) {
+    return null
+  }
+  const tab = args.tabs.find(
+    (entry) =>
+      entry.contentType === 'terminal' &&
+      (entry.entityId === args.terminalTabId || entry.id === args.terminalTabId)
+  )
+  return tab && args.asks(tab.id) ? tab.id : null
+}
+
 /** Which closed shared tabs Undo can bring back: pages and files. A closed terminal's process is gone. */
 export function canUndoSharedClose(kind: string): kind is 'browser' | 'editor' {
   return kind === 'browser' || kind === 'editor'

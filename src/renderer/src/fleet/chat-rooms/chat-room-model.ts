@@ -322,14 +322,18 @@ export function canTakeChatPane(
 export function chatSideTabIds(input: {
   order: readonly string[]
   links: Readonly<Record<string, TabOwnerLink>>
-  /** Tabs shown in every room. They come first, so the strip can draw them as one section. */
+  /** Tabs shown in every room. They come first, as the sidebar lists its Shared group first. */
   shared?: Readonly<Record<string, unknown>>
   chat: ChatKey
 }): string[] {
   const { order, links, shared = {}, chat } = input
-  const isShared = (id: string): boolean => Object.hasOwn(shared, id)
   const shown = order.filter((id) => roomShowsTab({ links, shared }, chat, id))
-  return [...shown.filter(isShared), ...shown.filter((id) => !isShared(id))]
+  return tabRowOrder(shown, (id) => Object.hasOwn(shared, id))
+}
+
+/** A room's tab row: its shared tabs first, then its own, each kept in pane order. */
+export function tabRowOrder(ids: readonly string[], isShared: (id: string) => boolean): string[] {
+  return [...ids.filter(isShared), ...ids.filter((id) => !isShared(id))]
 }
 
 /** The layout as drawn while a room's side is folded: its split shows the chat pane alone. */

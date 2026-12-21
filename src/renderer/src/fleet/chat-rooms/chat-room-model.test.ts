@@ -22,6 +22,7 @@ import {
   roomTabSection,
   roomTabsInStripOrder,
   stepTabId,
+  tabRowOrder,
   type ChatRoomData
 } from './chat-room-model'
 import { lastTabAmong, parseChatRoomData, pruneChatRooms, withLastTab } from './chat-room-saved'
@@ -138,6 +139,16 @@ describe('pickOwnSideTab', () => {
     expect(pickOwnSideTab({ ...base, previousActive: null, lastTabId: 'a1' })).toBe('a1')
     expect(pickOwnSideTab({ ...base, previousActive: null, lastTabId: 'gone' })).toBe('a3')
     expect(pickOwnSideTab({ ...base, own: [], previousActive: 'a2', lastTabId: null })).toBeNull()
+  })
+
+  it("picks the tab row's neighbour, as a row's ✕ does, when a shared tab sits between", () => {
+    // Pane order a1 s1 a2; the row draws s1 a1 a2. Closing a1 shows a2 next in the row, not s1.
+    const row = tabRowOrder(['a1', 's1', 'a2'], (id) => id === 's1')
+    expect(row).toEqual(['s1', 'a1', 'a2'])
+    const own = ['s1', 'a2']
+    expect(pickOwnSideTab({ previousOrder: row, previousActive: 'a1', own, lastTabId: null })).toBe(
+      'a2'
+    )
   })
 })
 
