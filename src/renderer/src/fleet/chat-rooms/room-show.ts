@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import type { TabContentType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { translate } from '@/i18n/i18n'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { liveTabTitle } from './chat-chips-model'
@@ -18,7 +19,8 @@ import { findTab } from './workspace-tabs'
 
 // Forca fork (fleet/plans/rooms-simplify.md, rule 7, step 4): one way to show a tab. Clicking a tab
 // anywhere shows it where it lives: a room's tab brings its room, a Tabs tab shows alone. Sidebar
-// rows, tab keys, room history, links, the Start box and the emulator buttons all call showTab.
+// rows, tab keys, room history, links, the Start box, the ⌘J palette, notification clicks and the
+// emulator buttons all call showTab (or its room half, showRoomTab).
 
 function chatTabIdOf(worktreeId: string, chat: ChatKey): string | null {
   const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
@@ -90,13 +92,20 @@ export function showRoomTab(worktreeId: string, tabId: string): boolean {
   return true
 }
 
+function showRoomTabOf(worktreeId: string, contentType: TabContentType, entityId: string): boolean {
+  const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
+  const tab = tabs.find((entry) => entry.contentType === contentType && entry.entityId === entityId)
+  return tab ? showRoomTab(worktreeId, tab.id) : false
+}
+
 /** showRoomTab for a web page tab, by its browser tab id (the browser's own reveal paths). */
 export function showRoomPage(worktreeId: string, browserTabId: string): boolean {
-  const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
-  const tab = tabs.find(
-    (entry) => entry.contentType === 'browser' && entry.entityId === browserTabId
-  )
-  return tab ? showRoomTab(worktreeId, tab.id) : false
+  return showRoomTabOf(worktreeId, 'browser', browserTabId)
+}
+
+/** showRoomTab for a terminal tab, by its terminal id (notification clicks). */
+export function showRoomTerminal(worktreeId: string, terminalId: string): boolean {
+  return showRoomTabOf(worktreeId, 'terminal', terminalId)
 }
 
 type OpenTabResult =

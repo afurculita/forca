@@ -17,6 +17,7 @@ import {
   isUnifiedTabOwnedByWorktree
 } from '../../ownership/unified-tab-host-ownership'
 import type { WorkspaceTabPaletteSearchResult } from './workspace-tab-palette-results'
+import { showRoomTab } from '@/fleet/chat-rooms/room-show'
 
 export type WorkspaceTabPaletteActivationFailure =
   | 'missing-worktree'
@@ -121,6 +122,10 @@ export function activateWorkspaceTabPaletteResult(
   const finalFailure = validateTarget(state, result)
   if (finalFailure) {
     return { status: 'failed', reason: finalFailure }
+  }
+  // Forca fork: a room's tab shows in its room (fleet/chat-rooms/room-show.ts).
+  if (showRoomTab(result.worktreeId, result.tabId)) {
+    return { status: 'activated' }
   }
 
   if (result.contentType === 'agent-session') {
