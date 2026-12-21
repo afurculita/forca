@@ -3,7 +3,8 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { onScreenTabIds } from './screen-state'
 import { useScreens } from './screen-store'
-import { useChatSideView } from './use-chat-room-view'
+import { useChatRooms } from './chat-room-store'
+import { useChatSideView, useRoomRightPanes } from './use-chat-room-view'
 import { useRoomHiddenPanes } from './use-room-hidden-panes'
 import { useScreenSplit } from './use-split-cards'
 import { workspaceOwners } from './tab-owner-model'
@@ -20,7 +21,15 @@ export function useOnScreenTabIds(worktreeId: string): ReadonlySet<string> {
   const screen = useScreens((s) => s.screens[worktreeId])
   const split = useScreenSplit(worktreeId, screen?.kind === 'split' ? screen.id : null)
   const layout = useAppStoreKey('layoutByWorktree', (all) => all[worktreeId])
-  const hidden = useRoomHiddenPanes(worktreeId, side, layout ?? EMPTY_LAYOUT)
+  const roomHidden = useRoomHiddenPanes(worktreeId, side, layout ?? EMPTY_LAYOUT)
+  // "Hide the view" (⌘\): the room's right side is out of the layout, so its tabs are not on
+  // screen and their rows must not light up (only the chat shows).
+  const viewHidden = useChatRooms((s) => !!side?.room && s.sideOnly[worktreeId] === 'chat')
+  const rightPanes = useRoomRightPanes(worktreeId, side)
+  const hidden = useMemo(
+    () => (viewHidden ? new Set([...roomHidden, ...rightPanes]) : roomHidden),
+    [roomHidden, rightPanes, viewHidden]
+  )
   // The chat on the left, room or plain chat: the screen shows either alone (FOR-463).
   const room = useMemo(
     () => (side ? { left: side.left, right: side.right, chat: side.chat } : null),
