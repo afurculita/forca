@@ -5,7 +5,6 @@ import { translate } from '@/i18n/i18n'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { liveTabTitle } from './chat-chips-model'
 import { arrangeChatRoom, currentChatRoomView, moveTabsToGroup } from './chat-room-actions'
-import { isChatRoomOn } from './chat-room-model'
 import { inAskedRoom, unhideRoomTabs, type RoomAsk } from './chat-room-new-tab'
 import { useChatRooms } from './chat-room-store'
 import { isChatTab } from './room-move-model'
@@ -17,6 +16,8 @@ import { isSharedTab, roomOfOwnedTab, workspaceOwners, type ChatKey } from './ta
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
+import { freshToast } from './fresh-toast'
+import { ownerHasRoom } from './room-placement-model'
 
 // Forca fork (fleet/plans/rooms-simplify.md, rule 7, step 4): one way to show a tab. Clicking a tab
 // anywhere shows it where it lives: a room's tab brings its room, a Tabs tab shows alone. Sidebar
@@ -43,10 +44,12 @@ export function roomOfTab(worktreeId: string, tabId: string): string | null {
   if (!owners.links[tabId] && !isSharedTab(owners, tabId)) {
     return null
   }
+  // The same test new tabs use (placeNewTab): a native chat counts as a room before it is saved as one.
+  const tabs = useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []
   const room = roomOfOwnedTab(
     owners,
     tabId,
-    (chat) => isChatRoomOn(useChatRooms.getState(), chat),
+    (chat) => ownerHasRoom(tabs, useChatRooms.getState(), chat),
     currentChatRoomView(worktreeId)?.chat ?? null
   )
   return room ? chatTabIdOf(worktreeId, room) : null
@@ -169,8 +172,6 @@ function roomNameOf(worktreeId: string, tabId: string): string {
     : translate('fleet.chatRooms.show.otherRoom', 'another room')
 }
 
-let livesElsewhereToast: string | number | null = null
-
 /**
  * Rule 7: asked from a room (`ask`) for a tab that lives in another room, in a way that would put
  * it beside this chat. Nothing is refused silently: a toast says where it lives and offers "Move it
@@ -184,15 +185,15 @@ export function offerTabHere(ask: RoomAsk, tabId: string): void {
     return
   }
   const move = canMoveTabIntoChat(worktreeId, tabId, asked)
-  // A new toast each time: reusing one id while the last one fades out keeps its buttons moving.
-  if (livesElsewhereToast !== null) {
-    toast.dismiss(livesElsewhereToast)
-  }
-  livesElsewhereToast = toast.message(
-    translate('fleet.chatRooms.show.livesIn', 'This lives in {{room}}', {
-      room: roomNameOf(worktreeId, tabId)
-    }),
-    {
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const inTabs = !owners.links[tabId] && !isSharedTab(owners, tabId)
+  const title = inTabs
+    ? translate('fleet.chatRooms.show.livesInTabs', 'This lives in Tabs')
+    : translate('fleet.chatRooms.show.livesIn', 'This lives in {{room}}', {
+        room: roomNameOf(worktreeId, tabId)
+      })
+  freshToast('lives-elsewhere', () =>
+    toast.message(title, {
       ...(move
         ? {
             action: {
@@ -209,7 +210,7 @@ export function offerTabHere(ask: RoomAsk, tabId: string): void {
           showTab(worktreeId, tabId)
         }
       }
-    }
+    })
   )
 }
 

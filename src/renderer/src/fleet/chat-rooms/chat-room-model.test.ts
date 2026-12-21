@@ -25,7 +25,14 @@ import {
   tabRowOrder,
   type ChatRoomData
 } from './chat-room-model'
-import { lastTabAmong, parseChatRoomData, pruneChatRooms, withLastTab } from './chat-room-saved'
+import {
+  isBlankRoomEntry,
+  lastTabAmong,
+  parseChatRoomData,
+  pruneChatRooms,
+  roomsWithoutTab,
+  withLastTab
+} from './chat-room-saved'
 import { isChatRoomSidePane, neighbourRightPane, roomRightPanes } from './room-right-panes'
 
 const W = 'wt-1'
@@ -384,5 +391,28 @@ describe('parseChatRoomData', () => {
         () => null
       )
     ).toBe(pruned)
+  })
+})
+
+describe('saved room entries and closed tabs', () => {
+  const off = { ...newChatRoomEntry(), on: false }
+
+  it("keeps a chat's entry that only names its parent", () => {
+    expect(isBlankRoomEntry(off)).toBe(true)
+    expect(isBlankRoomEntry({ ...off, rootTabId: 'page' })).toBe(false)
+  })
+
+  it("drops a closed tab from every room's last tabs and parent", () => {
+    const rooms: ChatRoomData['rooms'] = {
+      'tab:a': { ...newChatRoomEntry(), lastTabs: ['x', 'y'], rootTabId: 'x' },
+      'tab:b': { ...off, lastTabs: ['x'] },
+      'tab:c': { ...newChatRoomEntry(), lastTabs: ['y'] }
+    }
+    const next = roomsWithoutTab(rooms, 'x')
+    expect(next['tab:a']).toEqual({ ...newChatRoomEntry(), lastTabs: ['y'] })
+    // Nothing left to remember: the entry goes.
+    expect(next['tab:b']).toBeUndefined()
+    expect(next['tab:c']).toBe(rooms['tab:c'])
+    expect(roomsWithoutTab(rooms, 'gone')).toBe(rooms)
   })
 })

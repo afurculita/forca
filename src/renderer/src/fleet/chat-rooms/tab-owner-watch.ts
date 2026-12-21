@@ -119,6 +119,7 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
     for (const tab of removed) {
       owners.close(worktreeId, closedTabSnapshot(previous, tab, Date.now()))
       useLooseTrees.getState().drop(worktreeId, tab.id)
+      useChatRooms.getState().dropTab(tab.id)
       // A closed chat whose tabs are still open offers to close them too.
       const closedChat = chatKeyForTab(tab)
       if (closedChat) {

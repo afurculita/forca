@@ -38,8 +38,42 @@ export function isBlankRoomEntry(entry: ChatRoomEntry): boolean {
     entry.treeOpen &&
     !entry.tabsHidden &&
     !entry.floating &&
-    !entry.lowerHidden
+    !entry.lowerHidden &&
+    !entry.rootTabId
   )
+}
+
+/**
+ * Rooms with a closed tab left out of every room's last tabs and parent. Returns the same object
+ * when no room had it.
+ */
+export function roomsWithoutTab(
+  rooms: ChatRoomData['rooms'],
+  tabId: string
+): ChatRoomData['rooms'] {
+  let next: ChatRoomData['rooms'] | null = null
+  for (const [chat, entry] of Object.entries(rooms)) {
+    if (
+      !entry ||
+      !isChatKey(chat) ||
+      (!entry.lastTabs.includes(tabId) && entry.rootTabId !== tabId)
+    ) {
+      continue
+    }
+    const { rootTabId, ...rest } = entry
+    const kept: ChatRoomEntry = {
+      ...rest,
+      lastTabs: entry.lastTabs.filter((id) => id !== tabId),
+      ...(rootTabId && rootTabId !== tabId ? { rootTabId } : {})
+    }
+    next ??= { ...rooms }
+    if (isBlankRoomEntry(kept)) {
+      delete next[chat]
+    } else {
+      next[chat] = kept
+    }
+  }
+  return next ?? rooms
 }
 
 /**

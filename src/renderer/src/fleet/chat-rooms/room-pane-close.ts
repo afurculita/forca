@@ -10,6 +10,7 @@ import { putBackTarget } from './room-parts-model'
 import { roomHiddenPaneIds, roomRightPanes } from './room-right-panes'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { freshToast } from './fresh-toast'
 
 /**
  * Forca fork: "Put back" on a part of a room's right side (fleet/plans/rooms-simplify.md, step 7).
@@ -54,13 +55,14 @@ export function closeRoomRightPane(worktreeId: string, groupId: string): boolean
     }
   }
   if (refused.size > 0) {
-    toast(
-      translate(
-        'fleet.chatRooms.pane.putBackRefused',
-        'Can’t put back: the part it joins takes no {{kinds}}. Move them first.',
-        { kinds: kindsSentence([...refused]) }
-      ),
-      { id: 'room-put-back-refused' }
+    freshToast('room-put-back-refused', () =>
+      toast(
+        translate(
+          'fleet.chatRooms.pane.putBackRefused',
+          'Can’t put back: the part it joins takes no {{kinds}}. Move them first.',
+          { kinds: kindsSentence([...refused]) }
+        )
+      )
     )
     return true
   }

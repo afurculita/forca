@@ -37198,6 +37198,7 @@
       "moveHere": "Move it here",
       "show": {
         "livesIn": "This lives in {{room}}",
+        "livesInTabs": "This lives in Tabs",
         "otherRoom": "another room",
         "share": "Share with all rooms"
       },
