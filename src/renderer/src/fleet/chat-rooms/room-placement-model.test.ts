@@ -6,14 +6,13 @@ import type {
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
   agentTerminalHomes,
-  pickRoomEmulatorPane,
   placeNewTab,
   roomLandingPane,
-  startBoxPane,
   type PlaceIntent,
   type Placement,
   type PlaceState
 } from './room-placement-model'
+import { pickRoomEmulatorPane, startBoxPane } from './room-aim-panes'
 import type { WorkspaceTabOwners } from './tab-owner-model'
 
 const wt = 'wt'
@@ -273,5 +272,65 @@ describe('the pane helpers', () => {
     expect(pickRoomEmulatorPane({ ...room, from: 'L', focused: 'B' })).toBe('B')
     expect(pickRoomEmulatorPane({ ...room, from: 'L', focused: null })).toBe('R')
     expect(pickRoomEmulatorPane({ ...room, from: 'P', focused: 'R' })).toBeNull()
+  })
+})
+
+describe("a page room's root pane (rooms-simplify.md step 6b)", () => {
+  // Room B's parent page sits in its root pane Q, on the left of the right side.
+  const bRoot = tab('bRoot', 'Q')
+  const rooted: PlaceState = {
+    ...state,
+    groups: [...state.groups, { ...group('Q'), tabOrder: ['bRoot'] }],
+    tabs: [...tabs, bRoot],
+    layout: {
+      type: 'split',
+      direction: 'horizontal',
+      first: leaf('P'),
+      second: {
+        type: 'split',
+        direction: 'horizontal',
+        first: leaf('L'),
+        second: { type: 'split', direction: 'horizontal', first: leaf('Q'), second: leaf('R') }
+      }
+    },
+    rooms: {
+      rooms: {
+        'session:b': { on: true, ratio: 0.4, lastTabs: [], treeOpen: true, rootTabId: 'bRoot' }
+      },
+      panes: { [wt]: { left: 'L', right: 'R' } }
+    },
+    owners: {
+      ...owners,
+      links: { ...owners.links, bRoot: { chat: 'session:b', by: 'user', at: 1 } }
+    }
+  }
+
+  it.each<[string, PlaceIntent, PlaceState, Partial<Placement>]>([
+    [
+      'a link in the parent page',
+      { from: 'page-link', openerTabId: 'bRoot' },
+      rooted,
+      shown('session:b', 'R')
+    ],
+    [
+      "the parent pane's +",
+      { from: 'room-plus', chat: 'session:b', pane: 'Q', kind: 'terminal' },
+      rooted,
+      shown('session:b', 'R')
+    ],
+    [
+      "the room's agent",
+      { from: 'agent', chat: 'session:b', kind: 'browser' },
+      rooted,
+      { home: 'session:b', pane: 'R', select: false }
+    ],
+    [
+      'a tab that landed in the root pane',
+      { from: 'none' },
+      { ...rooted, landed: { pane: 'Q', tab: tab('new', 'Q') } },
+      { home: 'session:b', move: 'R' }
+    ]
+  ])('%s goes to the right pane, not the parent pane', (_name, intent, input, expected) => {
+    expect(placeNewTab(intent, input)).toMatchObject(expected)
   })
 })

@@ -5,6 +5,7 @@ import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { chatSideTabIds, chatSideView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
+import { askBeforeClosingRoomRoot } from './room-root-close'
 import { canUndoSharedClose } from './shared-tabs-model'
 import { isSharedTab, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
@@ -137,7 +138,7 @@ function askBeforeClosingSharedTerminal(close: () => void): void {
 /**
  * Forca fork (rooms-simplify.md step 1): the one way a tab closes, for a row's ✕, the row menu's
  * "Close Tab", the strip's ✕ and ⌘W (the close command's seam). In a room its neighbour shows
- * next. A shared terminal asks first; a shared page or file closes and says so, with Undo.
+ * next. A page room's parent and a shared terminal ask first; a shared page or file closes and says so, with Undo.
  */
 export function closeRoomTab(worktreeId: string, unifiedTabId: string, close: () => void): void {
   const tab = findTab(useAppStore.getState(), worktreeId, unifiedTabId)
@@ -148,6 +149,10 @@ export function closeRoomTab(worktreeId: string, unifiedTabId: string, close: ()
   const closeNow = (): void => {
     showNeighbourFirst(worktreeId, unifiedTabId)
     close()
+  }
+  // A page room's parent: closing it ends the room, so the person picks how.
+  if (askBeforeClosingRoomRoot(worktreeId, unifiedTabId, close)) {
+    return
   }
   if (!tab || !shared) {
     closeNow()

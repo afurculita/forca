@@ -8,6 +8,7 @@ import { closeRoomRightPane } from './room-pane-close'
 import { roomRightPanes } from './room-right-panes'
 import { useChatRoomView } from './use-chat-room-view'
 import { useRoomHiddenPanes } from './use-room-hidden-panes'
+import { useRoomRootSide } from './use-room-root'
 
 /**
  * Forca fork (LOCAL-313): the parts the room on screen draws on its right side, first to last.
@@ -17,9 +18,16 @@ export function useShownRoomRightPanes(worktreeId: string): string[] {
   const view = useChatRoomView(worktreeId)
   const layout = useAppStoreKey('layoutByWorktree', (all) => all[worktreeId])
   const hidden = useRoomHiddenPanes(worktreeId, view, layout)
+  // A page room's parent is its left, not a part (step 6b).
+  const rootSide = useRoomRootSide(worktreeId, view)
   return useMemo(
-    () => (view ? roomRightPanes(layout, view).filter((id) => !hidden.has(id)) : []),
-    [hidden, layout, view]
+    () =>
+      view
+        ? roomRightPanes(layout, view).filter(
+            (id) => !hidden.has(id) && id !== rootSide?.pane && !rootSide?.hide.includes(id)
+          )
+        : [],
+    [hidden, layout, rootSide, view]
   )
 }
 

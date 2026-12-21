@@ -26,8 +26,8 @@ type ChatRoomState = ChatRoomData & {
   /** ⌘J: hides the room's lower parts, or shows them. */
   setLowerHidden: (chat: ChatKey, hidden: boolean) => void
   setTreeOpen: (chat: ChatKey, open: boolean) => void
-  /** The view the room started from: its top row, with the chat under it. */
-  setRoot: (chat: ChatKey, tabId: string) => void
+  /** The view the room started from: its parent, on the left with the chat floating over it. */
+  setRoot: (chat: ChatKey, tabId: string | null) => void
   setPanes: (worktreeId: string, panes: ChatRoomPanes) => void
   /** The chat was deleted, or its terminal closed: its entry goes. */
   forget: (chat: ChatKey) => void
@@ -110,7 +110,10 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
       updateRoom(chat, ({ lowerHidden: _was, ...entry }) =>
         hidden ? { ...entry, lowerHidden: true } : entry
       ),
-    setRoot: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, rootTabId: tabId })),
+    setRoot: (chat, tabId) =>
+      updateRoom(chat, ({ rootTabId: _was, ...entry }) =>
+        tabId ? { ...entry, rootTabId: tabId } : entry
+      ),
     setTreeOpen: (chat, open) => updateRoom(chat, (entry) => ({ ...entry, treeOpen: open })),
     setPanes: (worktreeId, panes) => {
       const current = get().panes[worktreeId]

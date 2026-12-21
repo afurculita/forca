@@ -113,3 +113,35 @@ export function whenBrowserStripTab(
   })
   timer = setTimeout(stop, STRIP_TAB_WAIT_MS)
 }
+
+/**
+ * Moves tabs to a group the way a drag does: through main, which owns the layout. Calls `done`
+ * once every tab is there (or the wait runs out).
+ */
+export function moveTabsToGroup(
+  worktreeId: string,
+  moves: readonly { tabId: string; groupId: string; index?: number }[],
+  done: () => void
+): void {
+  const [move, ...rest] = moves
+  if (!move) {
+    done()
+    return
+  }
+  // One at a time: moves sent together all land after the same last tab, so they come out reversed.
+  dropTabLikeDrag(worktreeId, {
+    kind: 'move',
+    tabId: move.tabId,
+    groupId: move.groupId,
+    ...(move.index === undefined ? {} : { index: move.index })
+  })
+  // Wait for the group's order too: the next move is placed after its last tab.
+  whenTabsLand(
+    (state) =>
+      findTab(state, worktreeId, move.tabId)?.groupId === move.groupId &&
+      (state.groupsByWorktree[worktreeId] ?? []).some(
+        (group) => group.id === move.groupId && group.tabOrder.includes(move.tabId)
+      ),
+    () => moveTabsToGroup(worktreeId, rest, done)
+  )
+}

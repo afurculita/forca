@@ -20,6 +20,8 @@ import {
   type WorkspaceTabOwners
 } from './tab-owner-model'
 import { canHaveChatOwner, chatKeyForTab } from './tab-owner-resolve'
+import { outOfRootPane } from './room-root-panes'
+import { pickRoomEmulatorPane } from './room-aim-panes'
 
 // Forca fork (fleet/plans/rooms-simplify.md rule 3, step 5): one rule for where a new tab opens,
 // pure, so every opening path is one row of a table test (room-placement-model.test.ts).
@@ -143,44 +145,6 @@ export function roomHomePane(input: RoomPaneInput, owner: ChatKey): string | nul
   return chatTab && has(chatTab.groupId) && input.takesKind(chatTab.groupId)
     ? chatTab.groupId
     : null
-}
-
-/**
- * The pane the Start box's "+" menu opens for, which is where the new tab goes: the picked row's
- * pane, else the focused one. A room's chat pane hands it to the room's right side.
- */
-export function startBoxPane({
-  focused,
-  targetGroup,
-  room
-}: {
-  focused: string | null
-  targetGroup?: string
-  room: { left: string; right: string } | null
-}): string | null {
-  const pane = targetGroup ?? focused
-  return room && pane === room.left ? room.right : pane
-}
-
-/**
- * The part an emulator asked for from pane `from` opens in, inside the room on screen: `from` when
- * it is a part, else the focused part, else the main right pane. Null from outside the room.
- */
-export function pickRoomEmulatorPane(input: {
-  rightPanes: readonly string[]
-  left: string
-  right: string
-  from: string
-  focused: string | null
-}): string | null {
-  const { rightPanes, left, right, from, focused } = input
-  if (rightPanes.includes(from)) {
-    return from
-  }
-  if (from !== left) {
-    return null
-  }
-  return focused && rightPanes.includes(focused) ? focused : right
 }
 
 /** An open tab asked for again: shown where it lives; from another room, "Move it here". */
@@ -314,6 +278,11 @@ function placeRoomPlus(
 
 /** Where a new tab goes, for every way of opening one (rooms-simplify.md rule 3). */
 export function placeNewTab(intent: PlaceIntent, state: PlaceState): Placement {
+  // Never into a page room's root pane (step 6b).
+  return outOfRootPane(placeByIntent(intent, state), state)
+}
+
+function placeByIntent(intent: PlaceIntent, state: PlaceState): Placement {
   const { landed, side } = state
   // A chat is a room of its own, never another's tab. One that lands on a room's right side goes
   // to the chat pane, where a chat shows.

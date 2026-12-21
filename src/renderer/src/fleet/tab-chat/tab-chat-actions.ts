@@ -6,6 +6,7 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import type { ChatRoomView } from '../chat-rooms/chat-room-model'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
+import { roomRootPaneNow } from '../chat-rooms/room-root'
 import { startQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
 import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
 import { moveLooseTreeIntoChat } from '../chat-rooms/loose-tree-actions'
@@ -43,10 +44,16 @@ function activeTabChatPane(state: AppState): TabChatPane | null {
   return other ? { worktreeId, groupId: other.id } : null
 }
 
-/** The room on screen in a workspace whose chat is folded into the floating window. */
+/**
+ * The room on screen in a workspace whose chat is folded into the floating window. A page room's
+ * chat always floats there, over its parent (rooms-simplify.md step 6b).
+ */
 export function floatingRoom(worktreeId: string): ChatRoomView | null {
   const view = currentChatRoomView(worktreeId)
-  return view && useChatRooms.getState().rooms[view.chat]?.floating ? view : null
+  return view &&
+    (useChatRooms.getState().rooms[view.chat]?.floating || roomRootPaneNow(worktreeId, view))
+    ? view
+    : null
 }
 
 /** ⌥Space: opens the chat over the tab on screen, or closes it; in a folded room, shrinks the
@@ -84,7 +91,10 @@ export function toggleTabChat(): boolean {
 export function toggleTabChatFor(pane: TabChatPane): void {
   const chat = useTabChat.getState()
   const room = floatingRoom(pane.worktreeId)
-  if (room?.right === pane.groupId) {
+  if (
+    room &&
+    (room.right === pane.groupId || roomRootPaneNow(pane.worktreeId, room) === pane.groupId)
+  ) {
     chat.setCollapsed(pane.worktreeId, !chat.collapsed[pane.worktreeId])
     return
   }
@@ -105,8 +115,11 @@ export function foldRoomChat(view: ChatRoomView): void {
   chat.close()
 }
 
-/** ⇱: the room's chat goes back to its pane on the left. */
+/** ⇱: the room's chat goes back to its pane on the left. Not in a page room: its parent is there. */
 export function unfoldRoomChat(view: ChatRoomView): void {
+  if (roomRootPaneNow(view.worktreeId, view)) {
+    return
+  }
   const chat = useTabChat.getState()
   useChatRooms.getState().setFloating(view.chat, false)
   chat.setMode(view.worktreeId, 'agent')
@@ -121,7 +134,7 @@ export function canLetItAct(tab: Tab): boolean {
 
 /**
  * "Let it act": a new agent chat whose first message holds the tab and the quick talk. The tab
- * becomes the chat's, the chat becomes a room, and the room's chat floats over the tab.
+ * becomes the chat's and the room's parent, on the left, with the chat floating over it.
  */
 export async function letItAct(tab: Tab): Promise<void> {
   const thread = getTabChatThread(tab.id)
@@ -131,7 +144,7 @@ export async function letItAct(tab: Tab): Promise<void> {
 
 /**
  * A new agent chat with this first message; it owns the tab and the views opened from it, becomes
- * a room, and floats over it.
+ * a room with the tab as its parent on the left, and floats over it.
  * It runs the agent picked in the tab chat, with its model, effort, Fast and Ultracode.
  */
 export function startRoomAgentFor(tab: Tab, text: string): void {
@@ -147,7 +160,8 @@ export function startRoomAgentFor(tab: Tab, text: string): void {
       // Views opened from this one while it had no chat come along, as flat tabs of the room.
       moveLooseTreeIntoChat(tab.worktreeId, tab.id, chat)
       useChatRooms.getState().setLastTab(chat, tab.id)
-      // The room started from this tab: it is the room's top row, the chat under it.
+      // The room started from this tab: its parent, the top row in the sidebar and the left of
+      // the room (arrangeChatRoom puts it in its root pane).
       useChatRooms.getState().setRoot(chat, tab.id)
       useChatRooms.getState().setFloating(chat, true)
       const tabChat = useTabChat.getState()
