@@ -1,7 +1,7 @@
 // Forca fork: the session recap peek, a hover card on a chat's sidebar row
 // (fleet/plans/session-recap.md, B). It reads the recap saved on the chat's host and mixes in the
 // row's live status, so it works for chats whose pane is closed.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type React from 'react'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { useTranslate } from '@/i18n/use-translate'
@@ -24,6 +24,7 @@ import {
   SessionRecapStateDot,
   useSessionRecapAge
 } from './SessionRecapParts'
+import { claimShownPeek, releaseShownPeek } from './single-shown-peek'
 
 const OPEN_DELAY_MS = 450
 const DONE_LIMIT = 4
@@ -138,6 +139,20 @@ function Peek({
   children: React.ReactNode
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
+  // One card at a time: opening this one closes any other row's card still showing.
+  const close = useCallback(() => setOpen(false), [])
+  const changeOpen = useCallback(
+    (next: boolean) => {
+      if (next) {
+        claimShownPeek(close)
+      } else {
+        releaseShownPeek(close)
+      }
+      setOpen(next)
+    },
+    [close]
+  )
+  useEffect(() => () => releaseShownPeek(close), [close])
   // undefined: loading; null: the host has no recap or could not be read.
   const [record, setRecord] = useState<SessionRecapRecord | null | undefined>(undefined)
   const client = useMemo(() => sessionRecapClient(target), [target])
@@ -161,7 +176,7 @@ function Peek({
     }
   }, [client, open, sessionId])
   return (
-    <HoverCard open={open} onOpenChange={setOpen} openDelay={OPEN_DELAY_MS} closeDelay={120}>
+    <HoverCard open={open} onOpenChange={changeOpen} openDelay={OPEN_DELAY_MS} closeDelay={120}>
       {/* The row component takes no ref, so a plain block carries the hover. */}
       <HoverCardTrigger asChild>
         <div className="min-w-0">{children}</div>
