@@ -27,6 +27,16 @@ describe('typedForcaAddress', () => {
     expect(typedForcaAddress('')).toBeNull()
   })
 
+  it('takes a local file:// link only when asked (the Start box), never a web address', () => {
+    expect(typedForcaAddress('file:///tmp/notes.md')).toBeNull()
+    expect(typedForcaAddress(' file:///tmp/notes.md#L4 ', { files: true })).toBe(
+      'file:///tmp/notes.md#L4'
+    )
+    expect(typedForcaAddress('file://server/share/notes.md', { files: true })).toBeNull()
+    expect(typedForcaAddress('https://example.com', { files: true })).toBeNull()
+    expect(forcaGoRows('file:///tmp/notes.md')?.length).toBe(1)
+  })
+
   it('tells a place from an address that names none', () => {
     expect(isForcaPlaceAddress('forca://settings')).toBe(true)
     expect(isForcaPlaceAddress('forca://nowhere-at-all')).toBe(false)

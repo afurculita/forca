@@ -48,9 +48,21 @@ export function registerForcaUrlIpc(): void {
     }
     windowListens = true
     // Why: a reload drops the listener; links that come meanwhile wait for the next takePending.
-    event.sender.once('did-start-loading', () => {
-      windowListens = false
-    })
+    // Only the window's own page leaving counts: 'did-start-loading' also fires while a web page
+    // tab inside the window loads, which used to stop every later link (FOR-433).
+    const sender = event.sender
+    const onNavigate = (
+      _event: unknown,
+      _url: string,
+      isInPlace: boolean,
+      isMainFrame: boolean
+    ) => {
+      if (isMainFrame && !isInPlace) {
+        windowListens = false
+        sender.removeListener('did-start-navigation', onNavigate)
+      }
+    }
+    sender.on('did-start-navigation', onNavigate)
     return pending.splice(0)
   })
 }

@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const handlers = new Map<string, (event: { sender: unknown }) => unknown>()
 const send = vi.fn()
-const once = vi.fn()
-const contents = { send, once, isDestroyed: () => false }
+const on = vi.fn()
+const removeListener = vi.fn()
+const contents = { send, on, removeListener, isDestroyed: () => false }
 let window: { webContents: typeof contents } | null = { webContents: contents }
 
 vi.mock('electron', () => ({
@@ -59,11 +60,20 @@ describe('opening forca:// URLs in the window', () => {
 
   it('stops sending after the window starts to reload', () => {
     takePending()
-    const onReload = once.mock.calls.at(-1)?.[1]
-    onReload?.()
+    const onNavigate = on.mock.calls.at(-1)?.[1]
+    onNavigate?.({}, 'app://index.html', false, true)
     openForcaUrlInApp('forca://focus')
     expect(send).not.toHaveBeenCalled()
     expect(takePending()).toEqual(['forca://focus'])
+  })
+
+  it('keeps sending while a page inside the window loads or moves in place', () => {
+    takePending()
+    const onNavigate = on.mock.calls.at(-1)?.[1]
+    onNavigate?.({}, 'https://example.com/', false, false)
+    onNavigate?.({}, 'app://index.html#x', true, true)
+    openForcaUrlInApp('forca://focus')
+    expect(send).toHaveBeenCalledWith('fleet:forcaUrl:open', 'forca://focus')
   })
 
   it('reaches the opener through the runtime port', () => {

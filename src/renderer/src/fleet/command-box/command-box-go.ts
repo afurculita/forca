@@ -15,9 +15,9 @@ export function startBoxText(query: string, commandBox: CommandBoxQuery | null):
   return commandBox.mode === 'jump' ? commandBox.query : null
 }
 
-/** The "Go to" row when the text is a forca:// address, else null. */
+/** The "Go to" row when the text is a forca:// address or a local file:// link, else null. */
 export function forcaGoRows(text: string | null): ActiveOption[] | null {
-  const url = text ? typedForcaAddress(text) : null
+  const url = text ? typedForcaAddress(text, { files: true }) : null
   if (!url) {
     return null
   }
