@@ -2,7 +2,6 @@ import { create } from 'zustand'
 import { useShallow } from '@/store/shallow'
 import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 import {
-  chatClosedTabs,
   chatOpenTabIds,
   closeOwnedTab,
   dropClosedTab,
@@ -106,15 +105,6 @@ export function useChatOpenTabIds(worktreeId: string, chat: ChatKey | null): str
   return useChatTabOwners(
     useShallow((s) =>
       chat ? chatOpenTabIds(workspaceOwners(s.byWorkspace, worktreeId), chat) : []
-    )
-  )
-}
-
-/** The closed tabs a chat owned in a workspace, oldest first. */
-export function useChatClosedTabs(worktreeId: string, chat: ChatKey | null): ClosedOwnedTab[] {
-  return useChatTabOwners(
-    useShallow((s) =>
-      chat ? chatClosedTabs(workspaceOwners(s.byWorkspace, worktreeId), chat) : []
     )
   )
 }

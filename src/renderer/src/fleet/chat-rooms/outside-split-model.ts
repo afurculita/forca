@@ -45,15 +45,6 @@ export function splitTabIds(split: Pick<OutsideSplit, 'parts'>): string[] {
 }
 
 /**
- * What a dragged or clicked sidebar row adds: a chat's row, or any row of a room, adds the whole
- * room; any other row adds that one thing. `chat` is the room the row's tab belongs to (or the
- * chat the tab is), null for the person's own things.
- */
-export function partForRow(tabId: string, chat: ChatKey | null): SplitPart {
-  return chat ? { kind: 'room', chat } : { kind: 'tab', tabId }
-}
-
-/**
  * Why `part` cannot join `parts`, or null when it can. A part already there is no block: it just
  * stays. The workspace draws one room at a time (its room panes), so a split holds one room.
  */
@@ -116,14 +107,6 @@ export function besideResult(
   return block
     ? { kind: 'block', reason: block }
     : { kind: 'new', direction: directionFor(edge), parts: joinParts([onScreen], part, edge) }
-}
-
-/** The parts still there: a tab still open, a room whose chat is still open. */
-export function liveParts(
-  split: Pick<OutsideSplit, 'parts'>,
-  isLive: (part: SplitPart) => boolean
-): SplitPart[] {
-  return split.parts.filter(isLive)
 }
 
 /**

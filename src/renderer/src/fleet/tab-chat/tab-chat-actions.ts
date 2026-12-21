@@ -8,7 +8,7 @@ import type { ChatRoomView } from '../chat-rooms/chat-room-model'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { roomRootPaneNow } from '../chat-rooms/room-root'
 import { startQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
-import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
+import { useChatTabOwners } from '../chat-rooms/tab-owner-store'
 import { moveLooseTreeIntoChat } from '../chat-rooms/loose-tree-actions'
 import { tabChatLaunchInputs } from '../../../../shared/fleet/tab-chat/tab-chat-choice-draft'
 import { letItActPrompt } from './room-float-model'
@@ -125,11 +125,6 @@ export function unfoldRoomChat(view: ChatRoomView): void {
   chat.setMode(view.worktreeId, 'agent')
   chat.setCollapsed(view.worktreeId, false)
   chat.close()
-}
-
-/** Whether "Let it act" can start a chat for this tab: it must not belong to a chat already. */
-export function canLetItAct(tab: Tab): boolean {
-  return getChatTabOwner(tab.worktreeId, tab.id) === null
 }
 
 /**

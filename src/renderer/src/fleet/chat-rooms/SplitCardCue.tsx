@@ -15,5 +15,5 @@ export function SplitCardCue({
     state.groupIds.some((id) => groupIds.includes(id)) ? state.at : 0
   )
   // A new key each click, so the flash plays again.
-  return at ? <span key={at} aria-hidden data-split-cue="" className="forca-split-cue" /> : null
+  return at ? <span key={at} aria-hidden data-split-cue="" /> : null
 }

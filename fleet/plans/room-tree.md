@@ -119,8 +119,8 @@ Each step ships on its own and keeps the app working.
    - Gap: a URL clicked in a plain terminal still gets no owner, so it does not land under the
      terminal yet.
 2. **Tree model.** Write a pure function that builds the room's tree from links and open tabs. It
-   also does the focus-path folding: the open path, the 2 newest siblings, running and new views
-   kept, "+N" counts. Unit tests first.
+   also does the focus-path folding: the open path, running and new views kept, "+N" counts. Unit
+   tests first.
    - Built 2026-12-16 in `room-tree-model.ts`: `roomTree` (the tree), `foldRoomTree` (rows for the
      sidebar), `roomTreeOrder` (⌃Tab order) and `roomTabAncestors` (breadcrumb path). Unit tests in
      `room-tree-model.test.ts`. No e2e test: nothing on screen uses it until step 3.
@@ -220,5 +220,3 @@ it is checked by hand in the running app.
   in the room serves it. Otherwise today's rule applies (under the view on screen). LOCAL-316.
 - Normal workspaces (not rooms) also lose the tab strip, in a later step that moves every
   workspace to the sidebar tree, so the app has one way to switch tabs. LOCAL-317.
-- How many newest siblings stay visible is a setting (1 to 10, default 2). Running and new views
-  always show. LOCAL-318.

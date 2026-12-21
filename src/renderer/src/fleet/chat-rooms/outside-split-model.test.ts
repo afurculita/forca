@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   besideResult,
   joinBlock,
-  liveParts,
   parseOutsideSplit,
-  partForRow,
   placeSplitParts,
   screenAfterUnsplit,
   splitRoom,
@@ -20,13 +18,6 @@ const logs: SplitPart = { kind: 'tab', tabId: 'logs' }
 const roomA: SplitPart = { kind: 'room', chat: 'session:a' }
 const roomB: SplitPart = { kind: 'room', chat: 'session:b' }
 const split = (...parts: SplitPart[]): OutsideSplit => ({ id: 's1', direction: 'row', parts })
-
-describe('what a row adds', () => {
-  it('adds the whole room for a room row or a chat, else the thing itself', () => {
-    expect(partForRow('page', 'session:a')).toEqual(roomA)
-    expect(partForRow('site', null)).toEqual(site)
-  })
-})
 
 describe('"Beside"', () => {
   it('makes a new split of what is on screen and the thing', () => {
@@ -117,7 +108,6 @@ describe('a split on screen', () => {
     expect(splitRoom(split(site, roomA))).toBe('session:a')
     expect(splitRoom(split(site, db))).toBeNull()
     expect(splitTabIds(split(site, roomA, db))).toEqual(['site', 'db'])
-    expect(liveParts(split(site, roomA, db), (part) => part.kind === 'room')).toEqual([roomA])
   })
 })
 
