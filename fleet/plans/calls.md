@@ -120,6 +120,44 @@ is merged into one call. The better transcript wins: one with real speaker names
 These are sign-ins Forca makes itself, kept in the Keychain like the Asana token. The claude.ai
 connectors (Drive, Calendar) only work inside Claude chats, so Forca cannot use them.
 
+### Step 0 findings from the docs (2026-12-21)
+
+Not yet tried on real accounts. "Unconfirmed" means forum posts, not vendor docs.
+
+- **Zoom: partly.** Works only for meetings you host, on Pro or higher, with cloud recording
+  and "Create audio transcript" both on.
+  - The transcript is the `TRANSCRIPT` `.vtt` file in `GET /users/me/recordings`.
+    `GET /meetings/{uuid}/transcript` gives the AI Companion transcript, even with no recording.
+  - App: a user-managed "General app", installed on your own account without publishing.
+  - Scopes: `cloud_recording:read:list_user_recordings`,
+    `cloud_recording:read:list_recording_files`, `cloud_recording:read:meeting_transcript`.
+  - Webhooks (`recording.transcript_completed`) need a public HTTPS address, so Forca polls.
+  - A guest who did not host gets "No permission" (unconfirmed).
+  - Whether a desktop app can sign in without a stored secret (PKCE) is unconfirmed.
+- **Google Meet: partly.** Paid Workspace only: Business Standard or higher, or Workspace
+  Individual. Personal @gmail.com accounts get no transcripts.
+  - API: `conferenceRecords.transcripts` and `.entries`, scope `meetings.space.readonly`.
+  - **Entries are deleted 30 days after the call**, so Forca must fetch them early.
+  - The Doc copy is in the organizer's Drive, in the "Google Meet" folder. Reading it needs
+    `drive.meet.readonly`, a restricted scope.
+  - Google's "Personal mode" app type needs no verification and has no 7-day sign-in expiry.
+    It must be picked when the app is created, and only its creator can sign in.
+  - Whether a guest who did not organize the call can read it is unconfirmed.
+- **Slack huddles: partly, untested.** Paid plans only. AI notes do not run when guests or
+  external people are in the huddle.
+  - Notes are a canvas in the huddle thread. There is no huddle API.
+  - Find huddles with `conversations.history` (`subtype: huddle_thread`).
+  - The file object has `huddle_transcript_file_id` and `huddle_transcription.lines`, so
+    `files.info` (`files:read`) may return the text. When those fields are filled in is
+    unconfirmed.
+- **What this means:** Krisp stays the main source. It records any call on this Mac, hosted or
+  not, and today it holds 11 Slack calls and 1 Teams call. The three APIs add real speaker
+  names and calls Krisp missed. A later source could record the Mac's audio and transcribe it
+  on the Mac, covering calls the APIs refuse.
+- **Still to do with your accounts:** one real transcript through each API. Needed for that: a
+  Zoom General app, a Google Cloud project in Personal mode, and a Slack app with `files:read`
+  and history scopes.
+
 ## Screens
 
 - **Calls list** (sidebar rail button "Calls", with a count of calls waiting for review): date,
