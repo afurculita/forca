@@ -4,6 +4,7 @@ import type {
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { agentHomeGroup, type AgentHomeInput } from './agent-home-model'
 import {
+  findRoomSplit,
   isChatRoomOn,
   layoutLeaves,
   type ChatRoomData,
@@ -105,21 +106,35 @@ export function moveInPane(input: AgentHomeInput, chat: ChatKey, tab: Tab): stri
 }
 
 /**
- * Where a tab moved out of a room goes: the person's first own pane (not the room's chat pane,
- * not its right side). Null when the tab is not in the room's panes, or the person has no pane;
- * then it stays, with no owner, and the room no longer lists it.
+ * Where tabs that leave a room's panes go: the person's first own pane (not the room's chat pane,
+ * not its right side), else a new pane beside the room's split (`beside`: its first and last
+ * pane). Null when the room has no clean split; then every pane is drawn and nothing hides them.
  */
-export function moveOutPane(
+export type MoveOutTarget = { pane: string } | { beside: { first: string; last: string } }
+
+export function moveOutTarget(
   layout: TabGroupLayoutNode | undefined,
-  panes: ChatRoomPanes | undefined,
-  groupId: string
-): string | null {
+  panes: ChatRoomPanes | undefined
+): MoveOutTarget | null {
   if (!layout || !panes) {
     return null
   }
-  const room = new Set([panes.left, ...roomRightPanes(layout, panes)])
-  if (!room.has(groupId)) {
-    return null
+  const room = new Set(roomPaneIds(layout, panes))
+  const own = layoutLeaves(layout).find((id) => !room.has(id))
+  if (own) {
+    return { pane: own }
   }
-  return layoutLeaves(layout).find((id) => !room.has(id)) ?? null
+  const split = findRoomSplit(layout, panes)
+  const leaves = split ? layoutLeaves(split.node) : []
+  const first = leaves[0]
+  const last = leaves.at(-1)
+  return first && last && first !== last ? { beside: { first, last } } : null
+}
+
+/** The room's chat pane and every pane on its right side. */
+export function roomPaneIds(
+  layout: TabGroupLayoutNode | undefined,
+  panes: ChatRoomPanes
+): string[] {
+  return [panes.left, ...roomRightPanes(layout, panes)]
 }

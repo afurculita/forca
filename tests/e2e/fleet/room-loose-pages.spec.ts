@@ -7,14 +7,15 @@ import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-acti
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 
-// Forca fork only: a page no open chat owns lists under Pages, not under any chat, so no room shows
-// it beside its chat. Picked from Pages, it fills the room's space alone; the chat brings the room
-// back.
+// Forca fork only (fleet/plans/rooms-simplify.md, step 3, journey 10): a page whose chat closed
+// lists under Tabs, not under any chat, and leaves the room's panes for the person's own pane (made
+// when there is none). Picked from Tabs, it shows alone; the chat brings the room back.
 
-test('a page no chat owns stays out of a room until picked, then shows alone', async ({
+test("a page whose chat closed leaves the room's panes and shows alone", async ({
   electronApp,
   orcaPage
 }) => {
+  // Two chats, two rooms, three pages and a pane main makes, each waiting on main's frames.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
@@ -43,6 +44,19 @@ test('a page no chat owns stays out of a room until picked, then shows alone', a
     await makeChatRoom(orcaPage, chatA.key)
     await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), chatB.tabId)
 
+    // The page left the room's panes for a new pane of the person's.
+    const groupOf = (tabId: string) =>
+      orcaPage.evaluate(
+        ({ worktreeId, tabId }) =>
+          window.__store
+            ?.getState()
+            .unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)?.groupId ?? '',
+        { worktreeId, tabId }
+      )
+    await expect.poll(() => groupOf(loose)).not.toBe(right)
+    const own = await groupOf(loose)
+    expect([left, right, '']).not.toContain(own)
+
     // Room A has nothing of its own: its side says so, and the page is not under the chat.
     const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
     const chatPane = orcaPage.locator(`[data-tab-group-body-id="${left}"]`)
@@ -51,12 +65,11 @@ test('a page no chat owns stays out of a room until picked, then shows alone', a
       orcaPage.locator(`[data-chat-room-tree="${chatA.key}"] [data-tab-id="${loose}"]`)
     ).toHaveCount(0)
 
-    // Picked (as the Pages row does), the page fills the room's space alone.
+    // Picked (as the Tabs row does), the page shows alone in its own pane.
     await show(loose)
-    await expect(orcaPage.locator('[data-room-view-fill="on"]')).toBeVisible()
-    await expect(empty).toHaveCount(0)
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${own}"]`)).toBeVisible()
     await expect(chatPane).toHaveCount(0)
-    await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toBeVisible()
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toHaveCount(0)
     await orcaPage.screenshot({ path: '/tmp/forca-loose-page-alone.png' })
 
     // A link it opens in a new tab sits under it in Pages; room A's chat does not take it.
@@ -93,14 +106,7 @@ test('a page no chat owns stays out of a room until picked, then shows alone', a
     await show(chatA.tabId)
     await expect(chatPane).toBeVisible()
     await expect(empty).toBeVisible()
-    await expect(orcaPage.locator('[data-room-view-fill="on"]')).toHaveCount(0)
-
-    // "Show the chat again" on the page does the same.
-    await show(loose)
-    await expect(orcaPage.locator('[data-room-view-fill="on"]')).toBeVisible()
-    await orcaPage.locator('[data-room-view-fill="on"]').click()
-    await expect(chatPane).toBeVisible()
-    await expect(empty).toBeVisible()
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${own}"]`)).toHaveCount(0)
     await orcaPage.screenshot({ path: '/tmp/forca-loose-page-room.png' })
   } finally {
     server.close()

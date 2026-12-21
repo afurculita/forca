@@ -1,12 +1,22 @@
 import { useAppStore } from '@/store/index'
+import { sendLayoutApply } from '@/runtime/workspace-layout/commands/layout-apply-send'
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { paneTakesKind, paneTabKindOf } from '../pane-tab-kinds/pane-tab-kinds'
-import { chatSideView } from './chat-room-model'
-import { moveTabsToGroup, showChatRoomSide } from './chat-room-actions'
+import { chatSideView, isChatRoomOn } from './chat-room-model'
+import { arrangeChatRoom, moveTabsToGroup, showChatRoomSide } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { useLooseTrees } from './loose-tree-store'
 import { useRoomOwnPanes } from './room-own-panes-store'
-import { canMoveIntoChat, canMoveOutOfRoom, moveInPane, moveOutPane } from './room-move-model'
+import {
+  canMoveIntoChat,
+  canMoveOutOfRoom,
+  moveInPane,
+  moveOutTarget,
+  roomPaneIds
+} from './room-move-model'
+import { isLooseTab } from './loose-tab-model'
 import { isSharedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
+import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
 
@@ -89,7 +99,8 @@ export function moveTabIntoChat(
 
 /**
  * Takes a tab out of its room: it is the person's now and lists under Tabs. A tab on the room's
- * panes moves to the person's own pane (through main). With no such pane it stays where it is.
+ * panes leaves them for the person's own pane (made when there is none), so clicking it in Tabs
+ * shows it alone, the same from every pane.
  */
 export function moveTabOutOfRoom(worktreeId: string, tabId: string): void {
   const owners = useChatTabOwners.getState()
@@ -102,18 +113,107 @@ export function moveTabOutOfRoom(worktreeId: string, tabId: string): void {
   } else {
     owners.release(worktreeId, tabId)
   }
-  const state = useAppStore.getState()
-  const tab = findTab(state, worktreeId, tabId)
-  const target = tab
-    ? moveOutPane(
-        state.layoutByWorktree[worktreeId],
-        useChatRooms.getState().panes[worktreeId],
-        tab.groupId
-      )
-    : null
-  if (!target) {
+  // The room's right side then shows its own chat's last tab again.
+  moveOutOfRoomPanes(worktreeId, [tabId], () => settleRoomAfterMoveOut(worktreeId))
+}
+
+/**
+ * Every tab no open chat owns and no room shares that still sits in the room's panes moves to the
+ * person's own pane: after its chat closed or was deleted, and once on start for older layouts.
+ * Without a workspace, in every workspace with room panes.
+ */
+export function moveLooseTabsOutOfRoom(worktreeId?: string): void {
+  if (worktreeId === undefined) {
+    Object.keys(useChatRooms.getState().panes).forEach((id) => moveLooseTabsOutOfRoom(id))
     return
   }
-  // The room's right side then shows its own chat's last tab again.
-  moveTabsToGroup(worktreeId, [{ tabId, groupId: target }], () => showChatRoomSide(worktreeId))
+  const state = useAppStore.getState()
+  const panes = useChatRooms.getState().panes[worktreeId]
+  if (!panes) {
+    return
+  }
+  const room = roomPaneIds(state.layoutByWorktree[worktreeId], panes)
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const loose = tabs
+    .filter((tab) => room.includes(tab.groupId))
+    .filter((tab) =>
+      isLooseTab({ tabId: tab.id, tabs, links: owners.links, shared: owners.shared })
+    )
+    .map((tab) => tab.id)
+  if (loose.length > 0) {
+    moveOutOfRoomPanes(worktreeId, loose, () => settleRoomAfterMoveOut(worktreeId))
+  }
+}
+
+/**
+ * After tabs left the room's panes: its side shows its own last tab again. A right side they
+ * emptied closes (main closes empty panes), so a room on the left gets its panes back.
+ */
+function settleRoomAfterMoveOut(worktreeId: string): void {
+  const state = useAppStore.getState()
+  const rooms = useChatRooms.getState()
+  const panes = rooms.panes[worktreeId]
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  const left = groups.find((group) => group.id === panes?.left)
+  const chatTab = left?.activeTabId ? findTab(state, worktreeId, left.activeTabId) : undefined
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (chatTab && !groups.some((group) => group.id === panes?.right) && isChatRoomOn(rooms, chat)) {
+    arrangeChatRoom(worktreeId, chatTab.id, { show: false })
+    return
+  }
+  showChatRoomSide(worktreeId)
+}
+
+/** Moves the tabs among `tabIds` that sit in the room's panes to the person's own pane. */
+function moveOutOfRoomPanes(worktreeId: string, tabIds: readonly string[], done: () => void): void {
+  const state = useAppStore.getState()
+  const panes = useChatRooms.getState().panes[worktreeId]
+  const layout = state.layoutByWorktree[worktreeId]
+  const room = panes ? roomPaneIds(layout, panes) : []
+  const leaving = tabIds.filter((tabId) => {
+    const groupId = findTab(state, worktreeId, tabId)?.groupId
+    return groupId !== undefined && room.includes(groupId)
+  })
+  const target = leaving.length > 0 ? moveOutTarget(layout, panes) : null
+  const moveTo = (groupId: string): void =>
+    moveTabsToGroup(
+      worktreeId,
+      leaving.map((tabId) => ({ tabId, groupId })),
+      done
+    )
+  if (!target) {
+    done()
+  } else if ('pane' in target) {
+    moveTo(target.pane)
+  } else {
+    createPaneBesideBranch(worktreeId, target.beside, moveTo, done)
+  }
+}
+
+/**
+ * Asks main for a new empty pane on the right of the branch from `first` to `last` (the room's
+ * split), outside it, then calls `made` with it. Upstream's split takes one pane only; main's
+ * NewGroupSplit takes a branch. `failed` runs when main cannot (the tabs then stay).
+ */
+function createPaneBesideBranch(
+  worktreeId: string,
+  branch: { first: string; last: string },
+  made: (groupId: string) => void,
+  failed: () => void
+): void {
+  const groupId = createNonSecureContextUuid()
+  const sent = sendLayoutApply(
+    useAppStore.getState(),
+    worktreeId,
+    {
+      type: 'createEmptyGroup',
+      groupId,
+      split: { besideGroupId: branch.first, besideLastGroupId: branch.last, direction: 'right' }
+    },
+    { apply: () => made(groupId), asToday: failed, refused: failed }
+  )
+  if (!sent) {
+    failed()
+  }
 }

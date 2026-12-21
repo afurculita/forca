@@ -21,7 +21,7 @@ import { useChatRooms } from './chat-room-store'
 import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
 import { layOutNewChats, settleScreens } from './screen-watch'
-import { registerLooseViewWatch, settleLooseView } from './room-loose-view'
+import { moveLooseTabsOutOfRoom } from './room-move'
 import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
 import { chatClosedTabs, chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
@@ -44,9 +44,9 @@ export function chatRoomOwnerForNewTab(state: AppState, worktreeId: string, tab:
 }
 
 /**
- * Keeps a right-side pane on the tabs the left chat's side shows (its own and shared ones). A page
- * no chat owns is settled by room-loose-view.ts. Upstream picks the most recent tab in a pane after a close, which can be another chat's;
- * then the nearest shown tab comes up instead.
+ * Keeps a right-side pane on the tabs the left chat's side shows (its own and shared ones).
+ * Upstream picks the most recent tab in a pane after a close, which can be another chat's; then
+ * the nearest shown tab comes up instead.
  */
 function keepOwnSide(
   state: AppState,
@@ -74,9 +74,6 @@ function keepOwnSide(
   // the room's own and keep their selected tab by themselves.
   if (paneId === view.right && active && ownIds.includes(active)) {
     rooms.setLastTab(view.chat, active)
-  }
-  if (settleLooseView(state, view, paneId)) {
-    return
   }
   if (shownIds.length === 0) {
     if (state.activeGroupIdByWorktree[worktreeId] === paneId) {
@@ -256,6 +253,10 @@ function onTabsLoaded(state: AppState, previous: TabsLoadedState): void {
   if (ready || grew) {
     pruneRooms(state)
   }
+  if (ready) {
+    // Older layouts may still hold tabs that left their room in the room's panes.
+    moveLooseTabsOutOfRoom()
+  }
 }
 
 /** Forca fork: keeps rooms laid out and swaps their sides. Started with the owner watcher. */
@@ -286,7 +287,6 @@ export function registerFleetChatRooms(): () => void {
       onTabsLoaded(state, previous)
     }
   )
-  const stopLoose = registerLooseViewWatch()
   if (useAppStore.getState().workspaceSessionReady) {
     pruneRooms(useAppStore.getState())
   }
@@ -294,7 +294,6 @@ export function registerFleetChatRooms(): () => void {
   return () => {
     stop()
     stopPrune()
-    stopLoose()
     document.removeEventListener('dblclick', onDoubleClick)
   }
 }

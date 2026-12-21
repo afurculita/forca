@@ -8,7 +8,7 @@ import {
   canMoveIntoChat,
   canMoveOutOfRoom,
   moveInPane,
-  moveOutPane,
+  moveOutTarget,
   moveToChatChoices
 } from './room-move-model'
 import type { WorkspaceTabOwners } from './tab-owner-model'
@@ -142,19 +142,19 @@ describe('where a moved tab goes', () => {
     expect(moveInPane(homeInput, 'session:b', tab('x', 'B'))).toBe('R')
   })
 
-  it("goes out of the room's panes to the person's own pane", () => {
+  it("goes out of the room's panes to the person's own pane, or a new one beside the room", () => {
     const panes = { left: 'L', right: 'R' }
-    expect(moveOutPane(layout, panes, 'R')).toBe('P')
-    expect(moveOutPane(layout, panes, 'B')).toBe('P')
-    expect(moveOutPane(layout, panes, 'P')).toBeNull()
-    expect(moveOutPane(undefined, panes, 'R')).toBeNull()
-    // The room fills the whole workspace: no pane of the person's to go to.
+    expect(moveOutTarget(layout, panes)).toEqual({ pane: 'P' })
+    expect(moveOutTarget(undefined, panes)).toBeNull()
+    // The room fills the whole workspace: a new pane goes beside its split.
     const roomOnly: TabGroupLayoutNode = {
       type: 'split',
       direction: 'horizontal',
       first: leaf('L'),
-      second: leaf('R')
+      second: { type: 'split', direction: 'vertical', first: leaf('R'), second: leaf('B') }
     }
-    expect(moveOutPane(roomOnly, panes, 'R')).toBeNull()
+    expect(moveOutTarget(roomOnly, panes)).toEqual({ beside: { first: 'L', last: 'B' } })
+    // No clean room split: every pane is drawn, so the tabs stay.
+    expect(moveOutTarget(leaf('R'), panes)).toBeNull()
   })
 })

@@ -41,6 +41,7 @@ import {
   noteTerminalClick
 } from './loose-tree-actions'
 import { useLooseTrees } from './loose-tree-store'
+import { moveLooseTabsOutOfRoom } from './room-move'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { placeDevPageUnderItsTerminal } from './dev-page-parent'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
@@ -187,6 +188,8 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
       // A closed chat whose tabs are still open offers to close them too.
       const closedChat = chatKeyForTab(tab)
       if (closedChat) {
+        // They leave its room's panes too (rooms-simplify.md step 3).
+        queueMicrotask(() => moveLooseTabsOutOfRoom(worktreeId))
         const stillOpen = new Set(tabs.map((entry) => entry.id))
         offerToCloseChatTabs(
           worktreeId,
