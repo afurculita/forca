@@ -136,6 +136,23 @@ export function useChatRoomStripTabs(
 }
 
 /**
+ * Strip seam, for file tabs: upstream lists them from its own selector, not from the snapshot
+ * useChatRoomStripTabs filters, so another chat's file would show in this room's strip. A click
+ * there does nothing, since the room's side switches straight back to its own tab
+ * (chat-room-watch.ts). Keeps only the files among `groupTabs`, the filtered snapshot's tabs.
+ */
+export function useChatRoomStripFiles<T extends { tabId?: string; id: string }>(
+  files: T[],
+  groupTabs: TabGroupWorktreeSnapshot['groupTabs']
+): T[] {
+  return useMemo(() => {
+    const keep = new Set(groupTabs.map((tab) => tab.id))
+    const shown = files.filter((file) => keep.has(file.tabId ?? file.id))
+    return shown.length === files.length ? files : shown
+  }, [files, groupTabs])
+}
+
+/**
  * The chat on the left whose side is folded: its right side shows nothing for it, so only the chat
  * draws. A room with no tabs yet folds too; its header "+" opens its first one. Else null. Not
  * while the sidebar Start box aims at that side: its menu lives in the side's tab row, and the
