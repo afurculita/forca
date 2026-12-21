@@ -3,7 +3,8 @@ import {
   canUndoSharedClose,
   readOnlySharedPtyIds,
   shareMenuChoice,
-  sharedGroupTakesRow
+  sharedGroupTakesRow,
+  terminalCloseForRoom
 } from './shared-tabs-model'
 
 describe('shareMenuChoice', () => {
@@ -67,5 +68,23 @@ describe('readOnlySharedPtyIds', () => {
   it('leaves out terminals the person opened to agents, and tabs that are gone', () => {
     const owners = { wt: { shared: { t1: { agentsCanType: true as const }, gone: {} } } }
     expect(readOnlySharedPtyIds(owners, tabs, ptys).size).toBe(0)
+  })
+})
+
+describe('terminalCloseForRoom', () => {
+  const tabs = [
+    { id: 'u1', entityId: 'term-1', contentType: 'terminal' },
+    { id: 'u2', entityId: 'term-2', contentType: 'terminal' }
+  ]
+  const asks = (id: string) => id === 'u1'
+
+  it("takes ⌘W on a shared or parent terminal with one pane, by its terminal's id", () => {
+    expect(terminalCloseForRoom({ tabs, terminalTabId: 'term-1', paneCount: 1, asks })).toBe('u1')
+  })
+
+  it('leaves a split pane and every other terminal to the terminal itself', () => {
+    expect(terminalCloseForRoom({ tabs, terminalTabId: 'term-1', paneCount: 2, asks })).toBeNull()
+    expect(terminalCloseForRoom({ tabs, terminalTabId: 'term-2', paneCount: 1, asks })).toBeNull()
+    expect(terminalCloseForRoom({ tabs, terminalTabId: 'gone', paneCount: 1, asks })).toBeNull()
   })
 })

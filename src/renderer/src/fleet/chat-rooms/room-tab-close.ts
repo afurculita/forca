@@ -5,8 +5,9 @@ import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { chatSideTabIds, chatSideView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
-import { askBeforeClosingRoomRoot } from './room-root-close'
-import { canUndoSharedClose } from './shared-tabs-model'
+import { askBeforeClosingRoomRoot, isRoomRootTab } from './room-root-close'
+import { canUndoSharedClose, terminalCloseForRoom } from './shared-tabs-model'
+import { closeChipTab } from './chat-chips-actions'
 import { isSharedTab, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
@@ -177,4 +178,29 @@ export function closeRoomTab(worktreeId: string, unifiedTabId: string, close: ()
         : undefined
     })
   })
+}
+
+/**
+ * Forca fork (seam in terminal-keyboard-action-dispatch.ts): ⌘W in a terminal with one pane would
+ * end the tab the terminal's own way, past closeRoomTab. A shared terminal or a room's parent
+ * closes through the close command instead, so the person is asked first. True when it took the
+ * close; false leaves it to the terminal.
+ */
+export function closeTerminalThroughRoom(
+  worktreeId: string,
+  terminalTabId: string,
+  paneCount: number
+): boolean {
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const tabId = terminalCloseForRoom({
+    tabs: useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? [],
+    terminalTabId,
+    paneCount,
+    asks: (id) => isSharedTab(owners, id) || isRoomRootTab(worktreeId, id)
+  })
+  if (!tabId) {
+    return false
+  }
+  closeChipTab(worktreeId, tabId)
+  return true
 }

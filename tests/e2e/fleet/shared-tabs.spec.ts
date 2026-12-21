@@ -541,6 +541,12 @@ test('agents can only read a shared terminal until the person lets them type', a
   await expect(ask).toBeVisible()
   await ask.getByRole('button', { name: 'Keep it' }).click()
   await expect.poll(() => groupOfTab(orcaPage, worktreeId, terminalTabId)).toBe(right)
+  // ⌘W in the focused terminal asks the same way: it does not close it in every room at once.
+  await orcaPage.locator('.xterm-helper-textarea:visible').last().focus()
+  await orcaPage.keyboard.press('Meta+w')
+  await expect(ask.last()).toBeVisible()
+  await ask.last().getByRole('button', { name: 'Keep it' }).click()
+  await expect.poll(() => groupOfTab(orcaPage, worktreeId, terminalTabId)).toBe(right)
   await sharedGroup(orcaPage, chatA).locator(`[data-chat-room-tree-row="${terminalTabId}"]`).hover()
   await closeRow.click()
   // The first ask may still be fading out: the new one is the last.
