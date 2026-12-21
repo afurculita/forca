@@ -24,7 +24,7 @@ import { frameDrawnServerEnvironmentId } from '@/runtime/workspace-layout/frames
 import { mirroredRuntimeEnvironmentIdForWorkspace } from '@/runtime/web-session-tabs-sync/workspace-selection/mirrored-workspace-owner'
 import { canHoldDesktopCreatedServerTab } from '@/store/workspace-layout/frames/frame-drawn-chat-tab-placement'
 import { SIMULATOR_DEFAULT_TAB_LABEL } from './simulator-tab-label'
-import { roomEmulatorPane } from '@/fleet/chat-rooms/room-emulator-placement'
+import { appButtonPane } from '@/fleet/chat-rooms/room-placement'
 
 type EnsureSimulatorTabOptions = {
   targetGroupId?: string
@@ -138,7 +138,7 @@ export function ensureSimulatorTab(
   // Forca fork: asked for from inside a room, it opens on the room's right side, not in a new split.
   const roomPane =
     options?.placement === 'rightSplit' && shouldSurface
-      ? roomEmulatorPane(worktreeId, sourceGroupId)
+      ? appButtonPane(worktreeId, sourceGroupId)
       : null
   const placement = roomPane ? 'activeGroup' : options?.placement
   const reusableRightGroupId =

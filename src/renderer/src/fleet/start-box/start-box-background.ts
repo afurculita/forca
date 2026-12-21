@@ -3,7 +3,9 @@
 // screen in that pane is shown again, so the new tab waits behind it.
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import type { StartBoxBackground } from './start-box-placement-model'
+
+/** ⇧Enter: the new tab opens behind the view on screen, which stays shown in its pane. */
+export type StartBoxBackground = { groupId: string; tabId: string }
 
 /** How long the new tab has to come on screen; after that it is left alone. */
 const SHOW_WAIT_MS = 2000

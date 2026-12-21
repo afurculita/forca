@@ -79,3 +79,37 @@ export function whenTabsLand(
   })
   timer = setTimeout(finish, MOVE_WAIT_MS)
 }
+
+// A page drawn once main's frame lands can take a moment to get its strip tab.
+const STRIP_TAB_WAIT_MS = 10_000
+
+/** Calls `then` with the strip tab of a browser tab once it is there. Gives up after 10 seconds. */
+export function whenBrowserStripTab(
+  worktreeId: string,
+  browserTabId: string,
+  then: (tabId: string) => void
+): void {
+  const find = (): Tab | undefined =>
+    useAppStore
+      .getState()
+      .unifiedTabsByWorktree[worktreeId]?.find(
+        (entry) => entry.contentType === 'browser' && entry.entityId === browserTabId
+      )
+  const found = find()
+  if (found) {
+    then(found.id)
+    return
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
+    const tab = find()
+    if (tab) {
+      stop()
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+      then(tab.id)
+    }
+  })
+  timer = setTimeout(stop, STRIP_TAB_WAIT_MS)
+}

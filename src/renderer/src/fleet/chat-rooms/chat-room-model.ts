@@ -160,7 +160,7 @@ export function leftPaneChat(
   return { chat, chatTabId: chatTab.id, shownAsChat }
 }
 
-function workspaceSideView(
+export function workspaceSideView(
   groups: readonly TabGroup[],
   tabs: readonly Tab[],
   data: ChatRoomData,
@@ -209,22 +209,6 @@ export function pickOwnSideTab(input: {
     }
   }
   return lastTabId && own.includes(lastTabId) ? lastTabId : (own.at(-1) ?? null)
-}
-
-/**
- * Routing: a non-chat tab bound for the left room pane goes to the right pane instead, while a
- * chat shows there, room or plain chat. It becomes that chat's tab there (the owner watcher links
- * it). Workspaces without room panes keep upstream's placement.
- */
-export function chatRoomRightPane(
-  input: { groups: readonly TabGroup[]; tabs: readonly Tab[]; landing: string; isChat: boolean },
-  data: ChatRoomData
-): string | undefined {
-  const worktreeId = input.groups[0]?.worktreeId
-  if (input.isChat || !worktreeId || data.panes[worktreeId]?.left !== input.landing) {
-    return undefined
-  }
-  return workspaceSideView(input.groups, input.tabs, data, worktreeId)?.right
 }
 
 /** The room's open tabs in the order the right strip shows them. */

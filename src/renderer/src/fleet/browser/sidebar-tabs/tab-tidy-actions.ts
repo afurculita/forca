@@ -12,7 +12,7 @@ import {
 import { chatKeyForTab, closedTabSnapshot } from '../../chat-rooms/tab-owner-resolve'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { closeChipTab, relativeToWorkspace } from '../../chat-rooms/chat-chips-actions'
-import { linkBrowserTabOwnerWhenReady } from '../../chat-rooms/tab-owner-inherit'
+import { whenBrowserStripTab } from '../../chat-rooms/workspace-tabs'
 import { tabLastSeen } from './left-open'
 import type { TidyCandidate } from './tab-tidy'
 
@@ -100,7 +100,10 @@ function reopen(closed: readonly Closed[]): void {
         activate: false
       })
       if (tab.owner) {
-        linkBrowserTabOwnerWhenReady(tab.worktreeId, created.id, tab.owner)
+        const { chat, by } = tab.owner
+        whenBrowserStripTab(tab.worktreeId, created.id, (tabId) =>
+          useChatTabOwners.getState().link(tab.worktreeId, tabId, chat, by)
+        )
       }
     } else if ((tab.kind === 'editor' || tab.kind === 'diff') && tab.path) {
       const relativePath = relativeToWorkspace(state, tab.worktreeId, tab.path)

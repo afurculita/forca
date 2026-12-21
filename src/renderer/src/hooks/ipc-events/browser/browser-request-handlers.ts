@@ -19,7 +19,7 @@ import {
 import { createClientHostedTabBesideBrowserPage } from '@/lib/browser/palette/open-client-hosted-link-beside-page'
 // Forca fork: "Links from agents" on the New Tab page.
 import { recordFleetAgentOpenedLink } from '@/fleet/browser/new-tab/agent-links-store'
-import { agentPagePlacement } from '@/fleet/chat-rooms/agent-home'
+import { agentPagePlacement } from '@/fleet/chat-rooms/room-placement'
 
 function pairedServerWorkspaceError(): string {
   return translate(

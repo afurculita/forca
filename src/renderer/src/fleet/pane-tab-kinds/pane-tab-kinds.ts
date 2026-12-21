@@ -4,7 +4,8 @@ import type {
   TabContentType,
   TabGroup
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { chatRoomRightPane } from '../chat-rooms/chat-room-model'
+import { workspaceSideView } from '../chat-rooms/chat-room-model'
+import { roomLandingPane } from '../chat-rooms/room-placement-model'
 import { isChatRoomSidePane } from '../chat-rooms/room-right-panes'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { workspaceOwners } from '../chat-rooms/tab-owner-model'
@@ -158,9 +159,11 @@ export function pickPaneForKind(input: {
     return undefined
   }
   // The left room pane holds only chats; other tabs go to the right room pane if it takes them.
-  const roomRight = chatRoomRightPane(
-    { groups, tabs: input.tabs, landing, isChat: kind === 'chat' },
-    useChatRooms.getState()
+  const worktreeId = groups[0]?.worktreeId ?? ''
+  const roomRight = roomLandingPane(
+    workspaceSideView(groups, input.tabs, useChatRooms.getState(), worktreeId),
+    landing,
+    kind === 'chat'
   )
   if (roomRight && paneTakesKind(groups, roomRight, kind)) {
     return roomRight
