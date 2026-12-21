@@ -1,7 +1,12 @@
 import { writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
-import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
+import {
+  expect,
+  type ElectronApplication,
+  type Locator,
+  type Page
+} from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { createRestartSession } from '../desktop/electron-fixtures/orca-restart'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
@@ -57,13 +62,18 @@ function rowOf(page: Page, tabId: string) {
 }
 
 /** Copy Link from a tab's sidebar row; returns what the clipboard holds. */
-async function copyLink(page: Page, app: ElectronApplication, tabId: string): Promise<string> {
+function copyLink(page: Page, app: ElectronApplication, tabId: string): Promise<string> {
+  return copyRowLink(page, app, rowOf(page, tabId))
+}
+
+/** Copy Link from a sidebar row's right-click menu; returns what the clipboard holds. */
+async function copyRowLink(page: Page, app: ElectronApplication, row: Locator): Promise<string> {
   await app.evaluate(({ clipboard }) => clipboard.writeText(''))
   // "Link copied" notices pile up over the bottom of the sidebar.
   await closeToasts(page)
   // A row that redraws (a title or a page address settling) closes its menu; open it again.
   await expect(async () => {
-    await rowOf(page, tabId).click({ button: 'right', timeout: 5_000 })
+    await row.click({ button: 'right', timeout: 5_000 })
     await page
       .locator('[role="menu"]')
       .getByRole('menuitem', { name: 'Copy Link' })
@@ -81,8 +91,13 @@ async function copyLink(page: Page, app: ElectronApplication, tabId: string): Pr
  * Puts a link in the Start box and presses Enter on its "Go to" row, until another tab is in
  * front. A web page that just loaded can take the keyboard focus once; that try is done again.
  */
-async function enterInStartBox(page: Page, text: string): Promise<void> {
+async function enterInStartBox(
+  page: Page,
+  text: string,
+  landed?: () => Promise<boolean>
+): Promise<void> {
   const before = await focusedTabId(page)
+  const arrived = landed ?? (async () => (await focusedTabId(page)) !== before)
   await expect(async () => {
     const input = await startBoxInput(page)
     const { list, field } = startBoxList(page)
@@ -97,8 +112,19 @@ async function enterInStartBox(page: Page, text: string): Promise<void> {
     })
     await expect(input).toBeFocused({ timeout: 1_000 })
     await page.keyboard.press('Enter')
-    await expect.poll(() => focusedTabId(page), { timeout: 5_000 }).not.toBe(before)
+    await expect.poll(arrived, { timeout: 5_000 }).toBe(true)
   }).toPass({ timeout: 60_000 })
+}
+
+function activeWorkspace(page: Page): Promise<string> {
+  return page.evaluate(() => window.__store!.getState().activeWorktreeId ?? '')
+}
+
+/** From the other workspace, a workspace's link in the Start box goes back to it. */
+async function workspaceRoundTrip(page: Page, wt: string, other: string, link: string) {
+  await page.locator(`[data-forca-space-workspace="${other}"]`).first().click()
+  await expect.poll(() => activeWorkspace(page), T).toBe(other)
+  await enterInStartBox(page, link, async () => (await activeWorkspace(page)) === wt)
 }
 
 /**
@@ -141,7 +167,7 @@ async function goByStartBox(
 
 test('every kind of place: Copy Link, paste in the Start box, same place, also after a restart', async (// oxlint-disable-next-line no-empty-pattern -- manages its own restart session and repo
 {}, testInfo) => {
-  // Opens nine kinds of place, round-trips each link, restarts, and round-trips them again.
+  // Opens eleven kinds of place, round-trips each link, restarts, and round-trips them again.
   test.setTimeout(300_000)
   const repoPath = createSeededTestRepo({ publishPath: false })
   const pages = await pageServer()
@@ -163,6 +189,38 @@ test('every kind of place: Copy Link, paste in the Start box, same place, also a
       })
     }, wrapperPath)
     await turnSpacesOn(page, { sidebarOnlyTabs: true })
+    const repo = await page.evaluate((id) => {
+      const all = Object.values(window.__store!.getState().worktreesByRepo).flat()
+      const repoId = all.find((w) => w.id === id)?.repoId ?? ''
+      return { repoId, other: all.find((w) => w.repoId === repoId && w.id !== id)?.id ?? '' }
+    }, wt)
+    expect(repo.other).not.toBe('')
+    const userDataPath = await currentApp.evaluate(({ app }) => app.getPath('userData'))
+    const made = await run(
+      process.execPath,
+      [
+        path.join(process.cwd(), 'out', 'cli', 'index.js'),
+        'fleet-tasks',
+        'create',
+        '--tracker',
+        'local',
+        '--source',
+        repo.repoId,
+        '--title',
+        'Round trip task',
+        '--json'
+      ],
+      {
+        env: {
+          ...Object.fromEntries(
+            Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+          ),
+          ORCA_USER_DATA_PATH: userDataPath
+        }
+      }
+    )
+    const taskKey = /"key"\s*:\s*"([A-Z]+-\d+)"/.exec(made.stdout)?.[1] ?? ''
+    expect(taskKey, made.stdout).not.toBe('')
 
     // The places: a terminal, a file, a web page, four Forca pages and a chat.
     const tabs: Record<string, string> = {}
@@ -230,6 +288,28 @@ test('every kind of place: Copy Link, paste in the Start box, same place, also a
     await startChat(page, wt, 'round trip chat')
     tabs.chat = await focusedTabId(page)
     links.chat = await copyLink(page, currentApp, tabs.chat)
+    // A task: open it on the Tasks tab, whose address becomes the task's.
+    await rowOf(page, tabs.tasks).click()
+    await page.locator('[data-forca-page-tab="tasks"]').getByText('Round trip task').first().click()
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            (id) => (window.__store!.getState().browserTabsByWorktree[id] ?? []).map((t) => t.url),
+            wt
+          ),
+        T
+      )
+      .toContain(`forca://tasks/${taskKey}`)
+    tabs.task = tabs.tasks
+    links.task = await copyLink(page, currentApp, tabs.task)
+    // A workspace, from its row under Folders.
+    const workspaceLink = await copyRowLink(
+      page,
+      currentApp,
+      page.locator(`[data-forca-space-workspace="${wt}"]`).first()
+    )
+    expect(workspaceLink).toBe(`forca://workspace/${encodeURIComponent(wt)}`)
     expect(links.terminal).toMatch(/^forca:\/\/terminal\//)
     expect(links.file).toBe(`file://${root}/round-trip-notes.md`)
     expect(links.web).toBe(`${pages.base}/hello`)
@@ -239,6 +319,7 @@ test('every kind of place: Copy Link, paste in the Start box, same place, also a
     expect(links.focus).toMatch(/^forca:\/\/focus/)
     expect(links.links).toBe('forca://links')
     expect(links.chat).toMatch(/^forca:\/\/chat\//)
+    expect(links.task).toBe(`forca://tasks/${taskKey}`)
 
     // Pasting each link in the Start box lands on that same place.
     const kinds = Object.keys(tabs)
@@ -246,6 +327,7 @@ test('every kind of place: Copy Link, paste in the Start box, same place, also a
       await rowOf(page, tabs[kinds[(index + 1) % kinds.length]]).click()
       expectSamePlace(await goByStartBox(page, currentApp, kind, links[kind]), links[kind])
     }
+    await workspaceRoundTrip(page, wt, repo.other, workspaceLink)
 
     await session.close(currentApp)
     currentApp = undefined
@@ -258,6 +340,7 @@ test('every kind of place: Copy Link, paste in the Start box, same place, also a
     for (const kind of kinds) {
       expectSamePlace(await goByStartBox(second.page, currentApp, kind, links[kind]), links[kind])
     }
+    await workspaceRoundTrip(second.page, wt, repo.other, workspaceLink)
   } finally {
     pages.close()
     await session.dispose(currentApp)
