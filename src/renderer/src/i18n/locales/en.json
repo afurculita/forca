@@ -37169,7 +37169,8 @@
         "dividerHint": "Drag to resize. Double-click to reset.",
         "addBottomPane": "Add bottom pane",
         "showBottomPane": "Show bottom pane",
-        "hideBottomPane": "Hide bottom pane"
+        "hideBottomPane": "Hide bottom pane",
+        "add": "Open a page or terminal in this room"
       },
       "newPage": "New page",
       "newTerminal": "New terminal",
@@ -37199,10 +37200,6 @@
         "terminals": "Terminals",
         "changes": "Changes",
         "files": "Files"
-      },
-      "empty": {
-        "title": "Nothing open yet",
-        "body": "Pages, terminals and files this chat opens show up here."
       },
       "head": {
         "hideTabs": "Hide the room's tabs",

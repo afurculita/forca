@@ -21,6 +21,7 @@ import { useShallow } from '@/store/shallow'
 import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { dropRoomChatPane } from '../tab-chat/room-float-model'
+import { useStartBox } from '../start-box/start-box-store'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
 export function useChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -134,29 +135,25 @@ export function useChatRoomStripTabs(
 }
 
 /**
- * The plain chat on the left whose side is folded: the right pane shows nothing for it. Else null.
- * A room never folds: its empty side says "Nothing open yet" (ChatRoomEmptySide), so a new room
- * looks like a room from the start.
+ * The chat on the left whose side is folded: its right side shows nothing for it, so only the chat
+ * draws. A room with no tabs yet folds too; its header "+" opens its first one. Else null. Not
+ * while the sidebar Start box aims at that side: its menu lives in the side's tab row, and the
+ * side shows where the new tab lands.
  */
 export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
-  return view && !view.room && shownCount === 0 ? view : null
-}
-
-/** The room on screen whose right side has nothing to show yet. Else null. */
-export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
-  const view = useChatSideView(worktreeId)
-  const shownCount = useChatSideTabIds(worktreeId, view).length
-  return view?.room && shownCount === 0 ? view : null
+  const boxAimsHere = useStartBox((state) => !!view && state.groupId === view.right)
+  return view && shownCount === 0 && !boxAimsHere ? view : null
 }
 
 /**
  * Layout seam for TabGroupSplitNodeTree. The screen shows one thing (screen-model.ts). A room on
  * screen draws as its split alone, over the whole work area; `path` is that split's place in the
  * real layout, so its divider saves to the right split. The person's own panes draw without the
- * room's. What is not drawn stays in main's layout (terminals and pages keep running). While the plain chat on the left has nothing to
- * show on the right, the split is drawn as the chat pane alone. Parts with nothing for the room on
+ * room's. What is not drawn stays in main's layout (terminals and pages keep running). While the chat
+ * on the left (a room or a plain chat) has nothing to show on the right, the split is drawn as the
+ * chat pane alone. Parts with nothing for the room on
  * screen, and lower parts ⌘J hid, are left out (pruneLayout keeps each divider's real path).
  */
 export function useChatRoomShownLayout(
@@ -211,7 +208,7 @@ export function useChatRoomShownLayout(
         room: roomPanes,
         split,
         groupOfTab: (tabId) => splitTabPanes.get(tabId),
-        roomSide: floatLeft ? 'view' : tabsHidden ? 'chat' : null
+        roomSide: floatLeft ? 'view' : tabsHidden || (onlyLeft && left) ? 'chat' : null
       })
       if (cards) {
         return cards
@@ -223,7 +220,7 @@ export function useChatRoomShownLayout(
       const drawing = screenDrawing(current, panes)
       const alone = drawing === 'room' && roomPanes ? roomAloneLayout(layout, roomPanes) : null
       if (alone) {
-        // A plain chat with nothing on its right draws its chat pane alone.
+        // A chat with nothing on its right draws its chat pane alone.
         return left && right
           ? { ...alone, layout: foldRoomSplit(alone.layout, { left, right }) }
           : alone

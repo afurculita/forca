@@ -17,7 +17,7 @@ import { findTab } from './workspace-tabs'
  */
 export type RoomAsk = { worktreeId: string; chatTabId: string; pane: string }
 
-/** The ask of a room's own buttons (its tab row or its empty side), aimed at one of its parts. */
+/** The ask of a room's own buttons (its tab row or its header "+"), aimed at one of its parts. */
 export function roomAsk(view: ChatRoomView, pane: string = view.right): RoomAsk {
   return { worktreeId: view.worktreeId, chatTabId: view.chatTabId, pane }
 }

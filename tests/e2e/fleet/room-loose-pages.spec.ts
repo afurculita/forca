@@ -2,9 +2,15 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
-import { makeChat, openPage, pageTabId, roomPanes, servePages } from './chat-room-e2e-setup'
+import {
+  makeChat,
+  openPage,
+  pageTabId,
+  roomPanes,
+  servePages,
+  newTerminalTab
+} from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 
 // Forca fork only (fleet/plans/rooms-simplify.md, step 3, journey 10): a page whose chat closed
@@ -24,7 +30,7 @@ test("a page whose chat closed leaves the room's panes and shows alone", async (
     const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
     await enableNativeChatSetting(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'loose-a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'loose-b')
     const show = (tabId: string) =>
       orcaPage.evaluate(
@@ -57,10 +63,10 @@ test("a page whose chat closed leaves the room's panes and shows alone", async (
     const own = await groupOf(loose)
     expect([left, right, '']).not.toContain(own)
 
-    // Room A has nothing of its own: its side says so, and the page is not under the chat.
-    const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
+    // Room A has nothing of its own: its chat draws alone, and the page is not under the chat.
+    const empty = orcaPage.locator('[data-chat-room-folded]')
     const chatPane = orcaPage.locator(`[data-tab-group-body-id="${left}"]`)
-    await expect(empty).toBeVisible()
+    await expect(empty).toHaveCount(1)
     await expect(
       orcaPage.locator(`[data-chat-room-tree="${chatA.key}"] [data-tab-id="${loose}"]`)
     ).toHaveCount(0)
@@ -102,10 +108,10 @@ test("a page whose chat closed leaves the room's panes and shows alone", async (
     await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), opened)
     await show(loose)
 
-    // Back to the chat: the room again, with its own (empty) side.
+    // Back to the chat: the room again, its chat alone (it still has nothing of its own).
     await show(chatA.tabId)
     await expect(chatPane).toBeVisible()
-    await expect(empty).toBeVisible()
+    await expect(empty).toHaveCount(1)
     await expect(orcaPage.locator(`[data-tab-group-body-id="${own}"]`)).toHaveCount(0)
     await orcaPage.screenshot({ path: '/tmp/forca-loose-page-room.png' })
   } finally {

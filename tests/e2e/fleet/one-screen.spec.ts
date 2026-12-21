@@ -2,10 +2,9 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
-import { makeChat, roomPanes } from './chat-room-e2e-setup'
+import { makeChat, roomPanes, newTerminalTab } from './chat-room-e2e-setup'
 import { turnSpacesOn } from './spaces-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { stubPathEnv } from './room-tree-e2e-setup'
 import { agentTools, startChat } from './room-two-chats-e2e-setup'
@@ -60,7 +59,7 @@ test('the screen changes only on purpose: focus moving inside a room never drops
   await enableNativeChatSetting(orcaPage)
   await turnSpacesOn(orcaPage)
   // The person's terminal first, then a chat sharing its pane (a chat is a room at once).
-  await createTerminalTabFromMenu(orcaPage)
+  await newTerminalTab(orcaPage)
   const chat = await makeChat(orcaPage, worktreeId, 'screen')
   const own = await orcaPage.evaluate(
     ({ id, chatTabId }) =>
@@ -85,6 +84,10 @@ test('the screen changes only on purpose: focus moving inside a room never drops
     await expect(body(ownPane)).toHaveCount(0, T)
   }
   await roomShown()
+
+  // A room with no tabs draws its chat alone, so it gets a terminal of its own first.
+  await newTerminalTab(orcaPage)
+  await expect(body(right)).toHaveCount(1, T)
 
   // Its right side gets a bottom pane. Focus moves between the room's panes: the screen stays.
   const bottom = await orcaPage.evaluate(

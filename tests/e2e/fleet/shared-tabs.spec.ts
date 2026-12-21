@@ -13,10 +13,10 @@ import {
   pageTabId,
   roomPanes,
   servePages,
-  type Chat
+  type Chat,
+  newTerminalTab
 } from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { sendToTerminal } from '../terminal/layout/terminal-pane-operations'
 import { getTerminalContentForPtyId } from '../terminal/lifecycle/terminal-pty-readiness'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
@@ -96,7 +96,7 @@ test('a shared page shows in every room, and giving it to one room takes it out 
     // The room tree lives in the spaces sidebar.
     await turnSpacesOn(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
@@ -302,7 +302,7 @@ test('dragging a sidebar row onto the Shared group shares it, and dragging it ou
     // The room tree lives in the spaces sidebar.
     await turnSpacesOn(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
@@ -313,7 +313,13 @@ test('dragging a sidebar row onto the Shared group shares it, and dragging it ou
       orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
     await show(chatA)
     await makeChatRoom(orcaPage, chatA.key)
-    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible()
+    // Why: an agent still driving room B's page can pull focus back to it, so switch until A shows.
+    await expect(async () => {
+      await show(chatA)
+      await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible({
+        timeout: 2000
+      })
+    }).toPass({ timeout: 15_000 })
     await makeChatRoom(orcaPage, chatB.key)
     // Why: an agent still driving room A's page can pull focus back to it, so switch until B shows.
     await expect(async () => {
@@ -451,18 +457,14 @@ test('agents can only read a shared terminal until the person lets them type', a
   await makeChatRoom(orcaPage, chatA.key)
   const { right } = await roomPanes(orcaPage, worktreeId)
   const head = paneHead(orcaPage, right)
-  // A new terminal from the right pane head's "+" lands in the room's right pane.
+  // A new terminal from the room header's "+" lands in the room's right pane.
   const terminalsBefore = await orcaPage.evaluate(
     (id) => window.__store?.getState().unifiedTabsByWorktree[id]?.map((tab) => tab.id) ?? [],
     worktreeId
   )
-  await head.locator('[data-room-view-add]').click()
-  // The header's + opens the new-tab menu under itself, aimed at the room's part.
-  await orcaPage
-    .getByRole('menu')
-    .getByRole('button', { name: 'New Terminal', exact: true })
-    .first()
-    .click()
+  // The room has no tabs yet, so its chat draws alone; the room header's "+" opens one.
+  await orcaPage.locator(`[data-chat-room-add="${chatA.key}"]`).click()
+  await orcaPage.getByRole('menuitem', { name: 'New terminal', exact: true }).click()
   let terminalTabId = ''
   await expect
     .poll(async () => {
@@ -573,7 +575,7 @@ test('a split room pane shows only its room’s tabs, and closing it keeps them'
     // The room tree lives in the spaces sidebar.
     await turnSpacesOn(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
@@ -713,7 +715,7 @@ test('the room bottom pane: added from the ⋯ menu, shared, and hidden with ⌘
     // The room tree lives in the spaces sidebar.
     await turnSpacesOn(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
@@ -805,7 +807,7 @@ test('a part with a shared terminal shows in every room, and a room’s own part
     // The room tree lives in the spaces sidebar.
     await turnSpacesOn(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
@@ -896,7 +898,7 @@ test('a room comes back as it was left: hidden or not, on the same shared tab', 
     await enableNativeChatSetting(orcaPage)
     await turnSpacesOn(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
     await openPage(electronApp, worktreeId, chatA, `${base}/a2`)

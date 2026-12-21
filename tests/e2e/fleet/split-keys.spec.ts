@@ -2,7 +2,7 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
+import { newTerminalTab } from './chat-room-e2e-setup'
 
 // Forca fork only (fleet/plans/split-layouts.md): the split keys move tabs, move focus, even out
 // sizes and zoom one split. The keys are macOS defaults, so this runs on macOS only.
@@ -53,11 +53,12 @@ function shownSplits(page: Page): Promise<number> {
 
 test('split keys move tabs, move focus, even out sizes and zoom', async ({ orcaPage }) => {
   test.skip(process.platform !== 'darwin', 'The split keys are bound on macOS only.')
+  // Why: each split key waits on main's layout frames, and the test runs many of them.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
-  await createTerminalTabFromMenu(orcaPage)
-  await createTerminalTabFromMenu(orcaPage)
+  await newTerminalTab(orcaPage)
+  await newTerminalTab(orcaPage)
   const [first] = leaves(await layout(orcaPage, worktreeId))
 
   // ⌃⇧⌘→ with three tabs in one split: the tab goes to a new split on the right.

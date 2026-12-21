@@ -17,6 +17,7 @@ import {
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { putBeside } from './outside-splits-e2e'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 
 // Forca fork only: helpers shared by the room specs (chat-rooms, shared-tabs). Native chats with a
 // saved conversation, test pages from a local server, and what a room's strip shows.
@@ -43,6 +44,50 @@ export function servePages(hits: Map<string, number>): Promise<{ server: Server;
 export type Chat = { tabId: string; terminalId: string; key: string }
 
 /** Turns the active terminal into a native chat with a short saved conversation. */
+/**
+ * A new terminal, as the person makes one. A room with no tabs draws its chat alone, with no tab row
+ * to hold upstream's "+", so there it comes from the room header's "+" (it lands on the room's right
+ * side, as the tab row's "+" did). Anywhere else, upstream's tab row "+".
+ */
+export async function newTerminalTab(page: Page): Promise<string> {
+  const add = page.locator('[data-chat-room-add]:visible')
+  const empty = (await page.locator('[data-chat-room-folded]').count()) > 0
+  if (!empty || (await add.count()) === 0) {
+    return createTerminalTabFromMenu(page)
+  }
+  const terminals = (): Promise<string[]> =>
+    page.evaluate(() => {
+      const state = window.__store?.getState()
+      return (state?.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? [])
+        .filter((tab) => tab.contentType === 'terminal')
+        .map((tab) => tab.id)
+    })
+  const before = await terminals()
+  // By keyboard: an "Ask about this…" bar of a pane out of sight can sit over the header.
+  await add.first().focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('menuitem', { name: 'New terminal', exact: true }).click()
+  let tabId = ''
+  await expect
+    .poll(async () => {
+      tabId = (await terminals()).find((id) => !before.includes(id)) ?? ''
+      return tabId
+    })
+    .not.toBe('')
+  const terminalId = await page.evaluate((id) => {
+    const state = window.__store?.getState()
+    const tabs = state?.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []
+    return tabs.find((tab) => tab.id === id)?.entityId ?? ''
+  }, tabId)
+  // Focus it, as upstream's "+" does, so the next step acts on it. Again until it sticks: focus
+  // in a side that shows nothing yet goes back to the chat, until the room claims the terminal.
+  await expect(async () => {
+    await page.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
+    expect((await waitForActivePaneHookDescriptor(page)).paneKey.split(':')[0]).toBe(terminalId)
+  }).toPass({ timeout: 15_000 })
+  return tabId
+}
+
 export async function makeChat(page: Page, worktreeId: string, name: string): Promise<Chat> {
   const { paneKey } = await waitForActivePaneHookDescriptor(page)
   const terminalId = paneKey.split(':')[0] ?? ''
