@@ -64,11 +64,6 @@ export function dropLooseTab(loose: LooseLinks, tabId: string): LooseLinks {
   return changed ? next : loose
 }
 
-/** Every view in the tree under `rootId`, nearest first. */
-export function looseDescendants(loose: LooseLinks, rootId: string): string[] {
-  return Object.keys(loose).filter((id) => looseAncestors(loose, id).includes(rootId))
-}
-
 /** Whether a view has views opened from it: a room's root with no chat yet. */
 export function hasLooseChildren(loose: LooseLinks, tabId: string): boolean {
   return Object.values(loose).some((link) => link.from === tabId)

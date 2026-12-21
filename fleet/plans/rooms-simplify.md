@@ -1,6 +1,10 @@
 # Plan: simpler rooms. Few rules, one place for each decision
 
-Status: approved 2026-12-21 with the owner's answers (end of file). Goal "Simpler rooms", tasks FOR-491 to FOR-500. Step 0 done.
+Status: approved 2026-12-21 with the owner's answers (end of file). Goal "Simpler rooms", tasks FOR-491 to FOR-500.
+All steps built 2026-12-21: 0 `95bbafbb4b`, 1 `6f770f487d`, 2 `419d88a294`, 3 `eeaf9198b4`,
+4 `c9483c434a` and `6fca7f5793`, 5 `85bbe13520`, 6 `52745d95bc`, 6b `33a3513251`, 7 `4d940a6375`,
+`8bfcfb8012` and `f66b77de84`, 8 the FOR-500 commits that add this line. The blind study was not
+re-run yet (see step 8 below).
 
 Source: a review by Fable (two rounds) and Astra (one round; its second round hit a usage limit) of
 `src/renderer/src/fleet/chat-rooms/` (about 140 files, 14k lines) and the eight room plans. Both
@@ -92,6 +96,18 @@ hides the chat but the code hides the tabs; "the parent stays left" is built onl
 Rough result: `chat-rooms/` from about 11,700 to about 8,500 lines; 10 stores to 6; about 5 fewer
 upstream seams. These are estimates.
 
+What actually went (step 8, 2026-12-21): the branch move, the room map, the opened-from link as a
+rule, dev-page nesting and the newest-siblings setting; Fill; `room-loose-view.ts`; the bottom-pane
+store (`room-bottom-pane.ts` stays for ⌘J, which hides a room's lower parts); part ownership and
+shared homes; the All tabs grid; the shared section in the tab row; the `decided` flag left from the
+Chat/Room switch. Step 8 also folded `workspace-open-tabs.ts`, `room-tree-model.ts`,
+`use-room-tree-rows.ts`, `looseTrees`, `roomViewOrder`, `side-by-side-shelf-model.ts` and the DOM
+read in `sidebar-tab-order.ts` into `sidebar-model.ts`. `loose-tab-model.ts` stays (moving a tab
+out of a room uses it). Result: `chat-rooms/` code (tests left out) went from about 12,200 to about
+11,550 lines, 11 stores to 9, and 8 saved keys to 6 (two old keys are read once and dropped). Far
+less than the estimate: most of the work moved rules into pure, tested models rather than deleting
+them.
+
 ## Four sources of truth
 
 1. **`placeNewTab`** (pure): who asks, which room, which part, what kind → home, pane, select or
@@ -137,6 +153,11 @@ size and one narrow size where nothing depends on hover.
 | 6b   | The parent really sits left: the left pane takes a page, file or terminal. A chat added to that room floats over it. The sidebar's root row matches the screen.                                                                                                                                                              | 1 week | 10                                           |
 | 7    | Parts and Beside: parts worked out from the frame, sizes per workspace; "Put back" finishes or says why; any tab can be shared, from Tabs too; no tinted shared section in the tab row; remove the All tabs grid.                                                                                                            | 1 week | 6, 11, 12                                    |
 | 8    | One sidebar model; clean up `fleet/SEAMS.md`; re-run the blind study and compare.                                                                                                                                                                                                                                            | 3 days | Highlight drift                              |
+
+Step 8 note: the blind study was not re-run. Its brief, screenshots and results lived in `/tmp/rt`,
+which is gone. Re-running it needs the scene script again (a screenshot run of the busy scene in
+`tests/e2e/fleet/room-two-chats-e2e-setup.ts`), the 13-question brief, four fresh participants
+and a hand-written truth sheet to score them against.
 
 Steps 0 to 4 fix today's three complaints and are low risk. Total is about 5 weeks. Budget a third
 of each step for tests: about 2,700 lines of tests follow the old rules.

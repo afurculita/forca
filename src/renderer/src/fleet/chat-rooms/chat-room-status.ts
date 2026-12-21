@@ -1,4 +1,4 @@
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AgentStatusState } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
@@ -35,15 +35,6 @@ function newestTabStatus(
     }
   }
   return newest
-}
-
-/** The agent state of a chat tab, for the room's status dot. */
-export function useTabAgentState(
-  tab: Pick<Tab, 'id' | 'entityId'> | null
-): AgentStatusState | null {
-  return useAppStoreKey('agentStatusByPaneKey', (statuses) =>
-    tab ? tabAgentState(statuses, tab) : null
-  )
 }
 
 /**

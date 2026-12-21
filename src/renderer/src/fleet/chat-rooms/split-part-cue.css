@@ -1,7 +1,7 @@
 /* Forca fork: the cue on a card of the split on screen (SplitCardCue.tsx, simple-screens.md step 7).
    The card flashes once and its head lights up while the cue shows. */
 
-.forca-split-cue {
+[data-split-cue] {
   position: absolute;
   inset: 0;
   z-index: 30;
@@ -30,7 +30,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forca-split-cue {
+  [data-split-cue] {
     animation: none;
     opacity: 1;
   }

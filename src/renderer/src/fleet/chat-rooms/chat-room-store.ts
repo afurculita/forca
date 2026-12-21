@@ -13,8 +13,6 @@ import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms, withLastTab } from
 const STORAGE_KEY = 'forca.chatRooms.rooms.v1'
 
 type ChatRoomState = ChatRoomData & {
-  /** Window only: chats the person turned into a room or a chat, saved entry or not. */
-  decided: Partial<Record<ChatKey, true>>
   setOn: (chat: ChatKey, on: boolean) => void
   setRatio: (chat: ChatKey, ratio: number) => void
   /** The room shows `tabId`; it replaces the last tab of its part (`samePart`). */
@@ -84,13 +82,7 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
   }
   return {
     ...saved.load(),
-    decided: {},
-    setOn: (chat, on) => {
-      if (!get().decided[chat]) {
-        set({ decided: { ...get().decided, [chat]: true } })
-      }
-      updateRoom(chat, (entry) => ({ ...entry, on }))
-    },
+    setOn: (chat, on) => updateRoom(chat, (entry) => ({ ...entry, on })),
     setRatio: (chat, ratio) =>
       updateRoom(chat, (entry) => ({ ...entry, ratio: clampRoomRatio(ratio) })),
     setLastTab: (chat, tabId, samePart) =>

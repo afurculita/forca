@@ -37201,12 +37201,6 @@
         "otherRoom": "another room",
         "share": "Share with all rooms"
       },
-      "section": {
-        "pages": "Pages",
-        "terminals": "Terminals",
-        "changes": "Changes",
-        "files": "Files"
-      },
       "head": {
         "hideTabs": "Hide the room's tabs",
         "showTabs": "Show the room's tabs"

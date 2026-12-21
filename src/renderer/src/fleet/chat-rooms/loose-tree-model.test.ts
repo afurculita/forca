@@ -3,7 +3,6 @@ import {
   addLooseLink,
   dropLooseTab,
   hasLooseChildren,
-  looseDescendants,
   parseLooseLinks,
   takeLooseBranch,
   type LooseLinks
@@ -17,7 +16,6 @@ describe('loose trees', () => {
     const loose = tree(['b', 'a'], ['c', 'b'])
     expect(addLooseLink(loose, 'a', 'c', 9)).toBe(loose)
     expect(addLooseLink(loose, 'a', 'a', 9)).toBe(loose)
-    expect(looseDescendants(loose, 'a').sort()).toEqual(['b', 'c'])
   })
 
   it('hands a branch to a chat, parents first', () => {
