@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { newChatRoomEntry } from './chat-room-model'
 import { roomRootPane, rootPlacement, validRoomRoot } from './room-root-model'
+import { roomRootIds, roomsWithLostRoot } from './room-root-panes'
 import type { ChatKey } from './tab-owner-model'
 
 const leaf = (groupId: string): TabGroupLayoutNode => ({ type: 'leaf', groupId })
@@ -108,5 +109,38 @@ describe('rootPlacement', () => {
       { id: 'R', tabOrder: ['t1'] }
     ]
     expect(place('P', groups)).toEqual({ kind: 'split', beside: 'P' })
+  })
+})
+
+describe("a room's parent that leaves the room", () => {
+  const entry = { ...newChatRoomEntry(), on: true }
+  const data = {
+    rooms: {
+      'tab:a': { ...entry, rootTabId: 'pageA' },
+      'tab:b': { ...entry, rootTabId: 'pageB' },
+      'tab:off': { ...entry, on: false, rootTabId: 'pageOff' }
+    }
+  }
+
+  it('counts as a parent only while its room is on and its chat owns it', () => {
+    const links: Record<string, { chat: ChatKey }> = {
+      pageA: { chat: 'tab:a' },
+      pageB: { chat: 'tab:a' },
+      pageOff: { chat: 'tab:off' }
+    }
+    expect([...roomRootIds(data, links)]).toEqual(['pageA'])
+  })
+
+  it('is forgotten when its chat stops owning it, not when its link is yet to come', () => {
+    const before = (_chat: string, tabId: string) => tabId !== 'pageOff'
+    const now = (chat: string, tabId: string) => chat === 'tab:a' && tabId === 'pageA'
+    expect(roomsWithLostRoot(data, before, now)).toEqual(['tab:b'])
+    expect(
+      roomsWithLostRoot(
+        data,
+        () => false,
+        () => false
+      )
+    ).toEqual([])
   })
 })

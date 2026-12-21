@@ -25,7 +25,13 @@ import { roomRightPanes } from './room-right-panes'
 import { layOutNewChats, settleScreens } from './screen-watch'
 import { gatherRoomTabs, moveLooseTabsOutOfRoom } from './room-move'
 import { findOwnTab } from './workspace-tabs'
-import { chatClosedTabs, workspaceOwners, type ChatKey } from './tab-owner-model'
+import {
+  chatClosedTabs,
+  workspaceOwners,
+  type ChatKey,
+  type TabOwnersByWorkspace
+} from './tab-owner-model'
+import { roomsWithLostRoot } from './room-root-panes'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 
@@ -258,6 +264,23 @@ function onTabsLoaded(state: AppState, previous: TabsLoadedState): void {
   }
 }
 
+const ownsIn =
+  (byWorkspace: TabOwnersByWorkspace) =>
+  (chat: ChatKey, tabId: string): boolean =>
+    Object.values(byWorkspace).some((owners) => owners.links[tabId]?.chat === chat)
+
+/** A room's parent that leaves the room (moved out, shared, given away or closed) stops being its parent. */
+function watchRoomRoots(): () => void {
+  return useChatTabOwners.subscribe((owners, previous) => {
+    if (owners.byWorkspace === previous.byWorkspace) {
+      return
+    }
+    const rooms = useChatRooms.getState()
+    const lost = roomsWithLostRoot(rooms, ownsIn(previous.byWorkspace), ownsIn(owners.byWorkspace))
+    lost.forEach((chat) => rooms.setRoot(chat, null))
+  })
+}
+
 /** Forca fork: keeps rooms laid out and swaps their sides. Started with the owner watcher. */
 export function registerFleetChatRooms(): () => void {
   dropOldRoomPartKeys()
@@ -290,10 +313,12 @@ export function registerFleetChatRooms(): () => void {
   if (useAppStore.getState().workspaceSessionReady) {
     pruneRooms(useAppStore.getState())
   }
+  const stopRoots = watchRoomRoots()
   document.addEventListener('dblclick', onDoubleClick)
   return () => {
     stop()
     stopPrune()
+    stopRoots()
     document.removeEventListener('dblclick', onDoubleClick)
   }
 }
