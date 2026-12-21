@@ -2,6 +2,9 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-20 Lesson: To show a local HTML page to Alex, open it in Forca with 'orca tab create --url file://... --focus'. Plain macOS 'open' sends .html files and web links to /Applications/Forca Backup.app (the system default), not the running Forca dev build, so nothing shows, yet 'open' still reports success. · from: Claude Chat "Sidebar preview not opened"
+- 2026-12-20 Rule: The command box never sends a message into a chat that already exists unless the user explicitly picks 'Send to @chat'; Enter always starts a new chat (Ask rows lead), and 'Ask in this room' only offers a new chat for a view with no chat · from: Claude Chat "Forca command box"
+- 2026-12-20 Lesson: To test an OS file drop in Forca e2e, send a trusted drag through CDP (Input.dispatchDragEvent with data.files = real paths); drops made by page scripts are ignored because use-os-file-drop-owner checks event.isTrusted · from: Claude Chat "Forca command box"
 - 2026-12-20 Lesson: Helper briefs for Forca work: copy files with 'git checkout <commit> -- <paths>' (cp is interactive here) and run vitest with '--config config/vitest.config.ts'. · from: nightly review
 - 2026-12-20 Lesson: Test page scripts for Forca in e2e: the test build adds a __name helper the page lacks, so injected scripts read empty; add a __name shim. Run long measurements detached, because Forca restarts kill the chat's shell. · from: nightly review
 - 2026-12-20 Decided: A room is the only mode for a chat: no Chat/Room switch, no 'Make it a chat', no room offer, no chips at a chat's end; an older chat becomes a room when it comes on screen · from: Claude Chat "Simple screens build"
