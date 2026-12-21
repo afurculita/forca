@@ -38014,7 +38014,9 @@
     },
     "nextSteps": {
       "label": "Suggested next steps",
-      "actionTitle": "Sends: {{message}}\nAlt-click to edit it first.",
+      "actionTitle": "{{text}}\nShift-click to pick more than one. Alt-click to edit it first.",
+      "sendPicked": "Send {{number}}",
+      "sendPickedTitle": "Alt-click to edit it first.",
       "dismiss": "Hide suggestions",
       "inComposer": "The message is in the message box. Press Enter to send it."
     },
