@@ -68,7 +68,10 @@ export function setStartBoxOwnList(on: boolean): void {
 }
 
 // e2e tests that check the floating menu's own rows turn the list off, without a restart.
-Object.assign(window, { __forcaStartBox: { setOwnList: setStartBoxOwnList } })
+// Unit tests load this file without a window.
+if (typeof window !== 'undefined') {
+  Object.assign(window, { __forcaStartBox: { setOwnList: setStartBoxOwnList } })
+}
 
 export function setStartBoxListSlot(listSlot: HTMLElement | null): void {
   if (useStartBox.getState().listSlot !== listSlot) {
