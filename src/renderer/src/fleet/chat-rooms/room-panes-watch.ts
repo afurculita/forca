@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { useChatRooms } from './chat-room-store'
 import { neighbourRightPane, roomRightPanes } from './room-right-panes'
@@ -5,10 +6,24 @@ import { isRootPane, roomRootIds } from './room-root-panes'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
+function giveRoomNewRightPane(worktreeId: string, left: string, lost: string): void {
+  const rooms = useChatRooms.getState()
+  if (rooms.panes[worktreeId]?.right !== lost) {
+    return
+  }
+  const right = useAppStore
+    .getState()
+    .createEmptySplitGroup(worktreeId, left, 'right', { activate: false })
+  if (right) {
+    rooms.setPanes(worktreeId, { left, right })
+  }
+}
+
 /**
- * Forca fork: when the main right pane of a workspace's rooms closes (its last tab dragged out),
- * the part that took its place becomes the main right pane of every room: not a page room's root
- * pane (room-root-model.ts) while another part is there.
+ * Forca fork: when the main right pane of a workspace's rooms closes (its last tab closed or
+ * dragged out), the part that took its place becomes the main right pane of every room: not a page
+ * room's root pane (room-root-model.ts) while another part is there. With no other part, a new
+ * empty pane takes its place.
  */
 export function trackRoomPanes(
   state: AppState,
@@ -43,6 +58,10 @@ export function trackRoomPanes(
       const next = left.find((id) => !rootPane(id)) ?? left[0]
       if (next) {
         rooms.setPanes(worktreeId, { left: panes.left, right: next })
+      } else if (live.has(panes.left)) {
+        // The room's last tab closed and took its only right pane: a new empty one keeps the room,
+        // so the screen does not fall back to tabs outside it.
+        queueMicrotask(() => giveRoomNewRightPane(worktreeId, panes.left, panes.right))
       }
     }
   }
