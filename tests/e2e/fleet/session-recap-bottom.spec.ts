@@ -148,8 +148,25 @@ test('the recap bar sits above the composer, and a return writes a recap into th
       localStorage.setItem(key, JSON.stringify({ id, at: Date.now() - 60 * 60_000 })),
     { key: first.key, id: first.seen.id }
   )
-  await newClaudeChat(orcaPage)
-  await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
+  // Leave for the other workspace, then come back. A chat on screen is a room, which has no tab
+  // strip and so no "New tab" button to open a second chat from.
+  const worktreeId = await orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId)
+  await orcaPage.getByRole('option', { name: /e2e-secondary/ }).click()
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId))
+    .not.toBe(worktreeId)
+  // The other workspace opens its own empty chat; the first chat is off screen.
+  await expect(
+    orcaPage.locator('[data-native-chat-root="true"]:visible').filter({ hasText: 'Stub reply.' })
+  ).toHaveCount(0)
+  await orcaPage.evaluate(
+    ({ worktreeId, tabId }) => {
+      const store = window.__store!.getState()
+      store.setActiveWorktree(worktreeId!)
+      store.activateTab(tabId)
+    },
+    { worktreeId, tabId }
+  )
 
   // Back: a recap row lands in the chat, after the work it describes.
   const back = visibleChat(orcaPage)

@@ -91,7 +91,9 @@ test('settings: Relay server switches to my server, checks addresses, and asks t
   await expect.poll(() => signInOrigin(orcaPage)).toBe('https://sign-in.example.com')
 
   // And back to Orca's servers.
-  await setting.getByRole('radio', { name: /^Or\u2060ca/ }).click()
+  await setting
+    .getByRole('radio', { name: /^Or\u2060ca Or\u2060ca’s sign-in and relay servers/ })
+    .click()
   await expect(signIn).toHaveCount(0)
   await setting.getByTestId('relay-server-save').click()
   await expect(setting.getByTestId('relay-server-in-use')).toHaveText(
@@ -113,7 +115,9 @@ test.describe('signed in', () => {
       .poll(() => orcaPage.evaluate(() => window.__store!.getState().orcaProfileAuthStatus?.state))
       .toBe('connected')
 
-    await setting.getByRole('radio', { name: /^Or\u2060ca/ }).click()
+    await setting
+      .getByRole('radio', { name: /^Or\u2060ca Or\u2060ca’s sign-in and relay servers/ })
+      .click()
     const save = setting.getByTestId('relay-server-save')
     await expect(save).toHaveText('Save and sign out')
     await save.click()
