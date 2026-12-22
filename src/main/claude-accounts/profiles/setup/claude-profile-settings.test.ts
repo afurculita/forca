@@ -21,6 +21,18 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type * as ProfilePaths from '../claude-profile-paths'
 
+// Forca fork: upstream's expectations predate our permission-rule merge and the blocked
+// publishing tools, so here the fork step passes through; fleet/ tests cover it.
+type ForcaPermissionRules = typeof import('./fleet/claude-profile-permission-rules')
+vi.mock(
+  './fleet/claude-profile-permission-rules',
+  (): Pick<ForcaPermissionRules, 'mergeSettingsKeepingProfileRules' | 'withSyncedRules'> => ({
+    mergeSettingsKeepingProfileRules: (merge, defaults, digests, current, lastSync) =>
+      merge(defaults, digests, current, lastSync),
+    withSyncedRules: (digests) => ({ ...digests })
+  })
+)
+
 vi.mock('../../../codex-cli/command', () => ({
   resolveClaudeCommandAsync: async () => join(dir, 'no-claude')
 }))

@@ -16,6 +16,18 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { provisionClaudeProfile } from './claude-profile-provisioning'
 
+// Forca fork: upstream's expectations predate our permission-rule merge and the blocked
+// publishing tools, so here the fork step passes through; fleet/ tests cover it.
+type ForcaPermissionRules = typeof import('./fleet/claude-profile-permission-rules')
+vi.mock(
+  './fleet/claude-profile-permission-rules',
+  (): Pick<ForcaPermissionRules, 'mergeSettingsKeepingProfileRules' | 'withSyncedRules'> => ({
+    mergeSettingsKeepingProfileRules: (merge, defaults, digests, current, lastSync) =>
+      merge(defaults, digests, current, lastSync),
+    withSyncedRules: (digests) => ({ ...digests })
+  })
+)
+
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof fs.promises>()
   return { ...actual, stat: vi.fn(actual.stat) }

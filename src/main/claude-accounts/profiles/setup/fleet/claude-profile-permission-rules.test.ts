@@ -20,66 +20,66 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
 const write = (file: string, value: unknown): void => writeFileSync(file, JSON.stringify(value))
 const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'))
-const sync = (): string => syncClaudeProfileSettings(source, target, record)
+const sync = (): Promise<string> => syncClaudeProfileSettings(source, target, record)
 const allow = (rules: unknown): { permissions: { allow: unknown } } => ({
   permissions: { allow: rules }
 })
 
 describe('syncing permission rules into a profile', () => {
-  it('keeps a rule Claude saved in the profile when the default home adds one', () => {
+  it('keeps a rule Claude saved in the profile when the default home adds one', async () => {
     write(source, allow(['Read']))
-    sync()
+    await sync()
     write(target, allow(['Read', 'Bash(ls)']))
     write(source, allow(['Read', 'Edit']))
-    expect(sync()).toBe('synced')
+    expect(await sync()).toBe('synced')
     expect(read(target)).toEqual(blocked(allow(['Read', 'Edit', 'Bash(ls)'])))
   })
 
-  it('removes a rule the default home removed and keeps profile-only rules', () => {
+  it('removes a rule the default home removed and keeps profile-only rules', async () => {
     write(source, allow(['Read', 'Edit']))
-    sync()
+    await sync()
     write(target, allow(['Read', 'Edit', 'Bash(ls)']))
     write(source, allow(['Edit']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Edit', 'Bash(ls)'])))
   })
 
-  it('keeps a rule removed in the profile removed when the default home changes another', () => {
+  it('keeps a rule removed in the profile removed when the default home changes another', async () => {
     write(source, allow(['Read', 'Edit']))
-    sync()
+    await sync()
     write(target, allow(['Edit']))
     write(source, allow(['Read', 'Edit', 'Write']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Edit', 'Write'])))
   })
 
-  it('takes the default lists plus profile-only rules on the first sync', () => {
+  it('takes the default lists plus profile-only rules on the first sync', async () => {
     write(target, { model: 'haiku', ...allow(['Bash(ls)', 'Read']) })
     write(source, allow(['Read', 'Edit']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Read', 'Edit', 'Bash(ls)'])))
   })
 
-  it('treats a record from before stored rules like a first sync', () => {
+  it('treats a record from before stored rules like a first sync', async () => {
     write(source, allow(['Read']))
-    sync()
+    await sync()
     write(record, { permissions: 'old-digest' })
     write(target, allow(['Old', 'Bash(ls)']))
     write(source, allow(['Read', 'Edit']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Read', 'Edit', 'Old', 'Bash(ls)'])))
   })
 
-  it('merges every rule list and lets the default home win other fields', () => {
+  it('merges every rule list and lets the default home win other fields', async () => {
     write(source, { permissions: { deny: ['Bash(rm)'], defaultMode: 'default' } })
-    sync()
+    await sync()
     write(target, {
       permissions: { deny: ['Bash(rm)', 'Bash(sudo)'], ask: ['Write'], defaultMode: 'plan' }
     })
     write(source, {
       permissions: { deny: ['Bash(rm)'], additionalDirectories: ['/tmp'], defaultMode: 'auto' }
     })
-    sync()
+    await sync()
     expect(read(target)).toEqual(
       blocked({
         permissions: {
@@ -92,55 +92,55 @@ describe('syncing permission rules into a profile', () => {
     )
   })
 
-  it('drops duplicates and puts the default home’s order first', () => {
+  it('drops duplicates and puts the default home’s order first', async () => {
     write(source, allow(['Read']))
-    sync()
+    await sync()
     write(target, allow(['Bash(ls)', 'Bash(ls)', 'Read']))
     write(source, allow(['Edit', 'Read', 'Edit']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Edit', 'Read', 'Bash(ls)'])))
   })
 
-  it('leaves the profile copy alone when the default home did not change permissions', () => {
+  it('leaves the profile copy alone when the default home did not change permissions', async () => {
     write(source, { model: 'opus', ...allow(['Read']) })
-    sync()
+    await sync()
     write(target, { model: 'opus', ...allow(['Bash(ls)', 'Read']) })
     write(source, { model: 'sonnet', ...allow(['Read']) })
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked({ model: 'sonnet', ...allow(['Bash(ls)', 'Read']) }))
   })
 
-  it('keeps profile-only rules when the default home drops its permissions', () => {
+  it('keeps profile-only rules when the default home drops its permissions', async () => {
     write(source, { model: 'opus', ...allow(['Read']) })
-    sync()
+    await sync()
     write(target, { model: 'opus', ...allow(['Read', 'Bash(ls)']) })
     write(source, { model: 'opus' })
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked({ model: 'opus', ...allow(['Bash(ls)']) }))
   })
 
-  it('falls back to the default home’s value for a malformed list, without throwing', () => {
+  it('falls back to the default home’s value for a malformed list, without throwing', async () => {
     write(source, allow(['Read']))
-    sync()
+    await sync()
     write(target, allow(['Read', 'Bash(ls)']))
     write(source, allow('Read'))
-    expect(() => sync()).not.toThrow()
+    await expect(sync()).resolves.toBeDefined()
     expect(read(target)).toEqual(blocked(allow('Read')))
 
     write(target, allow(['Read', 7]))
     write(source, allow(['Edit']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Edit'])))
 
     write(target, { permissions: ['Read'] })
     write(source, allow(['Write']))
-    sync()
+    await sync()
     expect(read(target)).toEqual(blocked(allow(['Write'])))
   })
 
-  it('stores the synced rules in the record and only digests for other keys', () => {
+  it('stores the synced rules in the record and only digests for other keys', async () => {
     write(source, { env: { API_KEY: 'secret' }, ...allow(['Read', 'Read']) })
-    sync()
+    await sync()
     const stored = readFileSync(record, 'utf8')
     expect(stored).not.toContain('secret')
     expect(JSON.parse(stored)).toMatchObject({ 'forca.permissionRules': { allow: ['Read'] } })

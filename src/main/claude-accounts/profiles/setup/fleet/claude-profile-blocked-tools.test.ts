@@ -63,19 +63,19 @@ describe('profile sync', () => {
   })
   afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-  it('writes the deny list into a profile and puts back a removed rule', () => {
+  it('writes the deny list into a profile and puts back a removed rule', async () => {
     const source = join(dir, 'default-settings.json')
     const target = join(dir, 'account-settings.json')
     const record = join(dir, 'settings-sync.json')
     const read = (): unknown => JSON.parse(readFileSync(target, 'utf8'))
     writeFileSync(source, JSON.stringify({ model: 'opus' }))
 
-    expect(syncClaudeProfileSettings(source, target, record)).toBe('synced')
+    expect(await syncClaudeProfileSettings(source, target, record)).toBe('synced')
     expect(read()).toEqual({ model: 'opus', permissions: { deny: BLOCKED } })
-    expect(syncClaudeProfileSettings(source, target, record)).toBe('unchanged')
+    expect(await syncClaudeProfileSettings(source, target, record)).toBe('unchanged')
 
     writeFileSync(target, JSON.stringify({ model: 'opus', permissions: { deny: ['Artifact'] } }))
-    expect(syncClaudeProfileSettings(source, target, record)).toBe('synced')
+    expect(await syncClaudeProfileSettings(source, target, record)).toBe('synced')
     expect(read()).toEqual({ model: 'opus', permissions: { deny: BLOCKED } })
   })
 })
