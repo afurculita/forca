@@ -1,6 +1,7 @@
 // Forca fork: what the right-sidebar GitHub tab shows for a repo (fleet/plans/github-sidebar.md).
 
-export type GitHubRepoFailure = { ok: false; error: string; noAccess?: boolean }
+/** `noRepo`: the workspace has no GitHub remote, so the tab hides. */
+export type GitHubRepoFailure = { ok: false; error: string; noAccess?: boolean; noRepo?: boolean }
 export type GitHubRepoResult<T> = ({ ok: true } & T) | GitHubRepoFailure
 
 export type GitHubRunState = 'running' | 'queued' | 'success' | 'failure' | 'cancelled' | 'other'
@@ -22,6 +23,9 @@ export type GitHubRepoRun = {
 }
 
 export type GitHubRepoRunStatus = {
+  /** `owner/name` and its web address, for the panel head. */
+  slug: string
+  url: string
   defaultBranch: string
   running: number
   /** The newest finished run on the default branch; drives the icon's red dot. */
@@ -73,3 +77,10 @@ export type GitHubRunFailureContext = {
 }
 
 export type GitHubRepoSection = 'runs' | 'branches' | 'releases' | 'deployments' | 'alerts'
+
+export type GitHubRepoSectionData =
+  | { section: 'runs'; runs: GitHubRepoRun[] }
+  | { section: 'branches'; branches: GitHubRepoBranch[] }
+  | { section: 'releases'; releases: GitHubRepoRelease[] }
+  | { section: 'deployments'; deployments: GitHubRepoDeployment[] }
+  | { section: 'alerts'; alerts: GitHubRepoAlerts }

@@ -77,7 +77,7 @@ export async function withRepoGh<T>(
         localGitOptions
       )
       if (!ownerRepo) {
-        return { ok: false, error: 'This workspace has no GitHub repository.' }
+        return { ok: false, error: 'This workspace has no GitHub repository.', noRepo: true }
       }
       const parse = (stdout: string): unknown => (stdout.trim() ? JSON.parse(stdout) : null)
       return read({

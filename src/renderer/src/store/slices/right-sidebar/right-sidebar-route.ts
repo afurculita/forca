@@ -54,7 +54,8 @@ export function normalizeRightSidebarRoute(
     tab === 'bot-connectors' ||
     tab === 'bot-chats' ||
     tab === 'bot-people' ||
-    tab === 'video'
+    tab === 'video' ||
+    tab === 'github'
   ) {
     return {
       rightSidebarTab: tab,

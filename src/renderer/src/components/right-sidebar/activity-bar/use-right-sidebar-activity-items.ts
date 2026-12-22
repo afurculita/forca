@@ -45,6 +45,8 @@ import {
   useVideoSidebarTabOn,
   videoSidebarActivityItems
 } from '@/fleet/video/video-sidebar-activity'
+// Forca fork: the GitHub tab (fleet/plans/github-sidebar.md).
+import { useGitHubSidebarItems } from '@/fleet/github-sidebar/github-sidebar-activity'
 
 export type RightSidebarActivityItems = {
   visibleItems: ActivityBarItem[]
@@ -153,6 +155,7 @@ export function useRightSidebarActivityItems({
   // Why here: the checks tab announces this status, so a plugin tab's name is judged against it.
   // Forca fork: the Video tab, while the video tools are set to show here.
   const videoTabOn = useVideoSidebarTabOn()
+  const githubItems = useGitHubSidebarItems(t)
   const checksStatus = useAppStore((s) =>
     s.rightSidebarOpen && !creatingWorktree ? getActiveChecksStatus(s) : null
   )
@@ -174,6 +177,7 @@ export function useRightSidebarActivityItems({
     return [
       ...builtInItems,
       ...videoSidebarActivityItems(videoTabOn, t),
+      ...githubItems,
       // Append plugin tabs to preserve built-in navigation positions. Checked against every built-in
       // label, not only the visible ones, so a plugin tab's name never depends on what is shown.
       ...getPluginPanelActivityItems(
@@ -199,6 +203,7 @@ export function useRightSidebarActivityItems({
     connectorsNeedingOwner,
     showsPeopleTab,
     videoTabOn,
+    githubItems,
     languageRevision,
     t
   ])

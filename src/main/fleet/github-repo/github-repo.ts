@@ -1,13 +1,10 @@
 // Forca fork: the reads and acts behind the `fleetGitHub.*` methods (fleet/plans/github-sidebar.md).
 import type {
-  GitHubRepoAlerts,
-  GitHubRepoBranch,
-  GitHubRepoDeployment,
-  GitHubRepoRelease,
   GitHubRepoResult,
   GitHubRepoRun,
   GitHubRepoRunStatus,
   GitHubRepoSection,
+  GitHubRepoSectionData,
   GitHubRunFailureContext
 } from '../../../shared/fleet/github-repo/github-repo-types'
 import { withRepoGh, type FleetGitHubTarget } from './github-repo-gh'
@@ -15,19 +12,12 @@ import { listRepoRuns, readRunStatus } from './github-repo-runs'
 import { readAlerts, readBranches, readDeployments, readReleases } from './github-repo-sections'
 import { cancelRun, readRunFailureContext, rerunRun } from './github-repo-run-actions'
 
-export type { FleetGitHubTarget }
-
-export type GitHubRepoSectionData =
-  | { section: 'runs'; runs: GitHubRepoRun[] }
-  | { section: 'branches'; branches: GitHubRepoBranch[] }
-  | { section: 'releases'; releases: GitHubRepoRelease[] }
-  | { section: 'deployments'; deployments: GitHubRepoDeployment[] }
-  | { section: 'alerts'; alerts: GitHubRepoAlerts }
+export type { FleetGitHubTarget, GitHubRepoSectionData }
 
 export function getRunStatus(
   target: FleetGitHubTarget
-): Promise<GitHubRepoResult<{ status: GitHubRepoRunStatus }>> {
-  return withRepoGh(target, async (gh) => ({ ok: true, status: (await readRunStatus(gh)).status }))
+): Promise<GitHubRepoResult<{ status: GitHubRepoRunStatus; runs: GitHubRepoRun[] }>> {
+  return withRepoGh(target, async (gh) => ({ ok: true, ...(await readRunStatus(gh)) }))
 }
 
 export function getRepoSection(
