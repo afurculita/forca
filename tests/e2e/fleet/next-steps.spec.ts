@@ -6,8 +6,8 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
-// Forca fork only: when the agent's reply ends with next steps, buttons under it send them as the
-// next message. The fake `claude` answers the chat and the Haiku call (next-steps-stub.cjs).
+// Forca fork only: when the agent's reply ends with next steps, buttons under it send their own
+// text, word for word, as the next message; the unused ones stay. The fake `claude` answers the chat and the Haiku call (next-steps-stub.cjs).
 
 const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-next-steps-'))
 const logPath = path.join(stubRoot, 'claude-stub.jsonl')
@@ -68,11 +68,11 @@ test("a reply's next steps show as buttons, and a click sends one", async ({ orc
   expect(prompts[0]).toContain('offer-next please')
 
   await buttons.getByRole('button', { name: 'Do step 5' }).click()
-  await expect(buttons).toHaveCount(0, T)
-  await expect(
-    chatRoot.getByText('Go ahead with step 5: split the right side of a room.').first()
-  ).toBeVisible(T)
+  await expect(chatRoot.getByText('Do step 5', { exact: true })).toBeVisible(T)
   await expect(chatRoot.getByText('Stub reply.').first()).toBeVisible(T)
+  // The used button goes; the reply after it offers nothing, so the unused one stays.
+  await expect(buttons.getByRole('button', { name: 'Do step 5' })).toHaveCount(0, T)
+  await expect(buttons.getByRole('button', { name: 'Rebuild the app' })).toBeVisible(T)
   await chatRoot.screenshot({ path: path.join(stubRoot, 'sent.png') })
   console.log(`screenshots in ${stubRoot}`)
 })
