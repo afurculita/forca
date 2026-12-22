@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitHub in the sidebar: mockup</title>
+<style>
+  :root {
+    --bg: #111113; --side: #18181b; --row: #1f1f23; --hover: #26262b; --line: #2a2a30;
+    --text: #e4e4e7; --muted: #8b8b94; --dim: #5f5f68;
+    --amber: #e0a33a; --red: #e5534b; --green: #3fb950; --blue: #4c8dff; --violet: #a371f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; padding: 32px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+  .grid { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 12px; margin-bottom: 8px; max-width: 280px; }
+  .side { width: 280px; background: var(--side); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px 12px; }
+  .head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; border-radius: 6px; }
+  .head:hover { background: var(--hover); }
+  .head .chev { width: 10px; color: var(--dim); }
+  .head .counts { margin-left: auto; text-transform: none; font-weight: 500; letter-spacing: 0; display: flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .amber { background: var(--amber); } .red { background: var(--red); } .green { background: var(--green); }
+  .warn { color: var(--amber); }
+  .ghost { color: var(--dim); padding: 4px 8px 4px 24px; font-size: 12px; }
+  .sub { display: flex; align-items: center; padding: 8px 8px 3px 24px; color: var(--dim); font-size: 11px; font-weight: 600; }
+  .sub a { margin-left: auto; color: var(--dim); text-decoration: none; font-weight: 500; }
+  .sub a:hover { color: var(--text); }
+  .r { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 24px; border-radius: 6px; position: relative; white-space: nowrap; }
+  .r:hover, .r.hov { background: var(--hover); }
+  .r .t { overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+  .r .m { color: var(--muted); font-size: 12px; }
+  .r .btns { display: none; gap: 2px; position: absolute; right: 6px; background: var(--hover); padding-left: 6px; }
+  .r:hover .btns, .r.hov .btns { display: flex; }
+  .r:hover .m, .r.hov .m { visibility: hidden; }
+  .b { font-size: 11px; color: var(--text); background: #33333a; border-radius: 4px; padding: 1px 6px; }
+  .b.fix { background: #2d3a5c; color: #b9cdff; }
+  .ic { width: 14px; text-align: center; flex: none; }
+  .spin { color: var(--amber); } .fail { color: var(--red); } .ok { color: var(--green); }
+  .pr { color: var(--green); } .issue { color: var(--green); } .draft { color: var(--muted); }
+  .tag { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .add { color: var(--green); } .del { color: var(--red); }
+  .ctx { color: var(--dim); padding: 6px 8px; font-size: 11px; }
+  .other { color: var(--muted); padding: 5px 8px; border-radius: 6px; }
+  .note { margin-top: 32px; color: var(--muted); max-width: 760px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>GitHub in the sidebar</h1>
+<p class="lead">A foldable GitHub section under each workspace, after Chats. Folded it is one row with counts. Open it shows short groups; empty groups hide. Hover a row for its buttons. Plan: <code>fleet/plans/github-sidebar.md</code>.</p>
+
+<div class="grid">
+
+<figure>
+<figcaption><b>1. Folded</b> (the default). Amber dot: a run is running. ⚠: open high or critical alerts.</figcaption>
+<div class="side">
+  <div class="ctx">forca · main</div>
+  <div class="other">▸ Tabs</div>
+  <div class="other">▸ Chats</div>
+  <div class="head"><span class="chev">▸</span>GitHub<span class="counts"><span class="dot amber"></span>2 running · 5 PRs · 12 issues · <span class="warn">⚠ 3</span></span></div>
+  <div class="other">▸ Child workspaces</div>
+</div>
+</figure>
+
+<figure>
+<figcaption><b>2. Open.</b> At most 3 rows per group. "All N" opens the full list (PRs and issues open the Tasks page).</figcaption>
+<div class="side">
+  <div class="head"><span class="chev">▾</span>GitHub<span class="counts"><span class="dot amber"></span>2 · 5 · 12 · <span class="warn">⚠ 3</span></span></div>
+
+  <div class="sub">Actions<a href="#">All</a></div>
+  <div class="r"><span class="ic spin">⟳</span><span class="t">CI · fix-login</span><span class="m">3m 12s</span></div>
+  <div class="r"><span class="ic spin">⟳</span><span class="t">Release · main</span><span class="m">48s</span></div>
+  <div class="r"><span class="ic fail">✕</span><span class="t">E2E · rooms-simplify</span><span class="m">2h ago</span></div>
+
+  <div class="sub">Pull requests<a href="#">All 5</a></div>
+  <div class="r"><span class="ic pr">⇅</span><span class="t">#412 Room head shows task key</span><span class="m"><span class="dot green"></span></span></div>
+  <div class="r"><span class="ic pr">⇅</span><span class="t">#409 PDF text for tab chat</span><span class="m"><span class="dot red"></span></span></div>
+  <div class="r"><span class="ic draft">⇅</span><span class="t">#401 GitHub pack</span><span class="m"><span class="tag">Draft</span></span></div>
+
+  <div class="sub">Issues<a href="#">All 12</a></div>
+  <div class="r"><span class="ic issue">◉</span><span class="t">#398 Move hides the page</span><span class="m">you</span></div>
+  <div class="r"><span class="ic issue">◉</span><span class="t">#395 Calls: Zoom import fails</span><span class="m">1d</span></div>
+
+  <div class="sub">Branches</div>
+  <div class="r"><span class="ic draft">⑂</span><span class="t">fix-login</span><span class="m"><span class="add">+4</span> <span class="del">−1</span> · #412</span></div>
+  <div class="r"><span class="ic draft">⑂</span><span class="t">rooms-simplify</span><span class="m"><span class="add">+18</span> <span class="del">−0</span></span></div>
+
+  <div class="sub">Releases</div>
+  <div class="r"><span class="ic draft">◆</span><span class="t">v1.4.317</span><span class="m"><span class="tag">Draft</span></span></div>
+  <div class="r"><span class="ic ok">◆</span><span class="t">v1.4.316</span><span class="m">2d</span></div>
+
+  <div class="sub">Deployments</div>
+  <div class="r"><span class="ic ok">●</span><span class="t">production</span><span class="m">a1b2c3d · 5h</span></div>
+  <div class="r"><span class="ic spin">●</span><span class="t">staging</span><span class="m">deploying…</span></div>
+
+  <div class="sub">Security<a href="#">Open</a></div>
+  <div class="r"><span class="ic warn">⚠</span><span class="t">Dependabot 2 high</span></div>
+  <div class="r"><span class="ic fail">⚠</span><span class="t">Code scanning 1 critical</span></div>
+</div>
+</figure>
+
+<figure>
+<figcaption><b>3. Hover buttons</b> on Actions rows. Fix starts a new chat here with the failed jobs and their last log lines.</figcaption>
+<div class="side">
+  <div class="sub">Actions — running</div>
+  <div class="r hov"><span class="ic spin">⟳</span><span class="t">CI · fix-login</span><span class="m">3m 12s</span><span class="btns"><span class="b">Logs</span><span class="b">Cancel</span></span></div>
+  <div class="sub">Actions — failed</div>
+  <div class="r hov"><span class="ic fail">✕</span><span class="t">E2E · rooms-simplify</span><span class="m">2h ago</span><span class="btns"><span class="b">Logs</span><span class="b">Rerun failed</span><span class="b fix">Fix</span></span></div>
+  <div class="sub">Actions — done</div>
+  <div class="r hov"><span class="ic ok">✓</span><span class="t">CI · main</span><span class="m">4m 01s</span><span class="btns"><span class="b">Logs</span><span class="b">Rerun</span></span></div>
+
+  <div class="sub" style="margin-top:14px">Security — no access</div>
+  <div class="ghost">No access to alerts</div>
+
+  <div class="sub" style="margin-top:14px">Folder workspace or no GitHub remote</div>
+  <div class="ghost">(no GitHub section)</div>
+</div>
+</figure>
+
+</div>
+
+<p class="note">Refresh: only while shown. Actions every 15 s while a run is running, else 60 s; the rest every 5 min; also on window focus. The "PR auto refresh" setting slows or stops it. Folded, only the header counts refresh (one call per minute).</p>
+</body>
+</html>
