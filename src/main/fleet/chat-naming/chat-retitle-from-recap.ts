@@ -1,26 +1,13 @@
-// Forca fork: each recap summary also suggests a chat title (one model call for both). It replaces
-// the chat's generated name under the same rules as the rename after a few messages.
+// Forca fork: the rules for renaming a chat after its first name (chat-rename-after-turns.ts).
+// Recaps never rename a chat: they see only recent work, so the title drifted to the last step.
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredChatNamingDeps } from '../../native-chat/conversation-naming/structured-chat-naming-types'
 import { keepsAutomaticGeneration } from '../../native-chat/conversation-naming/structured-chat-automatic-generation'
-import { sanitizeGeneratedConversationName } from '../../../shared/source-control/ai/generation/conversation-name-generation'
-import {
-  chatTitleStyleInstruction,
-  shapeTitle,
-  type ChatNamingConfig
-} from '../../../shared/fleet/chat-naming/chat-naming-style'
+import type { ChatNamingConfig } from '../../../shared/fleet/chat-naming/chat-naming-style'
 import { getChatNamingConfig } from './chat-naming-config-store'
 import { chatNamingFor } from './chat-naming-styled-deps'
 
 export type LaterRenameDeps = StructuredChatNamingDeps & { getConfig?: () => ChatNamingConfig }
-
-/** What the recap needs to suggest a title, and how to apply the one it gets back. */
-export type RecapRetitle = {
-  current: string
-  style: string | null
-  /** True when the chat got the new title. Never throws. */
-  apply: (title: string) => Promise<boolean>
-}
 
 const contextKey = (record: AgentSessionRecord) =>
   `${record.sessionId}\0${record.providerContextBoundary?.operationId ?? ''}`
@@ -75,50 +62,4 @@ export async function renameIfStill(
   }
   deps.onNamed(named.location.workspaceId, named.sessionId)
   return true
-}
-
-export function createRecapRetitle(
-  deps: LaterRenameDeps
-): (sessionId: string) => RecapRetitle | null {
-  return (sessionId) => {
-    const record = deps.getStore()?.getRecord(sessionId)
-    if (!record?.conversationName || !canRenameLater(deps, record)) {
-      return null
-    }
-    const { preset } = chatNamingFor(record, deps.getConfig ?? getChatNamingConfig)
-    const current = record.conversationName
-    return {
-      current,
-      style: chatTitleStyleInstruction(preset),
-      apply: async (title) => {
-        const cleaned = sanitizeGeneratedConversationName(title)
-        const name = cleaned ? shapeTitle(cleaned, preset) : null
-        if (!name || name === current) {
-          return false
-        }
-        try {
-          return await renameIfStill(deps, record, name)
-        } catch (error) {
-          deps.logger.warn('Chat re-title from recap failed', {
-            scope: 'conversation-name',
-            sessionId,
-            error
-          })
-          return false
-        }
-      }
-    }
-  }
-}
-
-let prepare: ((sessionId: string) => RecapRetitle | null) | null = null
-
-/** Called once the naming handler is built; the recap runs elsewhere and looks it up here. */
-export function installRecapRetitle(deps: LaterRenameDeps): void {
-  prepare = createRecapRetitle(deps)
-}
-
-/** Null when the chat should keep its name, or this host has no naming handler. */
-export function prepareRecapRetitle(sessionId: string): RecapRetitle | null {
-  return prepare?.(sessionId) ?? null
 }
