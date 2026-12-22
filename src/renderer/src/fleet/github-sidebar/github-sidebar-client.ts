@@ -6,7 +6,8 @@ import type {
   GitHubRepoRun,
   GitHubRepoRunStatus,
   GitHubRepoSection,
-  GitHubRepoSectionData
+  GitHubRepoSectionData,
+  GitHubRunFailureContext
 } from '../../../../shared/fleet/github-repo/github-repo-types'
 import type {
   GitHubWorkItem,
@@ -39,6 +40,45 @@ export function readSection(
     'fleetGitHub.repoSection',
     { repo: repo.repoId, section, wakeWslDistro: wake },
     { timeoutMs: TIMEOUT_MS }
+  )
+}
+
+export function cancelRun(
+  repo: GitHubSidebarRepo,
+  runId: number
+): Promise<GitHubRepoResult<object>> {
+  return callRuntimeRpc(
+    repo.target,
+    'fleetGitHub.cancelRun',
+    { repo: repo.repoId, runId },
+    { timeoutMs: TIMEOUT_MS }
+  )
+}
+
+export function rerunRun(
+  repo: GitHubSidebarRepo,
+  runId: number,
+  failedOnly: boolean
+): Promise<GitHubRepoResult<object>> {
+  return callRuntimeRpc(
+    repo.target,
+    'fleetGitHub.rerunRun',
+    { repo: repo.repoId, runId, failedOnly },
+    { timeoutMs: TIMEOUT_MS }
+  )
+}
+
+/** The run's failed jobs; with logs, the last 80 lines of each (slower: one download per job). */
+export function readFailureContext(
+  repo: GitHubSidebarRepo,
+  runId: number,
+  withLogs: boolean
+): Promise<GitHubRepoResult<{ context: GitHubRunFailureContext }>> {
+  return callRuntimeRpc(
+    repo.target,
+    'fleetGitHub.runFailureContext',
+    { repo: repo.repoId, runId, withLogs },
+    { timeoutMs: withLogs ? 90_000 : TIMEOUT_MS }
   )
 }
 

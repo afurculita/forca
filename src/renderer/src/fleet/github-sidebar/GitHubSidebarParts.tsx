@@ -1,5 +1,6 @@
 // Forca fork: the GitHub tab's sticky foldable section and its two-line row (fleet/plans/github-sidebar.md).
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 
 export function GitHubSection({
@@ -54,11 +55,13 @@ export function GitHubSection({
   )
 }
 
+/** A two-line row. `actions` (buttons) take the meta's place while the row is hovered or focused. */
 export function GitHubRow({
   icon,
   title,
   meta,
   detail,
+  actions,
   onClick,
   testId
 }: {
@@ -66,27 +69,77 @@ export function GitHubRow({
   title: string
   meta?: React.ReactNode
   detail?: string
+  actions?: React.ReactNode
   onClick: () => void
   testId?: string
 }): React.JSX.Element {
   return (
-    <button
-      type="button"
+    <div
       data-github-row={testId}
-      className="flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-1 text-left hover:bg-accent/60"
-      onClick={onClick}
+      className="group relative flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-1 hover:bg-accent/60 has-[:focus-visible]:bg-accent/60"
     >
-      <span className="mt-0.5 flex size-3.5 shrink-0 items-center justify-center">{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-center gap-2 text-[13px]">
+      {/* Why: the whole row opens it, and the action buttons cannot sit inside a button. */}
+      <button
+        type="button"
+        aria-label={title}
+        className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        onClick={onClick}
+      />
+      <span className="pointer-events-none mt-0.5 flex size-3.5 shrink-0 items-center justify-center">
+        {icon}
+      </span>
+      <span className="pointer-events-none min-w-0 flex-1">
+        <span className="flex h-[18px] min-w-0 items-center gap-2 text-[13px]">
           <span className="min-w-0 flex-1 truncate">{title}</span>
-          {meta ? <span className="shrink-0 text-[12px] text-muted-foreground">{meta}</span> : null}
+          {meta ? (
+            <span
+              className={cn(
+                'shrink-0 text-[12px] text-muted-foreground',
+                actions && 'group-hover:hidden group-has-[:focus-visible]:hidden'
+              )}
+            >
+              {meta}
+            </span>
+          ) : null}
+          {actions ? (
+            <span className="pointer-events-auto relative hidden shrink-0 items-center gap-0.5 group-hover:flex group-has-[:focus-visible]:flex">
+              {actions}
+            </span>
+          ) : null}
         </span>
         {detail ? (
           <span className="block truncate text-[12px] text-muted-foreground/80">{detail}</span>
         ) : null}
       </span>
-    </button>
+    </div>
+  )
+}
+
+/** A small text button in a row's hover actions. */
+export function GitHubRowAction({
+  label,
+  busy,
+  disabled,
+  onClick
+}: {
+  label: string
+  busy?: boolean
+  disabled?: boolean
+  onClick: () => void
+}): React.JSX.Element {
+  return (
+    <Button
+      type="button"
+      variant="ghost-on-accent"
+      size="xs"
+      className="h-[18px] gap-1 rounded px-1.5 text-[11px]"
+      disabled={disabled}
+      aria-busy={busy}
+      onClick={onClick}
+    >
+      {busy ? <Loader2 className="size-3 animate-spin" /> : null}
+      {label}
+    </Button>
   )
 }
 

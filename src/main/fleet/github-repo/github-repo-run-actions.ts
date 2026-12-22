@@ -51,7 +51,8 @@ async function readJobLogTail(gh: RepoGh, jobId: number): Promise<string | null>
 
 export async function readRunFailureContext(
   gh: RepoGh,
-  runId: number
+  runId: number,
+  withLogs = true
 ): Promise<GitHubRunFailureContext | null> {
   const [runValue, jobsValue] = await Promise.all([
     gh.getJson(`${gh.repoPath}/actions/runs/${runId}`),
@@ -75,7 +76,7 @@ export async function readRunFailureContext(
       id,
       name: str(job.name) ?? `Job ${id}`,
       url: str(job.html_url) ?? run.url,
-      logTail: await readJobLogTail(gh, id)
+      logTail: withLogs ? await readJobLogTail(gh, id) : null
     })
   }
   return { run, failedJobs }

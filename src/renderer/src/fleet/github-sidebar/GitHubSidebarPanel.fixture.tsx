@@ -145,3 +145,30 @@ export const issuesError = defineFixture({
     </div>
   )
 })
+
+function focusRun(id: number): (frame: HTMLElement) => void {
+  return (frame) =>
+    frame.querySelector<HTMLButtonElement>(`[data-github-row="run-${id}"] > button`)?.focus()
+}
+
+const panel = (): React.JSX.Element => (
+  <div className="h-[360px] bg-sidebar">
+    <GitHubSidebarPanel />
+  </div>
+)
+
+export const failedRunActions = defineFixture({
+  width: 360,
+  store,
+  setup: seed,
+  interact: focusRun(3),
+  render: panel
+})
+
+export const runningRunActions = defineFixture({
+  width: 360,
+  store,
+  setup: seed,
+  interact: focusRun(1),
+  render: panel
+})

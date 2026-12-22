@@ -21,3 +21,7 @@ export const FleetGitHubRunParams = lazyZodSchema(() =>
 export const FleetGitHubRerunParams = lazyZodSchema(() =>
   RepoRead().extend({ runId: z.number().int().positive(), failedOnly: z.boolean().optional() })
 )
+
+export const FleetGitHubFailureParams = lazyZodSchema(() =>
+  RepoRead().extend({ runId: z.number().int().positive(), withLogs: z.boolean().optional() })
+)
