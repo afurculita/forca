@@ -12,6 +12,7 @@ import {
 } from '../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { openUrlInSplit } from '../browser/new-tab/new-tab-open'
 import { showTab } from '../chat-rooms/room-show'
+import { useChatTabOwners } from '../chat-rooms/tab-owner-store'
 import { getTabChatTerminal } from '../tab-chat/tab-chat-terminal-registry'
 import { sendToTabRoomAgent } from '../tab-chat/hand-to-agent'
 import { fixRequestPrompt, type CommandRun } from './command-runs-model'
@@ -25,7 +26,7 @@ export function runSidebarCommand(
   entry: HostedTerminalQuickCommand,
   worktreeId: string,
   groupId: string | null
-): void {
+): string | null {
   const launched = runQuickCommandInNewTab({
     command: entry.command,
     worktreeId,
@@ -34,7 +35,7 @@ export function runSidebarCommand(
   })
   // Agent prompts open a chat, which the sidebar already lists; only shell commands get a card.
   if (!launched || isTerminalAgentQuickCommand(entry.command)) {
-    return
+    return null
   }
   useCommandRuns.getState().start({
     tabId: launched.tabId,
@@ -43,6 +44,38 @@ export function runSidebarCommand(
     label: entry.command.label,
     command: flattenTerminalQuickCommand(entry.command).command
   })
+  return launched.tabId
+}
+
+/**
+ * Starts the project's dev apps that are not running yet, each in its own terminal, and shares
+ * every terminal with all rooms so no single chat owns them.
+ */
+export function startDevApps(
+  entries: readonly HostedTerminalQuickCommand[],
+  worktreeId: string,
+  groupId: string | null
+): void {
+  for (const entry of entries) {
+    if (isTerminalAgentQuickCommand(entry.command)) {
+      continue
+    }
+    const tabId = runSidebarCommand(entry, worktreeId, groupId)
+    const run = tabId ? useCommandRuns.getState().runs[tabId] : undefined
+    const tab = run ? unifiedTabOf(run) : undefined
+    if (tab) {
+      useChatTabOwners.getState().share(worktreeId, tab.id)
+    }
+  }
+}
+
+/** Sends Ctrl+C to every run that is still going. */
+export function stopAllRuns(runs: readonly CommandRun[]): void {
+  for (const run of runs) {
+    if (run.endedAt === null) {
+      stopRun(run)
+    }
+  }
 }
 
 function ptyIdOf(tabId: string): string | null {
@@ -90,10 +123,10 @@ export function showRunTab(run: CommandRun): void {
   }
 }
 
-/** Opens the address a dev server printed in a browser split beside the terminal. */
-export function openRunUrl(run: CommandRun): void {
+/** Opens the address a dev server printed in a browser split, in the workspace on screen. */
+export function openRunUrl(run: CommandRun, worktreeId: string): void {
   if (run.localUrl) {
-    openUrlInSplit(run.worktreeId, run.localUrl)
+    openUrlInSplit(worktreeId || run.worktreeId, run.localUrl)
   }
 }
 

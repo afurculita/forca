@@ -3,10 +3,12 @@ import {
   commandRunElapsed,
   commandRunHasCard,
   commandRunState,
+  devAppKeysToStart,
   findLocalUrl,
   fixRequestPrompt,
   lastOutputLine,
   localUrlLabel,
+  runListSummary,
   type CommandRun
 } from './command-runs-model'
 
@@ -116,5 +118,27 @@ describe('fixRequestPrompt', () => {
     expect(prompt).not.toContain('line 39\n')
     expect(prompt).toContain('line 40\n')
     expect(prompt).toContain('line 119')
+  })
+})
+
+describe('devAppKeysToStart', () => {
+  it('skips dev apps that already run and keeps the marked order', () => {
+    const runs = [
+      run({ tabId: 'a', commandKey: 'api' }),
+      run({ tabId: 'b', commandKey: 'web', endedAt: 2_000, exitCode: 1 })
+    ]
+    expect(devAppKeysToStart(['web', 'api', 'worker'], runs)).toEqual(['web', 'worker'])
+  })
+})
+
+describe('runListSummary', () => {
+  it('counts running and failed runs and lists the running ports', () => {
+    const runs = [
+      run({ tabId: 'a', localUrl: 'http://localhost:3008' }),
+      run({ tabId: 'b' }),
+      run({ tabId: 'c', endedAt: 2_000, exitCode: 2, localUrl: 'http://localhost:4000' }),
+      run({ tabId: 'd', endedAt: 2_000, exitCode: 0 })
+    ]
+    expect(runListSummary(runs)).toEqual({ running: 2, failed: 1, ports: [':3008'] })
   })
 })

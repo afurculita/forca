@@ -111,7 +111,7 @@ export const closed = defineFixture({
   width: 300,
   render: () => (
     <Sidebar>
-      <SidebarRunCards runs={runs} />
+      <SidebarRunCards runs={runs} worktreeId="w1" devAppsToStart={1} onStartDevApps={noop} />
       <SidebarRunBar
         mostRecent={build}
         lastState="passed"
@@ -136,6 +136,10 @@ export const sheet = defineFixture({
           hosts={[{ hostId, label: 'This Mac', commands: [] }]}
           hostLoadFailed={false}
           lastState={lastState}
+          devAppKeys={[repoCommands[0].key]}
+          devAppsToStart={1}
+          onToggleDevApp={noop}
+          onStartDevApps={noop}
           onRun={noop}
           onEdit={noop}
           onDelete={noop}

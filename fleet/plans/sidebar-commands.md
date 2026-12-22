@@ -19,6 +19,21 @@ Decided 2026-12-16: variants C + D from the mockups (run bar with a sheet, plus 
 - Agent-prompt commands open a chat as before and get no card. The chat already shows in the
   sidebar.
 
+## Run list and dev apps (2026-12-21)
+
+The big cards took over the sidebar and could not be put away. They are now a compact list.
+
+- One header line ("5 running · 1 failed") folds the whole list. Folded, it still shows the
+  ports. The fold is saved (localStorage, every window).
+- Each run is one line: spinner or ✗, name (click shows its terminal), ":port" (opens the page),
+  time. Hover gives Restart and Stop, or Ask agent to fix, Run again and Hide for a failed run.
+  The last output line is the row's tooltip. "Stop all" sits on the header.
+- The list shows every run of the project, whichever chat or workspace started it.
+- **Dev apps.** In the sheet, the pin on a command marks it as a dev app of this project
+  (`dev-apps-store.ts`, saved per repo). "Start dev apps" (top of the sheet, and "Start n" on the
+  list header) starts every marked app that is not running. Each gets its own terminal, shared
+  with all rooms, so no single chat owns it.
+
 ## How runs are followed
 
 - A run is keyed by its terminal tab and kept in memory for this window (`command-runs-store.ts`).
