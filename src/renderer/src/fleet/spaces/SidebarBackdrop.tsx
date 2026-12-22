@@ -1,66 +1,46 @@
-// Forca fork: the spaces sidebar's background, made from the Forca icon's own parts: the glass
-// look's soft colour orbs and the Fin Orb mark, tinted with the space's colour. It stays faint so
-// rows read as before; nothing moves, so it costs one paint.
+// Forca fork: the background of the sidebar's pinned head (the space's name, status line and
+// Start box), from the Forca icon's glass look: its lit corner in the space's colour and a lighter
+// partner, and its orb turned into a fine grid of tiny dots that fades out from the top right.
+// It lives only in the head and fades into the list under it, so the lists keep the plain
+// sidebar colour. Nothing moves.
 import React from 'react'
-import { MARK_LAYERS } from '../../../../shared/fleet/forca-icon-svg-kit'
 
-const [ORB, FIN] = MARK_LAYERS.finOrb
-
-// Bubbles over the fin, in the mark's 200-wide box: x, y, radius, opacity (percent).
-const BUBBLES: readonly (readonly [number, number, number, number])[] = [
-  [128, 92, 6, 24],
-  [108, 62, 4, 18],
-  [140, 40, 2.5, 14]
-]
-
-/** `color` is the space's colour; any CSS colour works. */
+/**
+ * Sits behind the head's content: the head needs `isolate` so this can go under its children
+ * with `-z-10`. `color` is the space's colour; any CSS colour works.
+ */
 export function SidebarBackdrop({ color }: { color: string }): React.JSX.Element {
-  const tint = (percent: number): string => `color-mix(in srgb, ${color} ${percent}%, transparent)`
+  const tint = (percent: number): string => `color-mix(in oklch, ${color} ${percent}%, transparent)`
   // A lighter partner for the space colour, like the icon's two-colour tile.
   const partner = (percent: number): string =>
-    `color-mix(in srgb, color-mix(in oklch, ${color} 55%, white) ${percent}%, transparent)`
+    `color-mix(in oklch, color-mix(in oklch, ${color} 45%, white) ${percent}%, transparent)`
   return (
     <div
       aria-hidden
       data-forca-sidebar-backdrop
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      // The whole band fades into the list under it: no edge to see.
+      style={{ maskImage: 'linear-gradient(to bottom, black 50%, transparent)' }}
     >
-      {/* The top: two glows, like the glass tile's lit corner and its partner colour. */}
       <div
-        className="absolute inset-x-0 top-0 h-56"
+        className="absolute inset-0"
         style={{
           background: [
-            `radial-gradient(120% 90% at 0% 0%, ${tint(30)}, transparent 70%)`,
-            `radial-gradient(80% 70% at 100% 10%, ${partner(16)}, transparent 70%)`
+            `radial-gradient(110% 130% at 0% 0%, ${tint(24)}, transparent 72%)`,
+            `radial-gradient(70% 120% at 100% 0%, ${partner(12)}, transparent 70%)`
           ].join(', ')
         }}
       />
-      {/* Two soft orbs lower down, as in the glass material. */}
+      {/* The orb as a texture: tiny dots, strongest in the top-right corner. */}
       <div
-        className="absolute -left-16 top-[42%] size-56 rounded-full blur-3xl"
-        style={{ background: tint(12) }}
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `radial-gradient(circle, ${partner(38)} 1px, transparent 1.6px)`,
+          backgroundSize: '10px 10px',
+          backgroundPosition: '-5px -5px',
+          maskImage: 'radial-gradient(85% 110% at 100% 0%, black, transparent 75%)'
+        }}
       />
-      <div
-        className="absolute -right-20 bottom-24 size-64 rounded-full blur-3xl"
-        style={{ background: partner(10) }}
-      />
-      {/* The Fin Orb mark, large and faint in the bottom corner above the dock, with a few
-          bubbles rising from it. */}
-      <svg viewBox="0 0 200 260" className="absolute -right-6 bottom-16 w-52 -rotate-[8deg]">
-        <path d={ORB.d} transform="translate(0 60)" fill={tint(16)} />
-        <path d={FIN.d} transform="translate(0 60)" fill={partner(14)} />
-        {BUBBLES.map(([cx, cy, r, alpha]) => (
-          <circle
-            key={`${cx}-${cy}`}
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke={tint(alpha)}
-            strokeWidth={1.5}
-          />
-        ))}
-      </svg>
     </div>
   )
 }

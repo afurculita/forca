@@ -6,6 +6,7 @@ import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-ag
 import { OrcaMascot } from '../mascot/OrcaMascot'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceMenu } from './SpaceMenu'
+import { SidebarBackdrop } from './SidebarBackdrop'
 import { ActivityBadges, activityLabel } from './SpaceBadges'
 import type { SpaceActivity } from './space-activity'
 import type { SpaceInfo } from './space-data'
@@ -72,7 +73,8 @@ export function SpaceHead({
     useSpaces.getState().setChatFilter(filter === kind ? null : { space: space.id, kind })
 
   return (
-    <div data-forca-space-head={space.id} className="relative shrink-0 pt-1.5">
+    <div data-forca-space-head={space.id} className="relative isolate shrink-0 pt-1.5 pb-1">
+      <SidebarBackdrop color={space.color} />
       <SpaceMenu space={space} spaceIds={spaceIds} className="px-1.5">
         {(openBelow) => (
           <div className="flex h-[30px] min-w-0 items-center gap-1 pe-1.5">

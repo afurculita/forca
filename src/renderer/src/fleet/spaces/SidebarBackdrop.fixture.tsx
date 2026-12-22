@@ -12,14 +12,18 @@ const TABS = ['orca-tabs.html', 'Force spaces rooms chat tabs', 'Codex vs Forca 
 function Panel({ color, name }: { color: string; name: string }): React.JSX.Element {
   return (
     <div className="relative flex h-[640px] w-[280px] flex-col overflow-hidden rounded-xl border border-border bg-sidebar text-sidebar-foreground">
-      <SidebarBackdrop color={color} />
-      <div className="relative flex items-center gap-2 px-3 pt-3 text-[14px] font-semibold">
-        <span className="size-5 rounded-md" style={{ background: color }} />
-        {name}
-      </div>
-      <div className="relative px-3.5 pt-1 text-[11.5px] text-muted-foreground">15 done today</div>
-      <div className="relative mx-3 mt-2 h-8 rounded-lg border border-border bg-background/40 px-3 text-[12px] leading-8 text-muted-foreground">
-        Start a task, open a URL or file…
+      <div className="relative isolate pt-1.5 pb-1">
+        <SidebarBackdrop color={color} />
+        <div className="flex items-center gap-2 px-3 pt-1.5 text-[14px] font-semibold">
+          <span className="size-5 rounded-md" style={{ background: color }} />
+          {name}
+        </div>
+        <div className="px-3.5 pt-1 text-[11.5px] text-muted-foreground">
+          2 working · 5 done today
+        </div>
+        <div className="mx-3 mt-2 mb-1 h-8 rounded-lg border border-border bg-background/40 px-3 text-[12px] leading-8 text-muted-foreground">
+          Start a task, open a URL or file…
+        </div>
       </div>
       <div className="relative">
         <div className={SIDEBAR_SECTION_LABEL}>Work</div>
