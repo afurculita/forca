@@ -32,6 +32,7 @@ import {
 import { setFolded, useRepoView, type WorkItemList } from './github-sidebar-store'
 import { actOnRun, openRunLogs, startRunFix, type GitHubTabRepo } from './github-run-actions'
 import { GitHubQuietRow, GitHubRow, GitHubRowAction, GitHubSection } from './GitHubSidebarParts'
+import { GitHubRepoSections } from './GitHubSidebarRepoSections'
 
 const NOW_TICK_MS = 10_000
 
@@ -45,7 +46,15 @@ function useNow(): number {
   return now
 }
 
-const FETCHES: readonly GitHubSidebarFetch[] = ['status', 'prs', 'issues']
+const FETCHES: readonly GitHubSidebarFetch[] = [
+  'status',
+  'prs',
+  'issues',
+  'branches',
+  'releases',
+  'deployments',
+  'alerts'
+]
 const DAY_MS = 24 * 60 * 60_000
 
 /** Running and queued first, then failures from the last day, then the newest success. */
@@ -368,6 +377,17 @@ export default function GitHubSidebarPanel(): React.JSX.Element {
             ) : null}
           </GitHubSection>
         )}
+        {status ? (
+          <GitHubRepoSections
+            view={view}
+            status={status}
+            open={open}
+            fold={fold}
+            t={t}
+            locale={locale}
+            now={now}
+          />
+        ) : null}
       </div>
     </div>
   )

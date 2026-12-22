@@ -39540,7 +39540,28 @@
       "rerunFailed": "Could not rerun the run",
       "cancelled": "Cancelling {{workflow}}",
       "rerunStarted": "Rerunning {{workflow}}",
-      "fixFailed": "Could not read the failed jobs"
+      "fixFailed": "Could not read the failed jobs",
+      "branches": "Branches",
+      "releases": "Releases",
+      "prerelease": "Pre-release",
+      "deployments": "Deployments",
+      "security": "Security",
+      "dependabot": "Dependabot",
+      "codeScanning": "Code scanning",
+      "noAlertAccess": "No access to alerts",
+      "deploy": {
+        "success": "Deployed",
+        "failure": "Failed",
+        "inProgress": "Deploying",
+        "waiting": "Waiting",
+        "inactive": "Replaced"
+      },
+      "severity": {
+        "critical": "{{count}} critical",
+        "high": "{{count}} high",
+        "medium": "{{count}} medium",
+        "low": "{{count}} low"
+      }
     }
   },
   "projectSetup": {

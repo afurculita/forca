@@ -3,7 +3,7 @@ import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import type { GitHubRepoRun } from '../../../../shared/fleet/github-repo/github-repo-types'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import { repoKey } from './github-sidebar-refresh'
-import { setEntry, setError } from './github-sidebar-store'
+import { setEntry, setError, setFolded } from './github-sidebar-store'
 import GitHubSidebarPanel from './GitHubSidebarPanel'
 
 const WORKTREE = makeWorktree({
@@ -114,6 +114,49 @@ function seed(): void {
       })
     ]
   })
+  seedRepoSections(now)
+  // Why: fold states persist in the fixture browser's storage between shots.
+  foldOnly()
+}
+
+function seedRepoSections(now: number): void {
+  const at = (minutes: number): string => new Date(now - minutes * MIN).toISOString()
+  setEntry(KEY, 'branches', [
+    { name: 'fix-login', ahead: 4, behind: 1, committedAt: at(25), pullRequest: 412 },
+    { name: 'rooms/simplify', ahead: 12, behind: 0, committedAt: at(180), pullRequest: null }
+  ])
+  setEntry(KEY, 'releases', [
+    {
+      name: 'v1.4.318',
+      tag: 'v1.4.318',
+      draft: true,
+      prerelease: false,
+      publishedAt: null,
+      url: 'https://github.com/acme/forca/releases/tag/v1.4.318'
+    },
+    {
+      name: 'Winter build',
+      tag: 'v1.4.317',
+      draft: false,
+      prerelease: false,
+      publishedAt: at(26 * 60),
+      url: 'https://github.com/acme/forca/releases/tag/v1.4.317'
+    }
+  ])
+  setEntry(KEY, 'deployments', [
+    {
+      environment: 'production',
+      state: 'success',
+      createdAt: at(90),
+      commit: 'a1b2c3d',
+      url: null
+    },
+    { environment: 'staging', state: 'failure', createdAt: at(15), commit: 'e4f5a6b', url: null }
+  ])
+  setEntry(KEY, 'alerts', {
+    dependabot: { critical: 0, high: 2, medium: 1, low: 0 },
+    codeScanning: { critical: 1, high: 0, medium: 0, low: 0 }
+  })
 }
 
 const store = {
@@ -171,4 +214,45 @@ export const runningRunActions = defineFixture({
   setup: seed,
   interact: focusRun(1),
   render: panel
+})
+
+function foldOnly(...ids: string[]): void {
+  for (const id of [
+    'actions',
+    'prs',
+    'issues',
+    'branches',
+    'releases',
+    'deployments',
+    'security'
+  ]) {
+    setFolded(KEY, id, ids.includes(id))
+  }
+}
+
+const tallPanel = (): React.JSX.Element => (
+  <div className="h-[560px] bg-sidebar">
+    <GitHubSidebarPanel />
+  </div>
+)
+
+export const repoSections = defineFixture({
+  width: 360,
+  store,
+  setup: () => {
+    seed()
+    foldOnly('actions', 'prs', 'issues')
+  },
+  render: tallPanel
+})
+
+export const noAlertAccess = defineFixture({
+  width: 360,
+  store,
+  setup: () => {
+    seed()
+    setEntry(KEY, 'alerts', { dependabot: 'noAccess', codeScanning: 'noAccess' })
+    foldOnly('actions', 'prs', 'issues', 'branches', 'releases')
+  },
+  render: tallPanel
 })

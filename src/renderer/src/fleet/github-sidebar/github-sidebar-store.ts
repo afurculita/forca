@@ -2,6 +2,10 @@
 // shows at once and then refreshes (fleet/plans/github-sidebar.md).
 import { create } from 'zustand'
 import type {
+  GitHubRepoAlerts,
+  GitHubRepoBranch,
+  GitHubRepoDeployment,
+  GitHubRepoRelease,
   GitHubRepoRun,
   GitHubRepoRunStatus
 } from '../../../../shared/fleet/github-repo/github-repo-types'
@@ -14,6 +18,10 @@ export type GitHubSidebarData = {
   runs: GitHubRepoRun[]
   prs: WorkItemList
   issues: WorkItemList
+  branches: GitHubRepoBranch[]
+  releases: GitHubRepoRelease[]
+  deployments: GitHubRepoDeployment[]
+  alerts: GitHubRepoAlerts
 }
 export type GitHubSidebarKey = keyof GitHubSidebarData
 
