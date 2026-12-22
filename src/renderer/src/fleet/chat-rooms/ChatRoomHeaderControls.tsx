@@ -25,6 +25,8 @@ import { PaneHead } from '../no-tab-strip/PaneHead'
 import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
 import { RoomBottomPaneMenuItem } from './RoomBottomPaneMenuItem'
+import { ChatTaskKey } from '../trackers/sidebar/ChatTaskKey'
+import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { ChatRoomAddMenu } from './ChatRoomAddMenu'
 import './room-chat-header.css'
 
@@ -194,10 +196,21 @@ function ChatRoomName({ view }: { view: ChatRoomView }): React.JSX.Element {
   )
   const fallback = chatTab ? liveTabTitle(chatTab, undefined) : ''
   const row = useWorktreeAgentRow(paneKey ?? '')
+  // The room head replaced the chat's tab, so the key of the task it works on shows here
+  // (fleet/plans/tasks-in-chat.md, 3).
+  const sessionId =
+    chatTab?.contentType === 'agent-session'
+      ? chatTab.entityId
+      : paneKey
+        ? chatPaneKeySessionId(paneKey)
+        : null
   return (
-    <span className="min-w-0 truncate text-xs font-medium text-foreground">
-      {row ? <ChatRowName row={row} fallback={fallback} /> : fallback}
-    </span>
+    <>
+      <ChatTaskKey sessionId={sessionId} className="h-4" />
+      <span className="min-w-0 truncate text-xs font-medium text-foreground">
+        {row ? <ChatRowName row={row} fallback={fallback} /> : fallback}
+      </span>
+    </>
   )
 }
 
