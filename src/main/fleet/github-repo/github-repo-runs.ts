@@ -99,6 +99,8 @@ export async function readRunStatus(
   return {
     runs,
     status: {
+      slug: `${gh.ownerRepo.owner}/${gh.ownerRepo.repo}`,
+      url: `https://${gh.ownerRepo.host ?? 'github.com'}/${gh.ownerRepo.owner}/${gh.ownerRepo.repo}`,
       defaultBranch,
       running: runs.filter((run) => isActive(run.state)).length,
       defaultBranchState: defaultBranchState(runs, defaultBranch)

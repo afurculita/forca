@@ -39513,6 +39513,24 @@
         "by": "Read by {{model}}",
         "applied": "Items sent: {{count}}"
       }
+    },
+    "githubSidebar": {
+      "tab": "GitHub",
+      "noWorkspace": "Open a workspace to see its GitHub repo here.",
+      "noRepo": "This workspace has no GitHub repository.",
+      "loading": "Reading GitHub…",
+      "updated": "Updated {{when}}",
+      "refresh": "Refresh",
+      "actions": "Actions",
+      "running": "{{count}} running",
+      "all": "All",
+      "noRuns": "No recent runs.",
+      "pullRequests": "Pull requests",
+      "allCount": "All {{count}}",
+      "reviewRequested": "review requested",
+      "issues": "Issues",
+      "assignedToYou": "assigned to you",
+      "draft": "Draft"
     }
   },
   "projectSetup": {

@@ -110,7 +110,9 @@ export const STATIC_RIGHT_SIDEBAR_TABS = [
   'bot-chats',
   'bot-people',
   // Forca fork: the video tools, when moved to the right sidebar (fleet/plans/youtube.md).
-  'video'
+  'video',
+  // Forca fork: the repo's GitHub state (fleet/plans/github-sidebar.md).
+  'github'
 ] as const
 export type StaticRightSidebarTab = (typeof STATIC_RIGHT_SIDEBAR_TABS)[number]
 export type RightSidebarTab =
