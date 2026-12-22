@@ -92,9 +92,12 @@ alerts", with no retry loop.
 - Main: `src/main/fleet/github-repo/`: one file per read (runs, branches, releases, deployments, alerts, run status
   for the dot) and one for run actions (cancel; rerun reuses `rerun-pr-checks.ts`'s POSTs; job log tails reuse
   `check-job-log-tails.ts`). Each resolves the repo with `resolveGitHubRepoExecution`.
-- Runtime RPC methods `fleetGitHub.runStatus`, `fleetGitHub.repoSection`, `fleetGitHub.cancelRun`,
-  `fleetGitHub.rerunRun`, `fleetGitHub.runFailureContext`, so the same calls work on a paired server and later on
-  mobile. Plus the matching Electron IPC in a fork preload file.
+- Runtime RPC methods (built in phase 1): `fleetGitHub.runStatus` (the icon's dot), `fleetGitHub.repoSection`
+  (`runs`, `branches`, `releases`, `deployments`, `alerts`), `fleetGitHub.cancelRun`, `fleetGitHub.rerunRun`,
+  `fleetGitHub.runFailureContext`. The renderer calls them with `callRuntimeRpc`, which also works locally, so there is
+  no separate Electron IPC. Teammates are refused. Pull requests and issues reuse the Tasks page's
+  `github.listWorkItems`. Branches come from the repo's push activity (GraphQL's commit-date order is wrong on
+  repos with many branches), then one GraphQL call for ahead/behind and the open PR.
 - Renderer: `src/renderer/src/fleet/github-sidebar/`: `GitHubSidebarPanel.tsx`, one small component per section, a
   refresh hook, `github-sidebar-activity.ts` for the icon and its dot.
 - One-line hooks in upstream files, the same five places as the `video` tab: `'github'` in

@@ -109,6 +109,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetCalls.'],
     async () => (await import('./fleet/fleet-calls')).FLEET_CALLS_METHODS
   ),
+  // Forca fork: the right-sidebar GitHub tab (fleet/plans/github-sidebar.md).
+  prefixRpcMethodGroup(
+    ['fleetGitHub.'],
+    async () => (await import('./fleet/fleet-github')).FLEET_GITHUB_METHODS
+  ),
   // Forca fork: `orca keybindings reload`.
   prefixRpcMethodGroup(
     ['fleetKeybindings.'],

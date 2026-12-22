@@ -48,6 +48,8 @@ import { FLEET_SHARED_TABS_METHODS } from './fleet/fleet-shared-tabs'
 import { FLEET_COMMAND_OUTPUT_METHODS } from './fleet/fleet-command-output'
 // Forca fork: calls and their transcripts (fleet/plans/calls.md).
 import { FLEET_CALLS_METHODS } from './fleet/fleet-calls'
+// Forca fork: the right-sidebar GitHub tab (fleet/plans/github-sidebar.md).
+import { FLEET_GITHUB_METHODS } from './fleet/fleet-github'
 import { COMPUTER_METHODS } from './computer/computer'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
@@ -193,6 +195,7 @@ const SERVICE_RPC_METHODS = [
   ...FLEET_SHARED_TABS_METHODS,
   ...FLEET_COMMAND_OUTPUT_METHODS,
   ...FLEET_CALLS_METHODS,
+  ...FLEET_GITHUB_METHODS,
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,

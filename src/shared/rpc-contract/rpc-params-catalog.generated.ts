@@ -587,6 +587,12 @@ import {
   FleetCallsUpdateParams
 } from './fleet/fleet-calls-params'
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
+import {
+  FleetGitHubRepoParams,
+  FleetGitHubRerunParams,
+  FleetGitHubRunParams,
+  FleetGitHubSectionParams
+} from './fleet/fleet-github-params'
 import { FleetIconsAiPickParams } from './fleet/fleet-icons-params'
 import {
   FleetLinkRoutingAskParams,
@@ -2067,6 +2073,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetCalls.show': FleetCallIdParams,
   'fleetCalls.update': FleetCallsUpdateParams,
   'fleetCommandOutput.tail': FleetCommandOutputTailParams,
+  'fleetGitHub.cancelRun': FleetGitHubRunParams,
+  'fleetGitHub.repoSection': FleetGitHubSectionParams,
+  'fleetGitHub.rerunRun': FleetGitHubRerunParams,
+  'fleetGitHub.runFailureContext': FleetGitHubRunParams,
+  'fleetGitHub.runStatus': FleetGitHubRepoParams,
   'fleetIcons.aiPick': FleetIconsAiPickParams,
   'fleetKeybindings.reload': null,
   'fleetLinkRouting.ask': FleetLinkRoutingAskParams,

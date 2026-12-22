@@ -304,4 +304,10 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
   }
 
   protected readonly persistedClientHostedBrowserWorktreeIds = new Set<string>()
+
+  // Forca fork: a repo and its git options for the GitHub tab (fleet/plans/github-sidebar.md).
+  async fleetGitHubRepo(selector: string) {
+    const repo = await this.resolveRepoSelector(selector)
+    return { repo, localGitArgs: this.getLocalGitExecutionOptionArgs(repo) }
+  }
 }
