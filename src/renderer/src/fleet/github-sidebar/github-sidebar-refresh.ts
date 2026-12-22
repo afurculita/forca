@@ -7,6 +7,7 @@ import {
   ISSUE_QUERIES,
   PR_QUERIES,
   readRunStatus,
+  readSection,
   readWorkItemCount,
   readWorkItems,
   type GitHubSidebarRepo
@@ -14,7 +15,8 @@ import {
 import { repoView, setEntry, setError, type WorkItemList } from './github-sidebar-store'
 
 /** What one fetch fills: the run status call also brings the runs list. */
-export type GitHubSidebarFetch = 'status' | 'prs' | 'issues'
+export type GitHubSidebarFetch = 'status' | 'prs' | 'issues' | SectionFetch
+type SectionFetch = 'branches' | 'releases' | 'deployments' | 'alerts'
 
 export const SECTION_ROWS = 5
 const TICK_MS = 5_000
@@ -22,7 +24,12 @@ const RUNNING_TTL_MS = 15_000
 const TTL_MS: Record<GitHubSidebarFetch, number> = {
   status: 60_000,
   prs: 5 * 60_000,
-  issues: 5 * 60_000
+  issues: 5 * 60_000,
+  branches: 5 * 60_000,
+  releases: 5 * 60_000,
+  deployments: 5 * 60_000,
+  // Why: alerts change slowly, and a 403 (no access) should not be asked again often.
+  alerts: 15 * 60_000
 }
 const CADENCE_FACTOR = { default: 1, reduced: 2, minimal: 4, off: Number.POSITIVE_INFINITY }
 
@@ -54,6 +61,33 @@ async function workItems(
   }
 }
 
+async function fetchSection(
+  repo: GitHubSidebarRepo,
+  key: string,
+  name: SectionFetch,
+  wake: boolean
+): Promise<void> {
+  const result = await readSection(repo, name, wake)
+  if (!result.ok) {
+    setError(key, name, result.error, result.noRepo === true)
+    return
+  }
+  const { data } = result
+  switch (data.section) {
+    case 'branches':
+      setEntry(key, 'branches', data.branches)
+      return
+    case 'releases':
+      setEntry(key, 'releases', data.releases)
+      return
+    case 'deployments':
+      setEntry(key, 'deployments', data.deployments)
+      return
+    case 'alerts':
+      setEntry(key, 'alerts', data.alerts)
+  }
+}
+
 async function fetchOne(
   repo: GitHubSidebarRepo,
   key: string,
@@ -71,7 +105,11 @@ async function fetchOne(
       setEntry(key, 'runs', result.runs)
       return
     }
-    setEntry(key, name, await workItems(repo, name === 'prs' ? PR_QUERIES : ISSUE_QUERIES))
+    if (name === 'prs' || name === 'issues') {
+      setEntry(key, name, await workItems(repo, name === 'prs' ? PR_QUERIES : ISSUE_QUERIES))
+      return
+    }
+    await fetchSection(repo, key, name, wake)
   } catch (err) {
     setError(key, name, message(err))
   }
