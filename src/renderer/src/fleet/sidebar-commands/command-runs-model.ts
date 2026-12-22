@@ -122,3 +122,37 @@ export function fixRequestPrompt(run: CommandRun, output: string): string {
     '```'
   ].join('\n')
 }
+
+/** The dev apps (by quick command key) that have no running run yet, in the order they were marked. */
+export function devAppKeysToStart(
+  devAppKeys: readonly string[],
+  runs: readonly CommandRun[]
+): string[] {
+  const running = new Set(
+    runs.filter((run) => commandRunState(run) === 'running').map((run) => run.commandKey)
+  )
+  return devAppKeys.filter((key) => !running.has(key))
+}
+
+/** What the folded run list says in one line: counts and the dev servers' ports. */
+export function runListSummary(runs: readonly CommandRun[]): {
+  running: number
+  failed: number
+  ports: string[]
+} {
+  let running = 0
+  let failed = 0
+  const ports: string[] = []
+  for (const run of runs) {
+    const state = commandRunState(run)
+    if (state === 'running') {
+      running += 1
+      if (run.localUrl) {
+        ports.push(localUrlLabel(run.localUrl))
+      }
+    } else if (state === 'failed') {
+      failed += 1
+    }
+  }
+  return { running, failed, ports }
+}

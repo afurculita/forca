@@ -38151,7 +38151,6 @@
       "runLast": "Run {{label}}",
       "addFirst": "Add a quick command",
       "all": "All quick commands",
-      "exitMeta": "exit {{code}} · {{elapsed}}",
       "showTab": "Show its terminal",
       "stop": "Stop",
       "dismiss": "Hide this card",
@@ -38159,7 +38158,19 @@
       "runAgain": "Run again",
       "open": "Open {{where}}",
       "restart": "Restart",
-      "askFailed": "The agent could not take this."
+      "askFailed": "The agent could not take this.",
+      "runningCount": "{{count}} running",
+      "failedCount": "{{count}} failed",
+      "showRuns": "Show running commands",
+      "hideRuns": "Fold running commands",
+      "startDevApps": "Start dev apps",
+      "startCount": "Start {{count}}",
+      "stopAll": "Stop all",
+      "exitShort": "exit {{code}}",
+      "unmarkDevApp": "Remove from dev apps",
+      "markDevApp": "Mark as a dev app (starts with Start dev apps)",
+      "devAppsRunning": "All dev apps are running",
+      "startDevAppsCount": "Start dev apps ({{count}})"
     },
     "devBadge": {
       "summary": "{{kind}} on port {{port}}",

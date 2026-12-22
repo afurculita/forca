@@ -1,7 +1,7 @@
 // Forca fork: the sheet the run bar's chevron slides up — every quick command, a search box that
 // filters as you type, and each command's last result (fleet/plans/sidebar-commands.md).
 import React, { useMemo, useState } from 'react'
-import { Check, Pencil, Play, Plus, Search, Trash2, X } from 'lucide-react'
+import { Check, Pencil, Pin, Play, Plus, Search, Trash2, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -23,6 +23,12 @@ type SheetProps = {
   hostLoadFailed: boolean
   /** The latest run's state for each command key. */
   lastState: ReadonlyMap<string, CommandRunState>
+  /** Keys of the commands this project marks as dev apps. */
+  devAppKeys: readonly string[]
+  /** Dev apps that are not running yet. */
+  devAppsToStart: number
+  onToggleDevApp: (entry: HostedTerminalQuickCommand) => void
+  onStartDevApps: () => void
   onRun: (entry: HostedTerminalQuickCommand) => void
   onEdit: (entry: HostedTerminalQuickCommand) => void
   onDelete: (entry: HostedTerminalQuickCommand) => void
@@ -73,6 +79,10 @@ export function SidebarCommandSheet(props: SheetProps): React.JSX.Element {
 
   const row = (entry: HostedTerminalQuickCommand): React.JSX.Element => {
     const isSelected = entry === selected
+    const isDevApp = props.devAppKeys.includes(entry.key)
+    const devAppLabel = isDevApp
+      ? t('fleet.sidebarCommands.unmarkDevApp', 'Remove from dev apps')
+      : t('fleet.sidebarCommands.markDevApp', 'Mark as a dev app (starts with Start dev apps)')
     return (
       <li key={entry.key}>
         <div
@@ -96,6 +106,23 @@ export function SidebarCommandSheet(props: SheetProps): React.JSX.Element {
               {getTerminalQuickCommandBody(entry.command)}
             </span>
           </button>
+          {isTerminalAgentQuickCommand(entry.command) ? null : (
+            <button
+              type="button"
+              aria-label={devAppLabel}
+              aria-pressed={isDevApp}
+              title={devAppLabel}
+              onClick={() => props.onToggleDevApp(entry)}
+              className={cn(
+                'grid size-5 shrink-0 place-items-center rounded hover:bg-foreground/10',
+                isDevApp
+                  ? 'text-amber-300'
+                  : cn('text-muted-foreground hover:text-foreground', !isSelected && 'invisible')
+              )}
+            >
+              <Pin className="size-3" fill={isDevApp ? 'currentColor' : 'none'} />
+            </button>
+          )}
           <span className={cn('hidden shrink-0 items-center gap-0.5', isSelected && 'flex')}>
             <IconButton
               label={t('fleet.sidebarCommands.edit', 'Edit')}
@@ -135,6 +162,24 @@ export function SidebarCommandSheet(props: SheetProps): React.JSX.Element {
           className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
+      {props.devAppKeys.length > 0 && !query ? (
+        <button
+          type="button"
+          data-forca-start-dev-apps=""
+          disabled={props.devAppsToStart === 0}
+          onClick={props.onStartDevApps}
+          className="mt-1.5 flex h-8 shrink-0 items-center gap-2 rounded-md border border-amber-400/25 bg-amber-400/[0.08] px-2 text-left text-[12.5px] font-medium text-foreground hover:bg-amber-400/[0.14] disabled:cursor-default disabled:border-border/60 disabled:bg-transparent disabled:font-normal disabled:text-muted-foreground"
+        >
+          <Play className="size-3 shrink-0" fill="currentColor" strokeWidth={0} />
+          <span className="min-w-0 flex-1 truncate">
+            {props.devAppsToStart === 0
+              ? t('fleet.sidebarCommands.devAppsRunning', 'All dev apps are running')
+              : t('fleet.sidebarCommands.startDevAppsCount', 'Start dev apps ({{count}})', {
+                  count: props.devAppsToStart
+                })}
+          </span>
+        </button>
+      ) : null}
       <div className="scrollbar-sleek -mx-1 mt-1 min-h-0 flex-1 overflow-y-auto px-1">
         {repo.length > 0 ? (
           <Group title={t('fleet.sidebarCommands.thisProject', 'This project')}>

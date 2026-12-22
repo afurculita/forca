@@ -63,6 +63,8 @@ test('sidebar commands: run from the sheet, cards follow the exit code', async (
   await expect(failed).toBeVisible({ timeout: 30_000 })
   await expect(failed).toContainText('Break build')
   await expect(failed).toContainText('exit 1')
+  // A row's actions show on hover.
+  await failed.hover()
   await expect(failed.getByRole('button', { name: 'Ask agent to fix' })).toBeVisible()
 
   // A passing command leaves no card; the run bar now shows it with a check.
@@ -78,6 +80,7 @@ test('sidebar commands: run from the sheet, cards follow the exit code', async (
   await expect(running.getByRole('button', { name: 'Open :5199' })).toBeVisible({
     timeout: 15_000
   })
+  await running.hover()
   await running.getByRole('button', { name: 'Stop' }).click()
   await expect(running).toBeHidden({ timeout: 15_000 })
 
@@ -85,4 +88,20 @@ test('sidebar commands: run from the sheet, cards follow the exit code', async (
   await failed.hover()
   await failed.getByRole('button', { name: 'Hide this card' }).click()
   await expect(commands.locator('[data-forca-sidebar-run-card]')).toHaveCount(0)
+
+  // A command marked as a dev app starts from the sheet's "Start dev apps" button.
+  await orcaPage.getByRole('button', { name: 'All quick commands' }).click()
+  const sheet = orcaPage.locator('[data-forca-sidebar-command-sheet]')
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('textbox').fill('Dev')
+  await sheet.getByRole('button', { name: /^Mark as a dev app/ }).click()
+  await expect(sheet.getByRole('button', { name: 'Remove from dev apps' })).toBeVisible()
+  await sheet.getByRole('textbox').fill('')
+  await sheet.getByRole('button', { name: 'Start dev apps (1)' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(running).toBeVisible({ timeout: 30_000 })
+  await expect(running).toContainText('Dev server')
+  await running.hover()
+  await running.getByRole('button', { name: 'Stop' }).click()
+  await expect(running).toBeHidden({ timeout: 15_000 })
 })

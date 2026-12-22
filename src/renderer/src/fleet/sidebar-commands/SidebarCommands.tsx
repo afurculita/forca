@@ -21,9 +21,16 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
-import { commandRunHasCard, commandRunState, type CommandRunState } from './command-runs-model'
+import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
+import {
+  commandRunHasCard,
+  commandRunState,
+  devAppKeysToStart,
+  type CommandRunState
+} from './command-runs-model'
 import { listenForFinishedCommands, useCommandRuns } from './command-runs-store'
-import { runSidebarCommand } from './command-run-actions'
+import { runSidebarCommand, startDevApps } from './command-run-actions'
+import { useDevAppKeys, useDevApps } from './dev-apps-store'
 import { useCommandRunOutput } from './use-command-run-output'
 import { useSidebarCommands } from './use-sidebar-commands'
 import { SidebarCommandSheet } from './SidebarCommandSheet'
@@ -64,9 +71,15 @@ export function SidebarCommands(): React.JSX.Element | null {
     const others = Object.values(runs).filter((run) => run.worktreeId !== worktreeId)
     keepOnly(new Set([...live, ...others.map((run) => run.tabId)]))
   }, [liveTabIds, worktreeId])
+  // Every run of the project shows, whichever chat or workspace started it (dev apps serve all chats).
   const runs = useMemo(
-    () => Object.values(allRuns).filter((run) => run.worktreeId === worktreeId),
-    [allRuns, worktreeId]
+    () =>
+      commands.repoId
+        ? Object.values(allRuns).filter(
+            (run) => getRepoIdFromWorktreeId(run.worktreeId) === commands.repoId
+          )
+        : [],
+    [allRuns, commands.repoId]
   )
   useCommandRunOutput(runs.some((run) => run.endedAt === null || !run.lastLine))
   const lastState = useMemo(() => {
@@ -76,7 +89,14 @@ export function SidebarCommands(): React.JSX.Element | null {
     }
     return latest
   }, [runs])
-  const cards = runs.filter(commandRunHasCard).sort((a, b) => b.startedAt - a.startedAt)
+  const cards = runs.filter(commandRunHasCard).sort((a, b) => a.startedAt - b.startedAt)
+  const devAppKeys = useDevAppKeys(commands.repoId)
+  const devAppEntries = useMemo(() => {
+    const byKey = new Map(
+      [...commands.repoCommands, ...commands.globalCommands].map((entry) => [entry.key, entry])
+    )
+    return devAppKeysToStart(devAppKeys, runs).flatMap((key) => byKey.get(key) ?? [])
+  }, [commands.repoCommands, commands.globalCommands, devAppKeys, runs])
 
   const { refreshRemoteHost } = commands
   const openSheet = useCallback(
@@ -105,6 +125,12 @@ export function SidebarCommands(): React.JSX.Element | null {
     setSheetOpen(false)
     runSidebarCommand(entry, worktreeId, commands.groupId)
   }
+  const startAllDevApps = (): void => {
+    setSheetOpen(false)
+    useDevApps.getState().setFolded(false)
+    startDevApps(devAppEntries, worktreeId, commands.groupId)
+  }
+  const repoId = commands.repoId
   const add = (hostId: ExecutionHostId): void => {
     setSheetOpen(false)
     setEditor({
@@ -136,7 +162,12 @@ export function SidebarCommands(): React.JSX.Element | null {
 
   return (
     <div data-forca-sidebar-commands="" className="relative shrink-0 border-t border-border/60">
-      <SidebarRunCards runs={cards} />
+      <SidebarRunCards
+        runs={cards}
+        worktreeId={worktreeId}
+        devAppsToStart={cards.some((card) => card.endedAt === null) ? devAppEntries.length : 0}
+        onStartDevApps={startAllDevApps}
+      />
       <Popover open={sheetOpen} onOpenChange={openSheet}>
         <PopoverAnchor asChild>
           <SidebarRunBar
@@ -161,6 +192,10 @@ export function SidebarCommands(): React.JSX.Element | null {
             hosts={commands.hosts}
             hostLoadFailed={commands.hostLoadFailed}
             lastState={lastState}
+            devAppKeys={devAppKeys}
+            devAppsToStart={devAppEntries.length}
+            onToggleDevApp={(entry) => useDevApps.getState().toggle(repoId, entry.key)}
+            onStartDevApps={startAllDevApps}
             onRun={run}
             onEdit={(entry) => {
               setSheetOpen(false)
