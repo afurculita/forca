@@ -35,7 +35,6 @@ import {
   sessionRecapRoute,
   type SessionRecapRoute
 } from './session-recap-route'
-import { prepareRecapRetitle } from '../chat-naming/chat-retitle-from-recap'
 import { readSessionRecapBackground } from './session-recap-background'
 
 export type SessionRecapHost = {
@@ -121,24 +120,17 @@ export async function summarizeSession(
   signal?: AbortSignal
 ): Promise<SessionRecapRecord> {
   await summariesOn()
-  // The same answer suggests a new chat title, when the chat may be renamed.
-  const retitle = prepareRecapRetitle(input.sessionId)
-  const title = retitle ? { current: retitle.current, style: retitle.style } : undefined
   const route = sessionRecapRoute(input.sessionId)
   const answer =
     route.kind === 'events'
       ? await askRecapModel(
           host,
           `fleet-session-recap:${input.sessionId}`,
-          buildSessionRecapPrompt({ ...input, ...(title ? { title } : {}) }),
+          buildSessionRecapPrompt(input),
           signal
         )
       : route.kind === 'chat'
-        ? await askChat(
-            route,
-            buildSessionRecapSideQuestion({ facts: input.facts, ...(title ? { title } : {}) }),
-            signal
-          )
+        ? await askChat(route, buildSessionRecapSideQuestion({ facts: input.facts }), signal)
         : null
   // Skipped, as Claude Code skips its recap on a cold cache: the saved summary stays.
   if (!answer) {
@@ -151,12 +143,8 @@ export async function summarizeSession(
   if (!parsed) {
     throw new SessionRecapUserError(`${answer.agent} gave no usable recap.`)
   }
-  const { title: newTitle, ...fields } = parsed
-  if (retitle && newTitle) {
-    void retitle.apply(newTitle)
-  }
   return saveSessionRecapSummary(input.sessionId, input.facts, {
-    ...fields,
+    ...parsed,
     model: answer.model,
     at: Date.now(),
     cursor: input.cursor

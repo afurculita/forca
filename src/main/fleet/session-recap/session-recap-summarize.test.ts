@@ -22,7 +22,6 @@ vi.mock('./session-recap-store', () => ({
     Promise.resolve({ sessionId, ...(store.saved ? { summary: store.saved } : {}) }),
   saveSessionRecapSummary: store.save
 }))
-vi.mock('../chat-naming/chat-retitle-from-recap', () => ({ prepareRecapRetitle: () => null }))
 
 const { catchUpSession, summarizeSession } = await import('./session-recap-summarize')
 

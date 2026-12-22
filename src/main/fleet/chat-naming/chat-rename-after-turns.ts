@@ -9,7 +9,6 @@ import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-w
 import { styledNamingDeps } from './chat-naming-styled-deps'
 import {
   canRenameLater,
-  installRecapRetitle,
   renameIfStill,
   stillNamedAs,
   type LaterRenameDeps
@@ -176,7 +175,6 @@ export function withChatRenameAfterTurns<Handler extends NamingHandler>(
   const styled = styledNamingDeps(withConversationRetitle(deps))
   const handler = createHandler(styled)
   const renameAfterTurns = createChatRenameAfterTurns(styled)
-  installRecapRetitle(styled)
   const observe: StatusObserver = (summary, options) => {
     renameAfterTurns(summary, options)
     handler(summary, options)
