@@ -14,6 +14,7 @@ import { readingContextText, readingSelection } from '../reading/reading-context
 import { useReading } from '../reading/reading-store'
 import { readVideoAskContext } from '../video/video-ask-read'
 import { getTabChatTerminal } from './tab-chat-terminal-registry'
+import { PDF_BYTES_SCRIPT, cachedPdfText, pdfTextFromDataUrl } from './tab-page-pdf-text'
 import {
   diffContext,
   fileContext,
@@ -23,6 +24,8 @@ import {
 } from './tab-context-build'
 
 const READ_TIMEOUT_MS = 3000
+/** A PDF is downloaded and read before the chat can answer: give it longer. */
+const PDF_READ_TIMEOUT_MS = 20_000
 
 /** The chat kind of a tab, or null for tabs the floating chat does not cover (chats, rooms…). */
 export function tabChatKind(
@@ -46,11 +49,27 @@ export function tabTitle(tab: Tab): string {
   return tab.customLabel ?? tab.generatedLabel ?? tab.label
 }
 
-function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, fallback: T, ms = READ_TIMEOUT_MS): Promise<T> {
   return Promise.race([
     promise.catch(() => fallback),
-    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), READ_TIMEOUT_MS))
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))
   ])
+}
+
+/** A PDF shown in Chromium's viewer has no page text: read the file itself. '' when not a PDF. */
+async function readPdfText(webview: Electron.WebviewTag, url: string): Promise<string> {
+  const cached = cachedPdfText(url)
+  if (cached !== undefined) {
+    return cached
+  }
+  return withTimeout(
+    (async () => {
+      const dataUrl: unknown = await webview.executeJavaScript(PDF_BYTES_SCRIPT)
+      return typeof dataUrl === 'string' ? pdfTextFromDataUrl(url, dataUrl) : ''
+    })(),
+    '',
+    PDF_READ_TIMEOUT_MS
+  )
 }
 
 const PAGE_SCRIPT = `(() => ({
@@ -100,10 +119,11 @@ async function readPage(state: AppState, tab: Tab): Promise<TabChatContext> {
         null
       )
     : null
+  const text = typeof read?.text === 'string' ? read.text : ''
   return pageContext({
     title,
     url,
-    text: typeof read?.text === 'string' ? read.text : '',
+    text: !text.trim() && webview && url ? await readPdfText(webview, url) : text,
     selection: typeof read?.selection === 'string' ? read.selection : null
   })
 }
