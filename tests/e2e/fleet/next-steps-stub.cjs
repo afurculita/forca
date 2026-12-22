@@ -15,12 +15,8 @@ if (args.includes('stream-json') || args.includes('--version') || args.includes(
   })
   process.stdin.on('end', () => {
     fs.appendFileSync(log, `${JSON.stringify({ nextStepsPrompt: prompt })}\n`)
-    const actions = prompt.includes('step 5')
-      ? [
-          { label: 'Do step 5', message: 'Go ahead with step 5: split the right side of a room.' },
-          { label: 'Rebuild the app', message: 'Rebuild the installed Forca app.' }
-        ]
-      : []
+    // The model answers a plain list of texts: each is the button and what it sends.
+    const actions = prompt.includes('step 5') ? ['Do step 5', 'Rebuild the app'] : []
     process.stdout.write(`${JSON.stringify(actions)}\n`)
     process.exit(0)
   })
