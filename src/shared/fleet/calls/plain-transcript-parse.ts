@@ -4,7 +4,7 @@ import type { CallSegment, ParsedCall } from './call-types'
 import { parseClockToMs } from './call-time-parse'
 
 const LINE =
-  /^(?:\[?((?:\d+:)?\d{1,2}:\d{2})\]?\s*[-–]?\s*)?(?:\*\*)?([^:*\n]{1,60}?)(?:\*\*)?:\s+(.+)$/
+  /^(?:\[?((?:\d+:)?\d{1,2}:\d{2})\]?\s*[-\u2013]?\s*)?(?:\*\*)?([^:*\n]{1,60}?)(?:\*\*)?:\s+(.+)$/
 
 export function parsePlainTranscript(text: string, fallbackTitle: string | null): ParsedCall {
   const normalized = text.replace(/\r\n?/g, '\n')

@@ -10,7 +10,7 @@ const NAME_PREFIX = /^([^:]{1,60}):\s+(.+)$/
 export function parseCaptionTranscript(text: string): ParsedCall {
   const blocks = text
     .replace(/\r\n?/g, '\n')
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\n{2,}/)
   const segments: CallSegment[] = []
   let lastEndMs: number | null = null
@@ -67,5 +67,5 @@ function stripTags(text: string): string {
 }
 
 export function looksLikeCaptions(text: string): boolean {
-  return /^﻿?WEBVTT/.test(text) || /^\s*\d+\s*\n\s*[\d:,]+\s*-->/.test(text)
+  return /^\uFEFF?WEBVTT/.test(text) || /^\s*\d+\s*\n\s*[\d:,]+\s*-->/.test(text)
 }
