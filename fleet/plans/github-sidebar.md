@@ -67,7 +67,8 @@ shows the row's buttons on the right:
 - **Failed:** Logs, Rerun failed, Fix.
 - **Done:** Logs, Rerun.
 
-**Logs** opens the failed (or current) job's log in a Forca browser tab at the job's `html_url`. **Fix** starts a
+**Logs** opens the first failed job's log in a Forca browser tab at the job's `html_url` (`runFailureContext` with
+`withLogs: false`, so no log download); for other runs it opens the run page, which shows its jobs live. **Fix** starts a
 new chat in this workspace with `startQuickChat`, with the workflow, branch, failed job names and the last 80 lines
 of each failed job's log (built like `command-runs-model.ts` `fixRequestPrompt` and `pr-checks-fix-prompt.ts`).
 Cancel asks nothing: GitHub can rerun a cancelled run.

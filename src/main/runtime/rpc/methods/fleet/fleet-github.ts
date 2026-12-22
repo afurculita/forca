@@ -1,6 +1,7 @@
 // Forca fork: runtime methods behind the right-sidebar GitHub tab (fleet/plans/github-sidebar.md).
 import { defineMethod, notShared } from '../../core'
 import {
+  FleetGitHubFailureParams,
   FleetGitHubRepoParams,
   FleetGitHubRerunParams,
   FleetGitHubRunParams,
@@ -73,10 +74,10 @@ export const FLEET_GITHUB_METHODS = [
   defineMethod({
     name: 'fleetGitHub.runFailureContext',
     ...notShared('workspace'),
-    params: FleetGitHubRunParams,
+    params: FleetGitHubFailureParams,
     handler: async (params, { runtime }) =>
       onRepo(runtime, { ...params, wakeWslDistro: true }, (target) =>
-        getRunFailureContext(target, params.runId)
+        getRunFailureContext(target, params.runId, params.withLogs !== false)
       )
   })
 ]

@@ -63,10 +63,11 @@ export function rerunRepoRun(
 
 export function getRunFailureContext(
   target: FleetGitHubTarget,
-  runId: number
+  runId: number,
+  withLogs = true
 ): Promise<GitHubRepoResult<{ context: GitHubRunFailureContext }>> {
   return withRepoGh(target, async (gh) => {
-    const context = await readRunFailureContext(gh, runId)
+    const context = await readRunFailureContext(gh, runId, withLogs)
     return context ? { ok: true, context } : { ok: false, error: 'Run not found.' }
   })
 }

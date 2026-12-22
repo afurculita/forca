@@ -39530,7 +39530,17 @@
       "reviewRequested": "review requested",
       "issues": "Issues",
       "assignedToYou": "assigned to you",
-      "draft": "Draft"
+      "draft": "Draft",
+      "logs": "Logs",
+      "cancel": "Cancel",
+      "rerun": "Rerun",
+      "rerunFailedJobs": "Rerun failed",
+      "fix": "Fix",
+      "cancelFailed": "Could not cancel the run",
+      "rerunFailed": "Could not rerun the run",
+      "cancelled": "Cancelling {{workflow}}",
+      "rerunStarted": "Rerunning {{workflow}}",
+      "fixFailed": "Could not read the failed jobs"
     }
   },
   "projectSetup": {

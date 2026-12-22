@@ -30,7 +30,8 @@ import {
   type GitHubSidebarFetch
 } from './github-sidebar-refresh'
 import { setFolded, useRepoView, type WorkItemList } from './github-sidebar-store'
-import { GitHubQuietRow, GitHubRow, GitHubSection } from './GitHubSidebarParts'
+import { actOnRun, openRunLogs, startRunFix, type GitHubTabRepo } from './github-run-actions'
+import { GitHubQuietRow, GitHubRow, GitHubRowAction, GitHubSection } from './GitHubSidebarParts'
 
 const NOW_TICK_MS = 10_000
 
@@ -70,6 +71,60 @@ function RunIcon({ run }: { run: GitHubRepoRun }): React.JSX.Element {
     default:
       return <CircleSlash size={14} className="text-muted-foreground" />
   }
+}
+
+type RunButton = 'logs' | 'cancel' | 'rerun' | 'rerunFailed' | 'fix'
+
+/** Running: Logs, Cancel. Failed: Logs, Rerun failed, Fix. Done: Logs, Rerun. */
+export function runButtons(run: GitHubRepoRun): RunButton[] {
+  if (run.state === 'running' || run.state === 'queued') {
+    return ['logs', 'cancel']
+  }
+  return run.state === 'failure' ? ['logs', 'rerunFailed', 'fix'] : ['logs', 'rerun']
+}
+
+function RunActions({
+  repo,
+  slug,
+  run,
+  t
+}: {
+  repo: GitHubTabRepo
+  slug: string
+  run: GitHubRepoRun
+  t: Translate
+}): React.JSX.Element {
+  const [busy, setBusy] = useState<RunButton | null>(null)
+  const labels: Record<RunButton, string> = {
+    logs: t('fleet.githubSidebar.logs', 'Logs'),
+    cancel: t('fleet.githubSidebar.cancel', 'Cancel'),
+    rerun: t('fleet.githubSidebar.rerun', 'Rerun'),
+    rerunFailed: t('fleet.githubSidebar.rerunFailedJobs', 'Rerun failed'),
+    fix: t('fleet.githubSidebar.fix', 'Fix')
+  }
+  const press = (button: RunButton): void => {
+    setBusy(button)
+    const done =
+      button === 'logs'
+        ? openRunLogs(repo, run)
+        : button === 'fix'
+          ? startRunFix(repo, slug, run)
+          : actOnRun(repo, run, button)
+    void done.finally(() => setBusy(null))
+  }
+  return (
+    <>
+      {runButtons(run).map((button) => (
+        <GitHubRowAction
+          key={button}
+          label={labels[button]}
+          busy={busy === button}
+          disabled={busy !== null}
+          onClick={() => press(button)}
+        />
+      ))}
+    </>
+  )
 }
 
 function seconds(fromIso: string | null, toMs: number): number {
@@ -246,6 +301,9 @@ export default function GitHubSidebarPanel(): React.JSX.Element {
               title={run.workflow}
               meta={runTime(run, locale, now)}
               detail={[run.branch, run.title, run.actor].filter(Boolean).join(' · ')}
+              actions={
+                status ? <RunActions repo={repo} slug={status.slug} run={run} t={t} /> : undefined
+              }
               onClick={() => open(run.url)}
             />
           ))}

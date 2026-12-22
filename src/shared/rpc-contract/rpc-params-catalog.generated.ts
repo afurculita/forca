@@ -588,6 +588,7 @@ import {
 } from './fleet/fleet-calls-params'
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
 import {
+  FleetGitHubFailureParams,
   FleetGitHubRepoParams,
   FleetGitHubRerunParams,
   FleetGitHubRunParams,
@@ -2076,7 +2077,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetGitHub.cancelRun': FleetGitHubRunParams,
   'fleetGitHub.repoSection': FleetGitHubSectionParams,
   'fleetGitHub.rerunRun': FleetGitHubRerunParams,
-  'fleetGitHub.runFailureContext': FleetGitHubRunParams,
+  'fleetGitHub.runFailureContext': FleetGitHubFailureParams,
   'fleetGitHub.runStatus': FleetGitHubRepoParams,
   'fleetIcons.aiPick': FleetIconsAiPickParams,
   'fleetKeybindings.reload': null,
