@@ -13,6 +13,7 @@ import type { AppState } from '@/store/types'
 import { isTerminalLinkActionActivation } from '@/components/terminal-pane/links/gestures/terminal-link-activation'
 import { useAppStore } from '../../../../store/index'
 import { routeNativeChatHref } from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
+import { showChatFileWhereItLives } from '@/fleet/chat-rooms/room-file-link'
 import { resolveNativeChatFileLink } from './native-chat-file-link'
 import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
 import { nativeChatPlainLinkClickBehavior } from './native-chat-link-click-behavior'
@@ -103,6 +104,15 @@ function openNativeChatFileHref(
   const target = resolveNativeChatFileLink(href, context)
   if (!target) {
     showFileLinkUnresolvedToast(route.pathText)
+    return
+  }
+  // Forca fork: a file open in another room shows there, with "Move it here" (fleet/SEAMS.md).
+  if (
+    !options.openWithSystemDefault &&
+    options.explicitDestination !== 'orca-browser' &&
+    showChatFileWhereItLives(context.worktreeId, context.sourceTabId, target.absolutePath) &&
+    target.line === null
+  ) {
     return
   }
   openDetectedFilePath(target.absolutePath, target.line, target.column, {
