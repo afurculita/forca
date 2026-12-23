@@ -16,7 +16,9 @@ export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
       'calls items',
       'calls review',
       'calls apply',
-      'calls config'
+      'calls config',
+      'calls search',
+      'calls prep'
     ],
     load: async () => ({
       ...(await import('./calls/calls-commands.js')).FLEET_CALLS_HANDLERS,
