@@ -5,6 +5,7 @@ import { todayRows, useSpaceWorkspaces, type SpaceInfo, type SpaceRows } from '.
 import { activeChatFilter } from './space-chat-filter'
 import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
 import { SpaceChatsSection } from './SpaceChatsSection'
+import { SpaceThreadsSection } from './SpaceThreadsSection'
 import { SpaceHead } from './SpaceHead'
 import { SpaceFoldersSection } from './SpaceFoldersSection'
 import { SpaceChildWorkspaces, SpaceLineagePath } from './SpaceLineageSection'
@@ -21,7 +22,8 @@ const label = (children: React.ReactNode): React.ReactNode => <Label>{children}<
 /**
  * Spaces mode: the space on screen, alone. Its header, then its sections in the person's order:
  * Favorites, Links, Needs you, Work, Tabs (the workspace on screen's tabs), all its Chats, its
- * Child workspaces, and Folders (its own folder, plain folders and git repos with their workspaces).
+ * Threads, its Child workspaces, and Folders (its own folder, plain folders and git repos with
+ * their workspaces).
  * The dock and the All sheet move between spaces.
  */
 export function SpaceOverview({
@@ -70,6 +72,7 @@ export function SpaceOverview({
         label={label}
       />
     ),
+    threads: <SpaceThreadsSection space={space.id} workspaces={workspaces} label={label} />,
     children: (
       <SpaceChildWorkspaces
         space={space.id}

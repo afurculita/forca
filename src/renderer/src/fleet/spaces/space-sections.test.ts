@@ -5,7 +5,17 @@ describe('parseSpaceSections', () => {
   it('keeps a saved order and puts a section new since then after its default neighbour', () => {
     const saved = { order: ['folders', 'chats', 'tabs', 'bogus', 'chats'], hidden: ['tabs', 'x'] }
     expect(parseSpaceSections(saved)).toEqual({
-      order: ['favorites', 'links', 'needsYou', 'work', 'folders', 'chats', 'children', 'tabs'],
+      order: [
+        'favorites',
+        'links',
+        'needsYou',
+        'work',
+        'folders',
+        'chats',
+        'threads',
+        'children',
+        'tabs'
+      ],
       hidden: ['tabs']
     })
   })

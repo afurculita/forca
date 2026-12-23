@@ -28,6 +28,15 @@ function landingWorktree(space: SpaceId): string | null {
   return sorted[0]?.id ?? null
 }
 
+/** Where a new chat or thread in a space starts: the workspace in use when it is in that space,
+ *  else the one used last. */
+export function workspaceForNewChat(space: SpaceId): string | null {
+  const state = useAppStore.getState()
+  return spaceOfWorktree(state, state.activeWorktreeId) === space
+    ? state.activeWorktreeId
+    : landingWorktree(space)
+}
+
 /** Shows a space in the sidebar and opens the workspace used last in it. */
 export function switchToSpace(space: SpaceId): void {
   const state = useAppStore.getState()
@@ -48,10 +57,7 @@ export function switchToSpace(space: SpaceId): void {
  */
 export function newChatInSpace(space: SpaceId): void {
   const state = useAppStore.getState()
-  const target =
-    spaceOfWorktree(state, state.activeWorktreeId) === space
-      ? state.activeWorktreeId
-      : landingWorktree(space)
+  const target = workspaceForNewChat(space)
   if (!target) {
     return
   }

@@ -22,6 +22,8 @@ function sectionName(id: SpaceSectionId, t: Translate): string {
       return t('fleet.spaces.sections.tabs', 'Tabs')
     case 'chats':
       return t('fleet.spaces.sections.chats', 'Chats')
+    case 'threads':
+      return t('fleet.spaces.sections.threads', 'Threads')
     case 'children':
       return t('fleet.spaces.sections.children', 'Child workspaces')
     case 'folders':
