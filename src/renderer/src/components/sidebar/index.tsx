@@ -43,7 +43,7 @@ import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { useSidebarSectionLayout } from './use-sidebar-section-layout'
 import { useWorktreeRefreshOnRepoCountChange } from './use-worktree-refresh-on-repo-count-change'
-import { ForcaSidebarBody, useForcaSpacesOn } from '@/fleet/spaces/forca-sidebar'
+import { ForcaSidebarBody, useForcaSpacesListShown } from '@/fleet/spaces/forca-sidebar'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
@@ -141,7 +141,7 @@ function Sidebar({
     popoutWindow: setScoped,
     showingAgents
   })
-  const forcaSpaces = useForcaSpacesOn() // Forca fork: spaces mode draws ForcaSidebarBody
+  const forcaSpaces = useForcaSpacesListShown() // Forca fork: the Spaces rail button draws ForcaSidebarBody
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node

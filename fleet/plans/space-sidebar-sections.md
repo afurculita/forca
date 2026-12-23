@@ -30,10 +30,19 @@ in two settings). Adding ours to it would touch 6-8 upstream files that upstream
   rows, statuses and "Move to Done", reused through their exports, never edited.
 - Upstream code is a library here: we call its components and hooks; we do not patch them.
 
+## Spaces on the app rail (Dec 23)
+
+- Spaces is its own app rail button, above upstream's Workspaces button, and it is what the rail
+  opens on at every launch. Spaces shows `ForcaSidebarBody`; Workspaces shows upstream's own
+  project list, untouched. So upstream can change its list freely without meeting ours.
+- The choice lives in a window-only store in `src/renderer/src/fleet/spaces/spaces-rail.tsx`.
+  Clicking the button already in front folds the column, like upstream's Workspaces.
+- With spaces mode off there is no Spaces button and nothing changes from upstream.
+
 ## Rules for future syncs
 
-- The only upstream seams are the switch in `sidebar/index.tsx` and the intro gate in
-  `SidebarSectionsIntroHost.tsx`. Everything else lives under `src/renderer/src/fleet/spaces/`.
+- The only upstream seams are the switch in `sidebar/index.tsx`, the intro gate in
+  `SidebarSectionsIntroHost.tsx` and the Spaces rail button hooks in `AppRail.tsx` and `AppRailButton.tsx`. Everything else lives under `src/renderer/src/fleet/spaces/`.
 - Read reactive values with hooks and pass them in. The React compiler caches pure calls by their
   arguments, so a store read inside a plain function goes stale.
 - `tests/e2e/fleet/space-sidebar-contract.spec.ts` checks that spaces mode shows only our sections:

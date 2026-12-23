@@ -13,11 +13,7 @@ import { WORKSPACE_LIST_REGION_ID, selectAppRailAutoHide } from './app-rail-layo
 import { AppRailFrame } from './AppRailFrame'
 import { trackAppRailAutoHideToggled } from './app-rail-telemetry'
 import { activateListRailItem, navigateFromRail } from './app-rail-navigation'
-import {
-  decodeRailListState,
-  selectRailListState,
-  selectRevealCurrentShown
-} from './app-rail-list-state'
+import { selectRailListState, selectRevealCurrentShown } from './app-rail-list-state'
 import { ActivityRailButton } from './ActivityRailButton'
 import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 // Forca fork: the rail's now playing picture.
@@ -52,6 +48,8 @@ import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-to
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 // Forca fork: Search, Agent Dashboard and Bots on the rail.
 import { ForcaRailTools, useForcaRailToolIds } from '@/fleet/rail-tools/ForcaRailTools'
+// Forca fork: Spaces is its own rail button above Workspaces.
+import { SpacesRailButton, pickListView, useSpacesRail } from '@/fleet/spaces/spaces-rail'
 // Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
 import { useSettingsShown } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
@@ -65,8 +63,8 @@ export function AppRail({
 }): React.JSX.Element {
   const t = useTranslate()
   const railListState = useAppStore(selectRailListState)
-  const { workspacesActive, activityActive, listShowsWorkspaces, activityInbox } =
-    decodeRailListState(railListState)
+  const forcaSpaces = useSpacesRail(railListState) // Forca fork: Spaces or Workspaces
+  const { workspacesActive, activityActive, listShowsWorkspaces, activityInbox } = forcaSpaces.list
   const settingsActive = useSettingsShown()
   const skillsPageAvailable = useAppStoreKey(
     'settings',
@@ -137,6 +135,7 @@ export function AppRail({
   const forcaToolIds = useForcaRailToolIds()
   const fixedExtraSlots =
     forcaToolIds.length +
+    forcaSpaces.ids.length +
     (activityInbox ? 1 : 0) +
     (revealCurrentShown ? 1 : 0) +
     (workspaceBoardShown ? 1 : 0)
@@ -149,6 +148,7 @@ export function AppRail({
   const destinationActive = (id: AppRailDestinationId): boolean => id === currentDestination
 
   const renderedItems: AppRailItemId[] = [
+    ...forcaSpaces.ids,
     'workspaces',
     ...(activityInbox ? (['activity'] as const) : []),
     ...forcaToolIds,
@@ -345,6 +345,7 @@ export function AppRail({
         onFocus={handleFocus}
       >
         <div className="flex flex-col items-center gap-3.5">
+          <SpacesRailButton rail={forcaSpaces} tabStopItem={tabStopItem} />
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"
@@ -363,9 +364,7 @@ export function AppRail({
                 listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
               }
               tabStop={tabStopItem === 'workspaces'}
-              onClick={() =>
-                navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
-              }
+              onClick={() => navigateFromRail(() => pickListView('workspaces'))}
             />
           </RailItem>
           {activityInbox ? (

@@ -8,6 +8,8 @@ export const APP_RAIL_ICON_SIZE = 15
 export const APP_RAIL_ICON_STROKE_WIDTH = 1.75
 
 const APP_RAIL_ITEM_IDS = [
+  // Forca fork: Spaces sits above Workspaces (fleet/plans/space-sidebar-sections.md).
+  'forcaSpaces',
   'workspaces',
   'activity',
   // Forca fork: Search, Agent Dashboard and Bots moved from the sidebar to the rail.

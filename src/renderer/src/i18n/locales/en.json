@@ -40775,6 +40775,9 @@
         "medium": "{{count}} medium",
         "low": "{{count}} low"
       }
+    },
+    "spacesRail": {
+      "label": "Spaces"
     }
   },
   "projectSetup": {
