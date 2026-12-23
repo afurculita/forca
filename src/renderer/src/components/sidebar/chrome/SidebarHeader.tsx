@@ -12,8 +12,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { preloadSidebarActivityList } from '@/components/activity/sidebar/sidebar-activity-list-preload'
 import { Bell } from 'lucide-react'
 import { appStoreActions } from '@/store/actions'
-// Forca fork: in spaces mode with the rail on, the project's own header tops the list.
-import { useForcaHidesProjectsHeader } from '@/fleet/spaces/use-forca-projects-header'
 
 type SidebarHeaderProps = {
   activityOnly?: boolean
@@ -79,7 +77,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
   )
   const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
   const inboxShowing = !scopedWindow && activityInbox && agentsViewActive
-  const forcaHidden = useForcaHidesProjectsHeader(scopedWindow || agentsViewActive)
   const listTitle = useSidebarListTitle(threadListOnly)
   const sidebarTitle = inboxShowing ? t('appRail.activity', 'Activity') : listTitle
   const activityLabel = t(
@@ -138,9 +135,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
       }
     : undefined
 
-  if (forcaHidden) {
-    return null
-  }
   return (
     <SidebarSectionHeader
       customizeSection={scopedWindow || agentsViewActive ? undefined : 'projects'}
