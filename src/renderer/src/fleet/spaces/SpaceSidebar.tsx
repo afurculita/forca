@@ -129,16 +129,14 @@ export function SpaceSidebar(): React.JSX.Element {
               activity={activity}
               now={now}
               head={FORCA_START_BOX_IN_SIDEBAR ? <SidebarStartBox /> : null}
-              top={
-                <>
-                  <SpaceFavorites />
-                  <UnsortedLinks />
-                  {needsYouOn ? (
-                    <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
-                  ) : null}
-                  <FleetWorkSection />
-                </>
-              }
+              extra={{
+                favorites: <SpaceFavorites />,
+                links: <UnsortedLinks />,
+                needsYou: needsYouOn ? (
+                  <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
+                ) : null,
+                work: <FleetWorkSection />
+              }}
             />
           ) : (
             <div className="flex-1" />

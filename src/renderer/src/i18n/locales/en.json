@@ -37294,7 +37294,11 @@
         "searchPageTabs": "tabs",
         "sidebarOnlyTabs": "Switch tabs from the sidebar only",
         "sidebarOnlyTabsDescription": "Panes show a slim head instead of a tab strip. Tabs are listed in the sidebar.",
-        "searchTabStrip": "tab strip"
+        "searchTabStrip": "tab strip",
+        "sections": "Space sections",
+        "sectionsDescription": "Show, hide and order what the space sidebar lists. Needs you lists chats waiting in other spaces.",
+        "searchNeedsYou": "needs you",
+        "searchSections": "sections"
       },
       "needsYouMore": "+{{count}} more",
       "workingCount": "{{count}} working",
@@ -37428,6 +37432,19 @@
         "quiet": "No chats running",
         "showAll": "Show all chats",
         "showOnly": "Show only these chats"
+      },
+      "sections": {
+        "favorites": "Favorites",
+        "links": "Links",
+        "needsYou": "Needs you",
+        "work": "Work",
+        "tabs": "Tabs",
+        "chats": "Chats",
+        "children": "Child workspaces",
+        "folders": "Folders",
+        "moveUp": "Move {{name}} up",
+        "moveDown": "Move {{name}} down",
+        "show": "Show {{name}}"
       }
     },
     "chatRename": {
