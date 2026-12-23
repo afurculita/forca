@@ -78,6 +78,8 @@ describe('orca-cli guide contract', () => {
       'automations',
       'bots',
       'browser',
+      // Forca fork: settings, MCP, shortcuts and forca:// links (fleet/SEAMS.md).
+      'forca',
       'links',
       'messages',
       'plugins',
