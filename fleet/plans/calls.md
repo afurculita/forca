@@ -154,9 +154,10 @@ Not yet tried on real accounts. "Unconfirmed" means forum posts, not vendor docs
   not, and today it holds 11 Slack calls and 1 Teams call. The three APIs add real speaker
   names and calls Krisp missed. A later source could record the Mac's audio and transcribe it
   on the Mac, covering calls the APIs refuse.
-- **Still to do with your accounts:** one real transcript through each API. Needed for that: a
-  Zoom General app, a Google Cloud project in Personal mode, and a Slack app with `files:read`
-  and history scopes.
+- **Decided by Alex on 2026-12-23:** no Zoom, Meet or Slack adapters for now. Alex does not use
+  Zoom or Meet, and the Slack workspace is on the free plan, which has no huddle notes. Krisp
+  (Slack and Teams calls) and file import are the sources. The adapter notes above stay for
+  later (FOR-490, Won't do for now).
 
 ## Screens
 
@@ -187,9 +188,9 @@ Agents use the same commands, so a chat can say "pull the tasks from yesterday's
 
 ## Phases
 
-0. **Step 0: check the sources with real data.** Krisp is done. For Zoom, Meet and Slack, get one
-   real transcript each through its API on your accounts, and note the plan limits. If a source
-   cannot give transcripts on your plan, it falls back to Krisp plus file import.
+0. **Step 0: check the sources with real data.** Done 2026-12-23: Krisp works with real calls;
+   Zoom and Meet are not used and Slack is on the free plan, so Krisp plus file import stay the
+   sources.
 1. **Capture and store.** Calls store, Krisp and file import, Calls page, project picker (a
    project or You), speaker naming, project settings, `orca calls`. Narrowed by Alex on
    2026-12-21: Zoom, Meet and Slack come after their real-account tests (FOR-490), together with
