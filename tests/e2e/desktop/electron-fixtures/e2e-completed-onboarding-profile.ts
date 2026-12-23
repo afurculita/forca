@@ -22,7 +22,10 @@ export function getE2ECompletedOnboardingProfile() {
         optedIn: true,
         installId: '00000000-0000-4000-8000-000000000000',
         existedBeforeTelemetryRelease: false
-      }
+      },
+      // Forca fork: settle two bottom-left cards that cover fleet specs' toasts and the rail.
+      agentCliUpdateMode: 'remind',
+      sidebarSectionsIntro: 'dismissed'
     },
     onboarding: {
       flowVersion: ONBOARDING_FLOW_VERSION,
