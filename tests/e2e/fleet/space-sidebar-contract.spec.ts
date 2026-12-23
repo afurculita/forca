@@ -31,6 +31,19 @@ test('spaces mode shows only the space sidebar, whatever upstream sections are o
   )
   await expect(orcaPage.getByText('Make the sidebar yours')).toHaveCount(0)
 
+  // The rail's Spaces button (the default) shows our sidebar; Workspaces shows upstream's list.
+  const spacesButton = orcaPage.getByTestId('forca-rail-spaces')
+  const workspacesButton = orcaPage.locator('[data-app-rail-item="workspaces"]')
+  await expect(spacesButton).toHaveAttribute('aria-current', 'page', T)
+  await workspacesButton.click()
+  await expect(orcaPage.locator('[data-forca-space-sidebar]')).toHaveCount(0, T)
+  await expect(orcaPage.locator('[data-sidebar-threads-split]').first()).toBeVisible(T)
+  await expect(workspacesButton).toHaveAttribute('aria-current', 'page')
+  await expect(spacesButton).not.toHaveAttribute('aria-current', 'page')
+  await spacesButton.click()
+  await expect(orcaPage.locator('[data-forca-space-sidebar]')).toBeVisible(T)
+  await expect(spacesButton).toHaveAttribute('aria-current', 'page')
+
   // With spaces off, upstream's own sidebar comes back.
   await orcaPage.evaluate(() => window.__forcaSpaces?.store.setState({ on: false }))
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toHaveCount(0, T)

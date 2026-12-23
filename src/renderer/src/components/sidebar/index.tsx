@@ -42,7 +42,7 @@ import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { sidebarSectionVisibility } from './sidebar-section-visibility'
-import { ForcaSidebarBody, useForcaSpacesOn } from '@/fleet/spaces/forca-sidebar'
+import { ForcaSidebarBody, useForcaSpacesListShown } from '@/fleet/spaces/forca-sidebar'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
@@ -152,7 +152,7 @@ function Sidebar({
   const sidebarThreadsPosition = useAppStoreKey('sidebarThreadsPosition')
   const sectionOrder = sidebarSectionOrder({ sidebarProjectsFirst, sidebarThreadsPosition })
   const botsEnabled = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], selectBotsEnabled)
-  const forcaSpaces = useForcaSpacesOn() // Forca fork: spaces mode draws ForcaSidebarBody
+  const forcaSpaces = useForcaSpacesListShown() // Forca fork: the Spaces rail button draws ForcaSidebarBody
   const sectionsVisible = sidebarSectionVisibility(settings, botsEnabled)
   const mainList = !setScoped && sidebarBody !== 'agents'
   const botsShown = mainList && sectionsVisible.bots
