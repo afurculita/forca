@@ -95,11 +95,6 @@ export function botFirstKickoff(bot: {
   if (bot.sharedFrom) {
     return botShareKickoff(bot.sharedFrom)
   }
-  // Forca fork: a bot made on the first-bot screen welcomes its owner with three first tasks.
-  const firstBot = firstBotKickoff(bot.templateId)
-  if (firstBot) {
-    return firstBot
-  }
   const template = botTemplate(bot.templateId)
   return template ? botTemplateKickoff(template) : BOT_CREATED_KICKOFF
 }

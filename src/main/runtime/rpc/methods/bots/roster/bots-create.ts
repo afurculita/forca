@@ -2,10 +2,11 @@
 // (`bots.createOffer`); creating from its card records the new bot against that card.
 import type { Bot } from '../../../../../../shared/bot-types'
 import { BotCreate, type BotCreateParams } from '../../../../../../shared/rpc-contract/bots-params'
-import { botFirstKickoff } from '../../../../../../shared/bots/create/bot-import'
 import { botMadeForWorkspacesKickoff } from '../../../../../../shared/bots/workspaces/bot-made-for-workspaces'
 import { runtimeBotChats } from '../../../../../bots/chats/bot-chat-session'
 import { changedBotAnswer } from '../../../../../bots/team-share/bot-share-scoped-view'
+// Forca fork: first-bot welcome (fleet/SEAMS.md).
+import { forcaBotFirstKickoff as botFirstKickoff } from '../../../../../fleet/bots/bot-first-kickoff'
 import { ownerOnly } from '../access/caller-gates'
 import { createBotFromShare } from '../../../../../bots/sharing/bot-share-create'
 import {

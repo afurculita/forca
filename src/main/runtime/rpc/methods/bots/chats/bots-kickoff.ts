@@ -1,10 +1,11 @@
 import { BotChat } from '../../../../../../shared/rpc-contract/bots-params'
 import type { Bot } from '../../../../../../shared/bot-types'
-import { botFirstKickoff } from '../../../../../../shared/bots/create/bot-import'
 import { releaseReplacedHomes } from '../../../../../bots/workspaces/bot-home-chat-name'
 import { retryBotKickoff } from '../../../../../bots/create/bot-kickoff-retry'
 import { BotSessionRefusedError } from '../../../../../bots/chats/bot-session-refused-error'
 import { requireStructuredHost, runtimeBotChats } from '../../../../../bots/chats/bot-chat-session'
+// Forca fork: first-bot welcome (fleet/SEAMS.md).
+import { forcaBotFirstKickoff as botFirstKickoff } from '../../../../../fleet/bots/bot-first-kickoff'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 import { SHARE_BY_BOT } from '../../../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { botShareScopeOf } from '../../../../../bots/team-share/bot-share-chats'

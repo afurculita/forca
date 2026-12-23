@@ -7,6 +7,8 @@ import { agentSessionSendBodyFingerprint } from '#shared/agent-session/requests/
 import { isUnansweredStructuredAgentSessionDispatch } from '#shared/agent-session/requests/structured-agent-session-unanswered-dispatch'
 import type { Bot } from '#shared/bot-types'
 import { botMessageBody } from '../runs/bot-run-message-body'
+// Forca fork: first-bot welcome (fleet/SEAMS.md).
+import { forcaBotFirstKickoff as botFirstKickoff } from '../fleet/bots/bot-first-kickoff'
 
 export function botKickoffFingerprint(sessionId: string, kickoff = BOT_CREATED_KICKOFF): string {
   return agentSessionSendBodyFingerprint(sessionId, {
