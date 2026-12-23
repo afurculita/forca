@@ -11,7 +11,8 @@ import {
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
+  parseExecutionHostId,
+  type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { ProfileLookEditor, type ProfileLookDraft } from './ProfileLookEditor'
 import { CopySignInsChoice, NewProfileStartOptions } from './NewProfileStartOptions'
@@ -143,16 +144,16 @@ export function HostedNewProfileDialog(): React.JSX.Element {
 
 /** Settings' "Add profile": same props as upstream's dialog, which it replaces. */
 export function ForcaNewProfileDialog({
-  open,
-  onOpenChange
+  hostId,
+  onClose
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  hostId: ExecutionHostId | null
+  onClose: () => void
 }): React.JSX.Element {
   return (
     <NewProfileDialogFrame
-      target={open ? { kind: 'new', hostId: null, worktreeId: null } : null}
-      onClose={() => onOpenChange(false)}
+      target={hostId === null ? null : { kind: 'new', hostId, worktreeId: null }}
+      onClose={onClose}
     />
   )
 }

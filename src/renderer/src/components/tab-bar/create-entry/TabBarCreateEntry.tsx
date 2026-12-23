@@ -266,6 +266,38 @@ function TabBarCreateEntrySession({
       }
       return accepted
     }
+    // Forca fork: Start box rows open a URL through the same path (runForcaRow).
+    const runOpenEntry = (
+      classification?: TabEntryActionClassification,
+      explicitSelection = true
+    ): void => {
+      setPending(true)
+      setError(null)
+      const submissionId = ++submissionIdRef.current
+      const isCurrent = () => submissionIdRef.current === submissionId
+      const target = { query, worktreeId, groupId, fileList }
+      void onOpenEntry?.({ ...target, classification, explicitSelection, isCurrent })
+        .then(() => {
+          if (isCurrent()) {
+            onDidOpenEntry?.()
+          }
+        })
+        .catch((caught) => {
+          if (!isCurrent()) {
+            return
+          }
+          if (caught instanceof TabEntrySelectionRequired) {
+            setSelectionGuidance(caught)
+          } else {
+            setError(readIpcErrorDetail(caught) ?? String(caught))
+          }
+        })
+        .finally(() => {
+          if (isCurrent()) {
+            setPending(false)
+          }
+        })
+    }
     if (selectedOption.kind === 'forca') {
       return runForcaRow(selectedOption.option, {
         worktreeId,
@@ -280,33 +312,7 @@ function TabBarCreateEntrySession({
       selectedOption.kind === 'history'
         ? { kind: 'explicit-url', url: selectedOption.option.entry.url }
         : selectedOption.option.classification
-    const explicitSelection = clicked || pinnedOptionId === getActiveOptionId(selectedOption)
-    setPending(true)
-    setError(null)
-    const submissionId = ++submissionIdRef.current
-    const isCurrent = () => submissionIdRef.current === submissionId
-    const target = { query, worktreeId, groupId, fileList }
-    void onOpenEntry?.({ ...target, classification, explicitSelection, isCurrent })
-      .then(() => {
-        if (isCurrent()) {
-          onDidOpenEntry?.()
-        }
-      })
-      .catch((caught) => {
-        if (!isCurrent()) {
-          return
-        }
-        if (caught instanceof TabEntrySelectionRequired) {
-          setSelectionGuidance(caught)
-        } else {
-          setError(readIpcErrorDetail(caught) ?? String(caught))
-        }
-      })
-      .finally(() => {
-        if (isCurrent()) {
-          setPending(false)
-        }
-      })
+    runOpenEntry(classification, clicked || pinnedOptionId === getActiveOptionId(selectedOption))
   }
 
   const domainSubmit = useTabCreateEntryDomainSubmit({
