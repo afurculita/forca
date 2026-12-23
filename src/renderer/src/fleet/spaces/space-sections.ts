@@ -6,6 +6,7 @@ export const SPACE_SECTION_IDS = [
   'work',
   'tabs',
   'chats',
+  'threads',
   'children',
   'folders'
 ] as const
