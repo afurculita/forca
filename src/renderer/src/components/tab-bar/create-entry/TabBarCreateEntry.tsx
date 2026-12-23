@@ -46,12 +46,10 @@ import { EMPTY_AGENT_OPTIONS, EMPTY_MENU_OPTIONS } from './tab-create-entry-empt
 import type { TabEntryActionClassification } from './tab-create-entry-classifier'
 import type { TabBarCreateEntryProps } from './tab-create-entry-props'
 import { useTranslate } from '@/i18n/use-translate'
-import { OmniboxSearchIcon } from '@/fleet/new-tab/ask-agent-rows'
-import { runForcaRow, useForcaEntryRows } from '@/fleet/command-box/forca-entry-rows'
-import { showRoomTabResult } from '@/fleet/chat-rooms/room-show'
+import { OmniboxIcon, showRoomTabResult, useStartBox, withStartBox } from '@/fleet/start-box/entry'
 
 export default function TabBarCreateEntry(props: TabBarCreateEntryProps): React.JSX.Element {
-  return <TabBarCreateEntrySession key={String(props.menuOpen)} {...props} />
+  return withStartBox(props, <TabBarCreateEntrySession key={String(props.menuOpen)} {...props} />)
 }
 
 function TabBarCreateEntrySession({
@@ -161,21 +159,13 @@ function TabBarCreateEntrySession({
   const domainReadiness = recomputeOn([parserStatus], () =>
     !terminalQueryMode && hasQuery ? getHostClassificationReadiness(query.trim()) : 'ready'
   )
-  // Forca fork: "Ask <agent>" rows start a chat with the typed text; the command box (sigils,
-  // web keywords) swaps in its own rows (fleet/plans/command-box.md).
-  const activeOptions: ActiveOption[] = useForcaEntryRows(
-    [
-      ...tabResults.map((option) => ({ kind: 'tab' as const, option })),
-      ...matchingMenuOptions.map((option) => ({ kind: 'menu' as const, option })),
-      ...matchingAgentOptions.map((option) => ({ kind: 'agent' as const, option })),
-      ...placeHistoryRowsInEntryOptions(options, historyRows)
-    ],
-    terminalQueryMode ? undefined : agentPickerEntries,
-    query,
-    terminalPending,
-    options[0]?.classification.kind,
-    menuOptions
-  )
+  const rows: ActiveOption[] = [
+    ...tabResults.map((option) => ({ kind: 'tab' as const, option })),
+    ...matchingMenuOptions.map((option) => ({ kind: 'menu' as const, option })),
+    ...matchingAgentOptions.map((option) => ({ kind: 'agent' as const, option })),
+    ...placeHistoryRowsInEntryOptions(options, historyRows)
+  ]
+  const [activeOptions, runForca] = useStartBox(rows, query, options, terminalQueryMode, fileList)
   const {
     activeSelectedIndex: rankedIndex,
     selectedActiveOption,
@@ -266,53 +256,41 @@ function TabBarCreateEntrySession({
       }
       return accepted
     }
-    // Forca fork: Start box rows open a URL through the same path (runForcaRow).
-    const runOpenEntry = (
-      classification?: TabEntryActionClassification,
-      explicitSelection = true
-    ): void => {
-      setPending(true)
-      setError(null)
-      const submissionId = ++submissionIdRef.current
-      const isCurrent = () => submissionIdRef.current === submissionId
-      const target = { query, worktreeId, groupId, fileList }
-      void onOpenEntry?.({ ...target, classification, explicitSelection, isCurrent })
-        .then(() => {
-          if (isCurrent()) {
-            onDidOpenEntry?.()
-          }
-        })
-        .catch((caught) => {
-          if (!isCurrent()) {
-            return
-          }
-          if (caught instanceof TabEntrySelectionRequired) {
-            setSelectionGuidance(caught)
-          } else {
-            setError(readIpcErrorDetail(caught) ?? String(caught))
-          }
-        })
-        .finally(() => {
-          if (isCurrent()) {
-            setPending(false)
-          }
-        })
-    }
     if (selectedOption.kind === 'forca') {
-      return runForcaRow(selectedOption.option, {
-        worktreeId,
-        groupId,
-        runOpenEntry,
-        onDidOpenEntry,
-        onLaunchAgentOption
-      })
+      return runForca(selectedOption.option)
     }
     // Route history through typed-URL navigation to preserve workspace targeting and SSH resolution.
     const classification: TabEntryActionClassification =
       selectedOption.kind === 'history'
         ? { kind: 'explicit-url', url: selectedOption.option.entry.url }
         : selectedOption.option.classification
-    runOpenEntry(classification, clicked || pinnedOptionId === getActiveOptionId(selectedOption))
+    const explicitSelection = clicked || pinnedOptionId === getActiveOptionId(selectedOption)
+    setPending(true)
+    setError(null)
+    const submissionId = ++submissionIdRef.current
+    const isCurrent = () => submissionIdRef.current === submissionId
+    const target = { query, worktreeId, groupId, fileList }
+    void onOpenEntry?.({ ...target, classification, explicitSelection, isCurrent })
+      .then(() => {
+        if (isCurrent()) {
+          onDidOpenEntry?.()
+        }
+      })
+      .catch((caught) => {
+        if (!isCurrent()) {
+          return
+        }
+        if (caught instanceof TabEntrySelectionRequired) {
+          setSelectionGuidance(caught)
+        } else {
+          setError(readIpcErrorDetail(caught) ?? String(caught))
+        }
+      })
+      .finally(() => {
+        if (isCurrent()) {
+          setPending(false)
+        }
+      })
   }
 
   const domainSubmit = useTabCreateEntryDomainSubmit({
@@ -381,7 +359,7 @@ function TabBarCreateEntrySession({
       onPointerDown={(event) => event.stopPropagation()}
     >
       <div className="tab-entry-omnibox relative -mx-1 -mt-1 flex items-center gap-2 border-b border-black/10 px-3 text-sm text-foreground after:start-9! dark:border-white/10">
-        <OmniboxSearchIcon />
+        <OmniboxIcon />
         <Input
           ref={inputRef}
           value={query}

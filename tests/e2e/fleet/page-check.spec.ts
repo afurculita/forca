@@ -140,8 +140,15 @@ test('a turn that edits files gets a page check card in its chat', async ({ orca
     await expect(card).toBeVisible({ timeout: 45_000 })
     await expect(chatRoot.locator('[data-fleet-page-check]')).toHaveCount(1)
     await expect(card).toContainText('1 console errors')
-    await expect(card.getByRole('img', { name: 'Before' })).toBeVisible()
-    await expect(card.getByRole('img', { name: 'After' })).toBeVisible()
+    // A hidden window never paints its pages, so its shots stay empty and the card shows the
+    // placeholders; a shown window gets real images.
+    const hidden = process.env.ORCA_BACKGROUND_LAUNCH === '1'
+    for (const name of ['Before', 'After']) {
+      const shot = hidden
+        ? card.locator('figure', { hasText: name })
+        : card.getByRole('img', { name })
+      await expect(shot).toBeVisible()
+    }
     if (SCREENSHOTS) {
       await chatRoot.screenshot({ path: path.join(SCREENSHOTS, 'page-check-card.png') })
     }
