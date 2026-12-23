@@ -41,6 +41,7 @@ import {
   RepoHeaderWindowMenuItems,
   type ResolvedProjectWindowEntry
 } from './RepoHeaderWindowMenuItems'
+import { CopyProjectLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 
 function getWorktreeVisibilityMenuLabel(
   repo: Repo,
@@ -107,6 +108,7 @@ export function RepoHeaderProjectActionsMenuContent({
         <Shapes className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.e82d3589a1', 'Change Project Icon')}
       </DropdownMenuItem>
+      <CopyProjectLinkMenuItem repo={repo} />
       {isGitRepoKind(repo) ? (
         <DropdownMenuItem onSelect={() => actions.onOpenWorktreeVisibility(repo)}>
           <Eye className="size-3.5" />

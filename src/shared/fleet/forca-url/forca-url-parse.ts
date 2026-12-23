@@ -181,6 +181,10 @@ function parseForcaScheme(text: string): ForcaTarget | null {
     case 'workspace':
     case 'terminal':
       return parseOneId(host, segments)
+    case 'project':
+      return segments.length === 1 && isOpaqueId(segments[0])
+        ? { kind: 'project', project: segments[0] }
+        : null
     case 'newtab':
       return none ? { kind: 'newtab' } : null
     default:

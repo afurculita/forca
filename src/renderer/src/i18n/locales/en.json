@@ -39435,6 +39435,7 @@
       "terminalClosed": "This terminal is closed",
       "taskGone": "This task is gone",
       "workspaceGone": "This workspace is gone",
+      "projectGone": "This project is not in Forca",
       "fileGone": "This file is gone",
       "fileNoWorkspace": "No workspace holds this file",
       "noWorkspace": "Open a workspace first",

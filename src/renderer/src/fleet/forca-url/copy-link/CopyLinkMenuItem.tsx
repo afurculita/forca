@@ -6,6 +6,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { TabReference } from '@/components/tab-bar/pane-actions/tab-reference'
 import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { chatLink, copyForcaLink, linkForTabReference, workspaceLink } from './tab-link'
+import type { Repo } from '../../../../../shared/repository/repo-types'
+import { projectLink } from '../forca-url-project'
 
 export function CopyLinkMenuItem({
   url,
@@ -59,4 +61,13 @@ export function CopyChatLinkMenuItem({
 }): React.JSX.Element | null {
   const id = sessionId ?? (paneKey ? chatPaneKeySessionId(paneKey) : null)
   return <CopyLinkMenuItem url={id ? chatLink(id) : null} menuKind={menuKind} />
+}
+
+/** In a project's menu (FOR-522): `forca://project/<slug>`. */
+export function CopyProjectLinkMenuItem({
+  repo
+}: {
+  repo: Pick<Repo, 'path' | 'gitRemoteIdentity'>
+}): React.JSX.Element | null {
+  return <CopyLinkMenuItem url={projectLink(repo)} />
 }

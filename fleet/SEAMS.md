@@ -1503,3 +1503,10 @@ Code: `src/renderer/src/fleet/github-sidebar/`. The same five places as the `vid
 | `src/renderer/src/components/native-chat/pane/actions/NativeChatStructuredPaneMenuItems.tsx` | `<CopyChatLinkMenuItem sessionId={pane.sessionId} />` after the Copy Orca Session ID item, plus the import                                     | Re-add both lines. |
 | `src/renderer/src/components/right-sidebar/ai-vault/session-list/AiVaultSessionRow.tsx`      | `<CopyChatLinkMenuItem sessionId={session.structuredSession?.sessionId} menuKind="context" />` after `SessionActionMenuItems`, plus the import | Re-add both lines. |
 | `src/renderer/src/components/activity/thread-list/activity-thread-context-menu.tsx`          | `<CopyChatLinkMenuItem paneKey={thread.paneKey} menuKind="context" />` after the single and bulk items (one agent only), plus the import       | Re-add both lines. |
+
+## More URLs: project links (FOR-522, fleet/plans/more-urls.md phase 3)
+
+| Upstream file                                                                                    | Our change                                                                           | If it conflicts        |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ---------------------- |
+| `src/renderer/src/components/sidebar/worktree-list/rows/RepoHeaderProjectActionsMenuContent.tsx` | `<CopyProjectLinkMenuItem repo={repo} />` after Change Project Icon, plus the import | Re-add both lines.     |
+| `src/renderer/src/i18n/locales/en.json`                                                          | `fleet.forcaUrl.projectGone`                                                         | Keep both sides' keys. |
