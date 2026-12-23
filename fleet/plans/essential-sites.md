@@ -101,9 +101,48 @@ What this says:
   the page early (`Sec-Purpose: prefetch;prerender`) and reuse it on click. Lever 3 can use them.
 - **Forca's engine is three Chromium versions behind Chrome** (156 vs 159). Upstream Orca picks the
   Electron version.
-- Not measured: the real Forca app, with the ad blocker on and signed in. The script needs a tab
-  it owns; `orca tab create` timed out and `orca goto` drives the person's open tab. Step 2
-  measures in an e2e build.
+- The real Forca app is measured below (FOR-421).
+
+### Measured in the real app (FOR-421, 2026-12-23)
+
+`fleet/research/site-speed/forca-live.mjs` opens hidden tabs in the running Forca (the person's own
+profile, signed in, ad blocker on at Standard), reads timings over the DevTools port, loads the
+same address again in the tab (warm), and closes it. 3 rounds, 25 of 30 loads measured (5 lost to a
+Forca restart and tab timeouts). Raw data: `results/forca-live-2026-12-23.json`. Medians in ms.
+
+| Site          | First visit: first byte / page ready / full load | Again: first byte / page ready / full load | New connection needed | Ads blocked |
+| ------------- | ------------------------------------------------ | ------------------------------------------ | --------------------- | ----------- |
+| Google        | 153 / 711 / 2483                                 | 164 / 704 / 2888                           | 1 of 3 (+223 ms)      | 8–9         |
+| YouTube home  | 212 / 1582 / 1651                                | 220 / 1091 / 1235                          | 0 of 3                | 1           |
+| YouTube video | 184 / 967 / 2387                                 | 224 / 1467 / 2049                          | 0 of 2                | 2           |
+| Wikipedia     | 410 / 602 / 880                                  | 98 / 127 / 234                             | 2 of 3 (+282, +705)   | 0           |
+| Gmail         | 493 / 716 / 1011                                 | 714 / 808 / 1075                           | 0 of 2                | 0           |
+| Facebook      | 388 / 1735 / 4499                                | 241 / 385 / 678                            | 2 of 2 (+250, +132)   | 0           |
+| Instagram     | 167 / 587 / 2650                                 | 174 / 349 / 667                            | 1 of 3 (+264)         | 0           |
+| X             | 86 / 242 / 3332                                  | 6 / 175 / 3628                             | 0 of 3                | 0–1         |
+| Reddit        | 460 / 1237 / 3017                                | 287 / 944 / 2309                           | 2 of 3 (+242, +305)   | 1           |
+| GitHub        | 868 / 1036 / 1464                                | 695 / 767 / 840                            | 3 of 3 (about +200)   | 0           |
+
+What this says:
+
+- **Connections go cold between visits.** In 11 of 25 first visits the tab had to open a new
+  connection, costing 130–705 ms. Wikipedia's first byte was 90 ms on a live connection and
+  410–794 ms on a new one. A run took about 5 minutes, so connections idle that long are gone.
+  Today's preconnect fires on hover, on the address bar and for the top five sites at start; it
+  does not keep them warm later. Follow-up: warm the person's top sites again when Forca comes to
+  the front and every few minutes while it is used.
+- **Signed in, GitHub is slow at the server:** about 650 ms after the connection is open, every
+  time (signed out it was a cached page, 50 ms after preconnect). Preconnect can save only its
+  ~200 ms connection.
+- **The ad blocker blocks little on these sites** when signed in: 8–9 requests on a Google search,
+  1–2 on YouTube and Reddit, none on the others. Their ads come from their own servers. It costs
+  no visible time either.
+- **Second visits are much quicker** on the social sites (Facebook full load 4.5 s → 0.7 s,
+  Instagram 2.7 s → 0.7 s), from the cache. Gmail is not: it waits on its server each time.
+- **Gmail went to Google's sign-in page** in this profile, so its row is that page, not the inbox.
+- Not measured here: first and largest paint (a hidden tab never paints, even with a screen size
+  and a screencast; step 1's engine numbers stand for those) and press prefetch (it needs a real
+  pointer on a visible tab; step 2 checked it in the engine).
 
 Step 1 measures first. These are the levers, cheapest first:
 
