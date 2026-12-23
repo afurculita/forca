@@ -1,7 +1,8 @@
 // `bots.create`: the owner's New bot, in Orca (desktop or phone). A bot only proposes one
 // (`bots.createOffer`); creating from its card records the new bot against that card.
 import { BotCreate } from '../../../../shared/rpc-contract/bots-params'
-import { botFirstKickoff } from '../../../../shared/bots/bot-import'
+// Forca fork: first-bot welcome (fleet/SEAMS.md).
+import { forcaBotFirstKickoff as botFirstKickoff } from '../../../fleet/bots/bot-first-kickoff'
 import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/bot-made-for-workspaces'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { ownerOnly } from './bots-caller-gates'

@@ -1,6 +1,7 @@
 import { BotChat } from '../../../../shared/rpc-contract/bots-params'
 import type { Bot } from '../../../../shared/bot-types'
-import { botFirstKickoff } from '../../../../shared/bots/bot-import'
+// Forca fork: first-bot welcome (fleet/SEAMS.md).
+import { forcaBotFirstKickoff as botFirstKickoff } from '../../../fleet/bots/bot-first-kickoff'
 import { releaseReplacedHomes } from '../../../bots/bot-home-chat-name'
 import { retryBotKickoff } from '../../../bots/bot-kickoff-retry'
 import { BotSessionRefusedError } from '../../../bots/bot-session-refused-error'
