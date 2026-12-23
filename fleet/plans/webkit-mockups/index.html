@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Step 9: streaming sites in WebKit</title>
+    <style>
+      body { margin: 0; padding: 4px 0 24px; font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif); background: var(--background, #fff); color: var(--foreground, #171717); }
+      h2 { font-size: 15px; margin: 26px 0 2px; }
+      h2:first-child { margin-top: 0; }
+      p.lead { margin: 0 0 10px; color: var(--muted-foreground, #666); }
+      .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+      .v { border: 1px solid var(--border, #e5e5e5); border-radius: var(--radius, 10px); padding: 16px; background: var(--card, #fff); color: var(--card-foreground, #171717); }
+      .v h3 { margin: 0 0 2px; font-size: 14px; }
+      .v .why { margin: 0 0 10px; font-size: 12.5px; color: var(--muted-foreground, #666); }
+      .rec { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--primary, #4f46e5); color: var(--primary-foreground, #fff); margin-left: 6px; vertical-align: 1px; }
+      .list { margin: 0; padding-left: 18px; font-size: 13px; }
+      table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+      th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border, #e5e5e5); }
+      th { color: var(--muted-foreground, #666); font-weight: 500; }
+      td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .bar { height: 8px; border-radius: 4px; background: var(--chart-1, #2563eb); display: inline-block; vertical-align: middle; margin-right: 6px; }
+      .bar.slow { background: var(--chart-5, #d97706); }
+      .panel { background: #0f0f0f; color: #f1f1f1; border-radius: var(--radius, 10px); padding: 16px; font: 12px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+      .panel .t { color: #aaa; margin-right: 8px; font-variant-numeric: tabular-nums; }
+      .panel .wait { color: #aaa; }
+      .addr { display:flex; align-items:center; gap:8px; background:var(--muted,#f4f4f5); border-radius:8px; padding:6px 10px; font-size:12.5px; margin-bottom:8px; }
+      .addr .pill { font-size:11px; border:1px solid var(--border,#e5e5e5); border-radius:99px; padding:0 7px; color:var(--muted-foreground,#666); background:var(--background,#fff); }
+      .note { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; background:var(--accent,#f4f4f5); border-radius:8px; padding:7px 10px; margin-bottom:8px; }
+      .note button, .menu div { font:inherit; }
+      .note button { border:1px solid var(--border,#e5e5e5); background:var(--background,#fff); border-radius:6px; padding:2px 8px; font-size:12px; }
+      .screen { height:70px; border-radius:8px; background:#141414; color:#e50914; font:700 20px/70px -apple-system,sans-serif; text-align:center; }
+      .menu { border:1px solid var(--border,#e5e5e5); border-radius:8px; padding:4px; font-size:12.5px; width:220px; background:var(--popover,#fff); }
+      .menu div { padding:4px 8px; border-radius:5px; }
+      .menu .on { background:var(--accent,#f4f4f5); }
+      .menu .sub { color:var(--muted-foreground,#666); font-size:11.5px; }
+      .wiki { background: #fff; color: #202122; border: 1px solid #c8ccd1; border-radius: var(--radius, 10px); padding: 16px; font: 13px/1.5 Georgia, serif; }
+      .wiki .chip { font: 11px -apple-system, sans-serif; background: #eaf3ff; color: #36c; border-radius: 99px; padding: 1px 8px; }
+    </style>
+  </head>
+  <body>
+    <h2>What the proof found (2026-12-23)</h2>
+    <p class="lead">A small Mac add-on puts Apple's WebKit view (Safari's engine) inside a Forca window. Same app, same unsigned dev build:</p>
+    <table>
+      <tr><th>Engine</th><th>FairPlay (Apple)</th><th>Widevine (Google)</th><th>PlayReady (Microsoft)</th></tr>
+      <tr><td>Chromium, Forca's tabs today</td><td>no</td><td>no</td><td>no</td></tr>
+      <tr><td>WebKit view in the Forca window</td><td><b>yes</b></td><td>no</td><td>no</td></tr>
+    </table>
+    <p class="lead" style="margin-top:8px">So Netflix, Disney+, Max, Prime Video, Spotify and Apple Music can only play protected video and music through WebKit. Still open: actual playback. WebKit starts no video in a window that is not on screen, and I never show windows on your desktop. You can run the 30-second visible check yourself (command in chat).</p>
+
+    <h2>1. The first time a site opens in WebKit</h2>
+    <p class="lead">WebKit keeps its own sign-ins, so you sign in once more on each streaming site.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: A quiet note at the top of the tab <span class="rec">Recommended</span></h3>
+        <p class="why">Shown once per site. It closes by itself when you sign in or click anything on the page.</p>
+        <div class="note"><span>Netflix plays in Safari's engine here. Sign in once more.</span><button>Open in Chromium</button></div>
+        <div class="screen">NETFLIX</div>
+      </div>
+      <div class="v">
+        <h3>B: A toast in the corner</h3>
+        <p class="why">The same words in Forca's usual toast. Easy to miss, and it covers nothing.</p>
+      </div>
+      <div class="v">
+        <h3>C: Nothing</h3>
+        <p class="why">The tab just moves. The sign-in page explains itself.</p>
+      </div>
+    </div>
+
+    <h2>2. How a WebKit tab shows it</h2>
+    <p class="lead">Everything else stays the same: address bar, back and forward, title, loading bar, sound bars.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: A small "Safari" pill in the address bar <span class="rec">Recommended</span></h3>
+        <p class="why">Click it for the menu. Reading view, site themes, Ask and agents don't work in WebKit tabs, so the pill also explains why their buttons are missing.</p>
+        <div class="addr"><span>🔒 netflix.com/browse</span><span style="flex:1"></span><span class="pill">Safari</span></div>
+        <div class="menu"><div class="sub">Plays protected video (FairPlay)</div><div class="on">Open in Chromium</div><div>Always open netflix.com in Chromium</div></div>
+      </div>
+      <div class="v">
+        <h3>B: Only in the site menu</h3>
+        <p class="why">No mark. "Open in Chromium" sits in the address bar's site menu with the other site settings.</p>
+      </div>
+    </div>
+
+    <h2>3. Which sites</h2>
+    <div class="row">
+      <div class="v">
+        <h3>A: The fixed list, plus sites that ask for DRM <span class="rec">Recommended</span></h3>
+        <p class="why">Netflix, Disney+, Max, Prime Video, Spotify and Apple Music open in WebKit from the first load. Any other site moves once when it asks for protected playback and Chromium says no (only the page itself, not an ad's player). Settings → Browser lists them, each with a remove button.</p>
+      </div>
+      <div class="v">
+        <h3>B: The fixed list only</h3>
+        <p class="why">No automatic move. Other sites stay in Chromium unless you add them in Settings.</p>
+      </div>
+    </div>
+
+    <h2>Left out of v1</h2>
+    <div class="row"><div class="v"><ul class="list">
+      <li>Ad blocking in WebKit tabs (streaming sites carry few ads).</li>
+      <li>Picture in picture from WebKit (needs a private Apple call). Fullscreen and AirPlay work.</li>
+      <li>Agents can't drive a WebKit tab. The tab says so if one tries.</li>
+      <li>Windows and Linux: WebKit is Mac only, so tabs there stay in Chromium.</li>
+    </ul></div></div>
+  </body>
+</html>
