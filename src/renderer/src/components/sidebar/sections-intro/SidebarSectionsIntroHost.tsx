@@ -7,6 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { openSidebarSectionsSettings, useSidebarSectionControls } from '../sidebar-section-controls'
+import { useForcaSpacesOn } from '@/fleet/spaces/space-sidebar-sections'
 
 const SidebarSectionsIntroCard = lazy(() =>
   import('./SidebarSectionsIntroCard').then((module) => ({
@@ -54,6 +55,7 @@ export function SidebarSectionsIntroHost(): React.JSX.Element | null {
   const t = useTranslate()
   const settings = useAppStoreKey('settings')
   const preview = sidebarPreviewActive(settings?.sidebarSectionsIntro)
+  const forcaSpacesOn = useForcaSpacesOn()
   const [saving, setSaving] = useState(false)
   const blocked = useAppStoreFields(
     [
@@ -86,7 +88,8 @@ export function SidebarSectionsIntroHost(): React.JSX.Element | null {
     settings.showProjectsSection === undefined &&
     settings.showBotsSection === undefined &&
     settings.showThreadsSection === undefined
-  if (blocked || (!preview && !offered)) {
+  // Forca fork: spaces mode picks the sections itself, so the intro has nothing to offer.
+  if (forcaSpacesOn || blocked || (!preview && !offered)) {
     return null
   }
 

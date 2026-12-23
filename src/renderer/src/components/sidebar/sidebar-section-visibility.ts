@@ -1,6 +1,7 @@
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import type { AppState } from '@/store/types'
+import { forcaSectionVisibility } from '@/fleet/spaces/space-sidebar-sections'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 
 export const SIDEBAR_SECTIONS_ID = 'sidebar-sections'
@@ -10,7 +11,8 @@ export function sidebarSectionVisibility(settings: GlobalSettings | null, botsEn
   const threads = settings?.showThreadsSection === true
   // Projects stays available if a feature is disabled or blocked by team policy.
   const projects = settings?.showProjectsSection !== false || (!bots && !threads)
-  return { projects, bots, threads }
+  // Forca fork: Bots on the rail; one space in spaces mode (fleet/SEAMS.md).
+  return forcaSectionVisibility({ projects, bots, threads }, settings)
 }
 
 export function selectProjectsListed(
