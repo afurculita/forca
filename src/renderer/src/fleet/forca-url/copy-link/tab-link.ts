@@ -71,6 +71,11 @@ export function linkForTab(
   }
 }
 
+/** A chat's `forca://chat/<session-id>`; it opens the chat also when closed. */
+export function chatLink(sessionId: string): string | null {
+  return linkOf({ kind: 'chat', sessionId, itemId: null })
+}
+
 export function workspaceLink(workspaceId: string): string | null {
   return linkOf({ kind: 'workspace', workspaceId })
 }
