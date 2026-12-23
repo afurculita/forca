@@ -10,6 +10,7 @@ import {
 } from './spaces-model'
 import { dropOnDock, unpinFromDock } from './dock-drag-model'
 import type { ChatFilter } from './space-chat-filter'
+import { moveSpaceSection, showSpaceSection, type SpaceSectionId } from './space-sections'
 
 const STORAGE_KEY = 'forca.spaces.v1'
 
@@ -58,6 +59,8 @@ type SpacesState = SpacesSaved & {
   setLinksIn: (linksIn: SpacesSaved['linksIn']) => void
   setChatSort: (chatSort: SpacesSaved['chatSort']) => void
   setSheetView: (sheetView: SpacesSaved['sheetView']) => void
+  showSection: (id: SpaceSectionId, shown: boolean) => void
+  moveSection: (id: SpaceSectionId, direction: 1 | -1) => void
   /** The space on screen changed: note when the old one was left and the new one's workspace. */
   enter: (space: SpaceId, worktreeId: string | null, now: number) => void
   markAsleep: (pageIds: readonly string[]) => void
@@ -66,7 +69,7 @@ type SpacesState = SpacesSaved & {
 
 function saved(state: SpacesState): SpacesSaved {
   const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn } = state
-  const { foldedGroups, linksIn, chatSort, sheetView, sidebarOnlyTabs } = state
+  const { foldedGroups, linksIn, chatSort, sheetView, sidebarOnlyTabs, sections } = state
   return {
     on,
     docked,
@@ -79,7 +82,8 @@ function saved(state: SpacesState): SpacesSaved {
     foldedGroups,
     linksIn,
     chatSort,
-    sheetView
+    sheetView,
+    sections
   }
 }
 
@@ -136,6 +140,9 @@ export const useSpaces = create<SpacesState>((set, get) => {
     setLinksIn: (linksIn) => update({ linksIn }),
     setChatSort: (chatSort) => update({ chatSort }),
     setSheetView: (sheetView) => update({ sheetView }),
+    showSection: (id, shown) => update({ sections: showSpaceSection(get().sections, id, shown) }),
+    moveSection: (id, direction) =>
+      update({ sections: moveSpaceSection(get().sections, id, direction) }),
     enter: (space, worktreeId, now) => {
       const { current, leftAt, lastWorktree } = get()
       const nextLeftAt = { ...leftAt }

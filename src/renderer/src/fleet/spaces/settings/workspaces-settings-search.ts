@@ -80,14 +80,18 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.spaces.settings.searchTabStrip', 'tab strip')]
       },
-      needsYou: {
-        targetSectionId: 'workspaces-needs-you',
-        title: translate('fleet.spaces.settings.needsYou', 'Show chats that need you'),
+      sections: {
+        targetSectionId: 'workspaces-sections',
+        title: translate('fleet.spaces.settings.sections', 'Space sections'),
         description: translate(
-          'fleet.spaces.settings.needsYouDescription',
-          'A small "Needs you" list for chats waiting in other spaces.'
+          'fleet.spaces.settings.sectionsDescription',
+          'Show, hide and order what the space sidebar lists. Needs you lists chats waiting in other spaces.'
         ),
-        keywords: [...translateSearchKeyword('fleet.spaces.settings.searchWaiting', 'waiting')]
+        keywords: [
+          ...translateSearchKeyword('fleet.spaces.settings.searchWaiting', 'waiting'),
+          ...translateSearchKeyword('fleet.spaces.settings.searchNeedsYou', 'needs you'),
+          ...translateSearchKeyword('fleet.spaces.settings.searchSections', 'sections')
+        ]
       },
       finishedAfter: {
         targetSectionId: 'workspaces-finished-after',

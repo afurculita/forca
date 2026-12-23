@@ -1,3 +1,4 @@
+import { DEFAULT_SPACE_SECTIONS } from './space-sections'
 import { describe, expect, it } from 'vitest'
 import {
   DAY_MS,
@@ -37,7 +38,8 @@ describe('parseSpacesSaved', () => {
       foldedGroups: ['g1'],
       linksIn: 'space',
       chatSort: 'attention',
-      sheetView: 'tree'
+      sheetView: 'tree',
+      sections: DEFAULT_SPACE_SECTIONS
     })
     expect(parseSpacesSaved({ chatSort: 'workspace' }).chatSort).toBe('workspace')
     expect(parseSpacesSaved({ sheetView: 'groups' }).sheetView).toBe('groups')

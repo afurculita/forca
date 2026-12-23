@@ -1,3 +1,5 @@
+import { DEFAULT_SPACE_SECTIONS, parseSpaceSections, type SpaceSections } from './space-sections'
+
 /** A space is one project (a repo id). The sidebar shows one space at a time. */
 export type SpaceId = string
 
@@ -55,6 +57,8 @@ export type SpacesSaved = {
   chatSort: ChatSort
   /** How the All spaces sheet lists projects: by project group, or by child workspace tree. */
   sheetView: SheetView
+  /** The space sidebar's own sections: their order and which are hidden. */
+  sections: SpaceSections
 }
 
 export const DEFAULT_SPACES: SpacesSaved = {
@@ -69,7 +73,8 @@ export const DEFAULT_SPACES: SpacesSaved = {
   foldedGroups: [],
   linksIn: 'space',
   chatSort: 'attention',
-  sheetView: 'tree'
+  sheetView: 'tree',
+  sections: DEFAULT_SPACE_SECTIONS
 }
 
 export function sleepAfterMs(value: SleepAfter): number | null {
@@ -118,7 +123,8 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
       : [],
     linksIn: value.linksIn === 'window' ? 'window' : 'space',
     chatSort: isChatSort(value.chatSort) ? value.chatSort : DEFAULT_SPACES.chatSort,
-    sheetView: value.sheetView === 'groups' ? 'groups' : 'tree'
+    sheetView: value.sheetView === 'groups' ? 'groups' : 'tree',
+    sections: parseSpaceSections(value.sections)
   }
 }
 

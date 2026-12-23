@@ -26,6 +26,7 @@ import {
 import { useSpaceList, type SpaceInfo } from '../space-data'
 import { setSpacesOn } from '../space-actions'
 import { SidebarStyleCards } from './SidebarStyleCards'
+import { SpaceSectionsSettings } from './SpaceSectionsSettings'
 import { SpaceColorButton } from './SpaceColorButton'
 import { FindIconsButton } from '../icons'
 import { RepoMark } from '@/components/repo/RepoMark'
@@ -191,7 +192,6 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
   const on = useSpaces((state) => state.on)
   const swipeOn = useSpaces((state) => state.swipeOn)
   const sidebarOnlyTabs = useSpaces((state) => state.sidebarOnlyTabs)
-  const needsYou = useSpaces((state) => state.needsYou)
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
   const sleepAfter = useSpaces((state) => state.sleepAfter)
   // FOR-431: Forca pages open as tabs unless this is on.
@@ -235,9 +235,17 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
             </div>
           </SettingsGroup>
         ) : null}
+        {visible(entries.sections) ? (
+          <SettingsGroup
+            id={entries.sections.targetSectionId}
+            title={entries.sections.title}
+            description={entries.sections.description}
+          >
+            <SpaceSectionsSettings />
+          </SettingsGroup>
+        ) : null}
         {visible(entries.swipe) ||
         visible(entries.sidebarOnlyTabs) ||
-        visible(entries.needsYou) ||
         visible(entries.finishedAfter) ||
         visible(entries.sleepAfter) ? (
           <SettingsGroup title={t('fleet.spaces.settings.moreOptions', 'More options')}>
@@ -265,19 +273,6 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
                 description={entries.sidebarOnlyTabs.description}
                 checked={sidebarOnlyTabs}
                 onChange={() => store().setSidebarOnlyTabs(!sidebarOnlyTabs)}
-              />
-            </SearchableSetting>
-            <SearchableSetting
-              {...entries.needsYou}
-              id={entries.needsYou.targetSectionId}
-              forceVisible={showAll}
-              className="max-w-none"
-            >
-              <SettingsSwitchRow
-                label={entries.needsYou.title}
-                description={entries.needsYou.description}
-                checked={needsYou}
-                onChange={() => store().setNeedsYou(!needsYou)}
               />
             </SearchableSetting>
             <SearchableSetting
