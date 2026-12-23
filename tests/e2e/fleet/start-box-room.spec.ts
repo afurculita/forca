@@ -53,7 +53,7 @@ async function startRoom(orcaPage: Page): Promise<void> {
   await makeChatRoom(orcaPage, `session:${sessionId}`)
 }
 
-test('start box in a room: row + aims it, and a dashed row shows where things land', async ({
+test('start box in a room: the plain box starts a new room; header and row + aim it', async ({
   orcaPage
 }) => {
   // A chat answers first, then two views start in its room.
@@ -78,11 +78,18 @@ test('start box in a room: row + aims it, and a dashed row shows where things la
   const box = orcaPage.getByTestId('sidebar-start-box')
   const where = orcaPage.getByTestId('sidebar-start-box-where')
 
-  // The room draws no tab strip, yet the box still opens its list.
-  const before = await tabIds()
+  // The plain box never adds to the room on screen: no dashed row, and it says so.
   await box.click()
   await expect(list).toBeVisible(T)
-  await kindChip('New Terminal').click()
+  await expect(where).toHaveText('Opens in a new room', T)
+  await expect(orcaPage.locator('[data-start-box-landing="under"]')).toHaveCount(0)
+  await orcaPage.keyboard.press('Escape')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+
+  // The empty room's + puts its first terminal in the room.
+  const before = await tabIds()
+  await orcaPage.locator('[data-chat-room-add]').first().click()
+  await orcaPage.getByRole('menuitem', { name: 'New terminal' }).click()
   const terminal = await newId(before)
   const terminalRow = orcaPage.locator(`[data-chat-room-tree-row="${terminal}"]`)
   await expect(terminalRow).toBeVisible(T)
@@ -108,12 +115,10 @@ test('start box in a room: row + aims it, and a dashed row shows where things la
   // The dashed row goes once the box closes.
   await expect(landing).toHaveCount(0, T)
 
-  // The room header's + aims the sidebar box at the view on screen; it has no menu of its own.
+  // The room header's + does the same for the view on screen.
   await orcaPage.locator('[data-room-view-add]').last().click()
   await expect(box).toHaveAttribute('aria-expanded', 'true', T)
   await expect(where).toHaveText(/^Opens under /, T)
-  await expect(list).toBeVisible(T)
-  await expect(orcaPage.getByRole('menu')).toHaveCount(0)
   await orcaPage.keyboard.press('Escape')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
 })

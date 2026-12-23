@@ -45,12 +45,13 @@ One box sits at the top of the left sidebar, under the space header. Its placeho
 
 This follows `fleet/plans/room-tree.md`.
 
-- A view (terminal, page, file, emulator) opens under the view on screen now.
+- The plain box (clicked, or ⌘T) always starts a new room. It never adds anything to the room on
+  screen (decided 2026-12-23). ⌘T twice opens a terminal in a new room too.
 - An agent always starts a new room, because each room has one chat.
 - The line under the results says where the selected item goes, for example "Opens under
-  pnpm dev" or "Starts a new room".
-- Holding ⌥, or clicking "⌥ New room" in that line, sends a view to a new room instead.
-  ⌘Enter does the same.
+  pnpm dev" or "Opens in a new room".
+- To add a view to an existing room, aim the box first: a row's + or the room header's +.
+  Then holding ⌥, or clicking "⌥ New room", still sends it to a new room instead.
 - Hovering a kind chip, or moving through results, shows a dashed row in the tree at the spot
   where the item will appear.
 - Each tree row gets a + on hover. It points the box at that row, so the next view opens under

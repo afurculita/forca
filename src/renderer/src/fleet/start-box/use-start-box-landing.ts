@@ -3,7 +3,7 @@
 import { useCallback } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
-import { useStartBox } from './start-box-store'
+import { startBoxNewRoom, useStartBox } from './start-box-store'
 
 /** The view new things open under: the picked row, else the view on screen in the menu's pane. */
 export function useStartBoxParentId(): string | null {
@@ -40,13 +40,13 @@ export type StartBoxLanding = { newRoom: true } | { newRoom: false; parentTabId:
 /** Where a new view would land in this workspace while the box is open, else null. */
 export function useStartBoxLanding(worktreeId: string): StartBoxLanding | null {
   const open = useStartBox((state) => state.groupId !== null)
-  const alt = useStartBox((state) => state.alt)
+  const newRoom = useStartBox(startBoxNewRoom)
   const active = useAppStoreKey('activeWorktreeId')
   const parentTabId = useStartBoxParentId()
   if (!open || active !== worktreeId) {
     return null
   }
-  if (alt) {
+  if (newRoom) {
     return { newRoom: true }
   }
   return parentTabId ? { newRoom: false, parentTabId } : null

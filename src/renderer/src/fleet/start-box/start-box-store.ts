@@ -21,6 +21,8 @@ type StartBoxState = {
   target: string | null
   /** ⌥ is held: a new view starts a new room. */
   alt: boolean
+  /** Opened from a view's or a room's "+": new views land there. The plain box always starts a new room. */
+  aimed: boolean
   /**
    * Own results list (fleet/plans/start-box-results.md): type in the box, results in the sidebar.
    * On by default since step 6; '0' under OWN_LIST_KEY turns it off and brings the floating menu back.
@@ -50,6 +52,7 @@ export const useStartBox = create<StartBoxState>(() => ({
   groupId: null,
   target: null,
   alt: false,
+  aimed: false,
   ownList: readOwnList(),
   listSlot: null,
   query: '',
@@ -145,7 +148,8 @@ export function openStartBox(
     const active = document.activeElement
     focusBeforeOpen = active instanceof HTMLElement && active !== document.body ? active : null
   }
-  useStartBox.setState({ groupId, target, at, alt: false, query: '', wide: false })
+  const aimed = target !== null || at !== null || pane !== undefined
+  useStartBox.setState({ groupId, target, at, alt: false, aimed, query: '', wide: false })
   setStartBoxInChild(false)
   return true
 }
@@ -168,13 +172,14 @@ export function closeStartBox(): void {
   setStartBoxInChild(false)
   // A pick's ask must not outlive the box and claim a later new tab.
   settleStartBoxAsk()
-  const { groupId, target, at, alt, query, wide } = useStartBox.getState()
-  if (groupId !== null || target !== null || at !== null || alt || query !== '' || wide) {
+  const { groupId, target, at, alt, aimed, query, wide } = useStartBox.getState()
+  if (groupId !== null || target !== null || at !== null || alt || aimed || query !== '' || wide) {
     useStartBox.setState({
       groupId: null,
       target: null,
       at: null,
       alt: false,
+      aimed: false,
       query: '',
       wide: false
     })
@@ -201,6 +206,11 @@ export function takeStartBoxEscape(): boolean {
   const escaped = closedByEscape
   closedByEscape = false
   return escaped
+}
+
+/** Whether a new view from the open box starts a new room: ⌥ is held, or the box was not aimed. */
+export function startBoxNewRoom(state: Pick<StartBoxState, 'alt' | 'aimed'>): boolean {
+  return state.alt || !state.aimed
 }
 
 export function setStartBoxAlt(alt: boolean): void {
@@ -230,13 +240,15 @@ let backgroundPick = false
 
 /** A pick in the open menu: notes where the tab it starts should land. */
 export function noteStartBoxPick({ newRoom, background = false }: StartBoxPick): void {
-  const { groupId, target } = useStartBox.getState()
+  const box = useStartBox.getState()
+  const { groupId, target } = box
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
   backgroundPick = false
   if (!groupId || !worktreeId) {
     return
   }
+  newRoom ||= !box.aimed
   const shownTabId =
     state.groupsByWorktree[worktreeId]?.find((group) => group.id === groupId)?.activeTabId ?? null
   const behind = background && shownTabId ? { groupId, tabId: shownTabId } : undefined
@@ -287,7 +299,7 @@ export function startBoxTakesNewTerminal(event: Event): boolean {
 const newTerminalAnswers = new WeakMap<Event, boolean>()
 
 function takeNewTerminal(): boolean {
-  const { anchor, groupId, alt } = useStartBox.getState()
+  const { anchor, groupId } = useStartBox.getState()
   if (!FORCA_START_BOX_IN_SIDEBAR || !anchor) {
     return false
   }
@@ -308,7 +320,7 @@ function takeNewTerminal(): boolean {
   if (useStartBox.getState().query.trim() !== '') {
     return true
   }
-  noteStartBoxPick({ newRoom: alt })
+  noteStartBoxPick({ newRoom: startBoxNewRoom(useStartBox.getState()) })
   closeStartBox()
   return false
 }

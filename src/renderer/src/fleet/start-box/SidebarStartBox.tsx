@@ -6,7 +6,7 @@ import React, { useCallback } from 'react'
 import { GitBranch, Search, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { openStartBox, setStartBoxAnchor, useStartBox } from './start-box-store'
+import { openStartBox, setStartBoxAnchor, startBoxNewRoom, useStartBox } from './start-box-store'
 import { setStartBoxInChild, useStartBoxChild } from './start-box-child'
 import { useWorktreeMap } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useStartBoxParentName } from './use-start-box-landing'
@@ -19,7 +19,7 @@ export function SidebarStartBox(): React.JSX.Element {
   const t = useTranslate()
   const open = useStartBox((state) => state.groupId !== null)
   const ownList = useStartBox((state) => state.ownList)
-  const alt = useStartBox((state) => state.alt)
+  const alt = useStartBox(startBoxNewRoom)
   const inChild = useStartBoxChild((state) => state.inChild) && open
   // With the command box, its card covers the box and shows "in a child" and its × itself.
   const cardShowsChild = useCommandBoxFlag((state) => state.on) && ownList

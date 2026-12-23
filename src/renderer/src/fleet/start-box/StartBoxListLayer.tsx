@@ -13,6 +13,7 @@ import {
   noteStartBoxPick,
   setStartBoxListSlot,
   setStartBoxWide,
+  startBoxNewRoom,
   useStartBox
 } from './start-box-store'
 import { START_BOX_LIST_ATTR } from './start-box-keys'
@@ -45,7 +46,7 @@ const SLOT_CLASS = [
 export function StartBoxListLayer({ where }: { where: string | null }): React.JSX.Element | null {
   const t = useTranslate()
   const typed = useStartBox((state) => state.query.trim() !== '')
-  const alt = useStartBox((state) => state.alt)
+  const alt = useStartBox(startBoxNewRoom)
   const wide = useStartBox((state) => state.wide)
   const inChild = useStartBoxChild((state) => state.inChild)
   // With the command box on, a line under the box lists the sigils (fleet/plans/command-box.md).
