@@ -14,7 +14,7 @@ import type {
   VideoSegmentsReply
 } from '../../../../shared/fleet/video/video-segments'
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
-import { runInVideoPage } from './video-actions'
+import { readTranscriptAhead, runInVideoPage } from './video-actions'
 import { VIDEO_INFO_SCRIPT } from './video-guest-scripts'
 import { useCalmNow } from '../focus/calm-store'
 import { useVideoSettings } from './video-settings'
@@ -125,6 +125,8 @@ function showSkipped(pageId: string, segment: VideoSegment): void {
   )
 }
 
+const READ_AHEAD_AFTER_MS = [8_000, 40_000]
+
 function isYouTube(url: string): boolean {
   try {
     const host = new URL(url).hostname
@@ -161,6 +163,18 @@ export function useVideoWatch(
   const installing = useRef(false)
   /** Bumped when the page lost its helper (a reload): set it up again. */
   const [round, setRound] = useState(0)
+
+  // The transcript, read quietly a few seconds into the video (an ad may still play at first, so
+  // once more later) and kept, so the panel opens at once (essential-sites.md step 8, FOR-402).
+  useEffect(() => {
+    if (!videoId || loading) {
+      return
+    }
+    const timers = READ_AHEAD_AFTER_MS.map((ms) =>
+      setTimeout(() => void readTranscriptAhead(pageId, videoId), ms)
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [pageId, videoId, loading])
 
   useEffect(() => {
     if (!active || loading) {

@@ -22,6 +22,7 @@ import { keepSummary, savedSummary, useVideoNotes } from './video-saved'
 import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
 import { toVideoInfo, toVideoLines, type VideoInfo } from './video-transcript'
+import { keptTranscript, transcriptFor } from './video-transcript-kept'
 
 const CHECK_TIMEOUT_MS = 3000
 const TRANSCRIPT_TIMEOUT_MS = 20_000
@@ -119,6 +120,25 @@ export function retrySummary(pageId: string): void {
   void summarize(pageId, session.info, session.transcript.lines)
 }
 
+async function readLines(pageId: string): Promise<VideoLine[]> {
+  return toVideoLines(await runInVideoPage(pageId, VIDEO_TRANSCRIPT_SCRIPT, TRANSCRIPT_TIMEOUT_MS))
+}
+
+/**
+ * The quiet read a few seconds into a video (step 8, FOR-402): keeps its transcript so the panel
+ * opens at once. Nothing when the page moved on, has no captions, or the transcript is kept.
+ */
+export async function readTranscriptAhead(pageId: string, videoId: string): Promise<void> {
+  if ((await keptTranscript(videoId))?.length) {
+    return
+  }
+  const info = toVideoInfo(await runInVideoPage(pageId, VIDEO_INFO_SCRIPT, CHECK_TIMEOUT_MS))
+  if (info?.videoId !== videoId || !info.hasCaptions) {
+    return
+  }
+  await transcriptFor(videoId, () => readLines(pageId))
+}
+
 /** Reads the video on the page into its panel: facts first, then the transcript, then the summary. */
 async function loadVideo(pageId: string): Promise<void> {
   const info = toVideoInfo(await runInVideoPage(pageId, VIDEO_INFO_SCRIPT, CHECK_TIMEOUT_MS))
@@ -139,9 +159,7 @@ async function loadVideo(pageId: string): Promise<void> {
   })
   // Notes from the video's file (the localStorage copy shows until it arrives).
   void useVideoNotes.getState().loadFile(info.videoId)
-  const lines = info.hasCaptions
-    ? toVideoLines(await runInVideoPage(pageId, VIDEO_TRANSCRIPT_SCRIPT, TRANSCRIPT_TIMEOUT_MS))
-    : []
+  const lines = info.hasCaptions ? await transcriptFor(info.videoId, () => readLines(pageId)) : []
   const { update } = useVideo.getState()
   update(pageId, info.videoId, {
     transcript: lines.length > 0 ? { state: 'ready', lines } : { state: 'none' },

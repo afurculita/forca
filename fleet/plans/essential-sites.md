@@ -127,8 +127,8 @@ Step 1 measures first. These are the levers, cheapest first:
    Chromium sizes the cache from free disk space; with 140 GB free it is far from its limit.
 6. **Themes without a flash.** Insert site CSS at document start (LOCAL-340), so a page never
    shows unstyled for a moment.
-7. **Forca's own data cached.** Video summaries and transcripts are already cached. Add: Wikipedia
-   link peeks cached on disk, and Google result previews cached for the session.
+7. **Forca's own data cached.** Video summaries and transcripts are already cached. Wikipedia
+   link peeks are kept on disk since step 8. Still open: Google result previews for the session.
 
 ## Site tools
 
@@ -336,7 +336,23 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    GitHub (not yet from other apps); the file opens in the repo's own checkout, whatever branch it
    is on; a single event does not fold (its line would take the same room); the "Bot" label is
    matched in English; the tree is only on the home page (GitHub has its own elsewhere).
-8. **YouTube and Wikipedia speed extras.**
+8. **YouTube and Wikipedia speed extras.** Mockup: `speed-extras-mockups/index.html`. Measured
+   first (2026-12-23, scripts in `fleet/research/site-speed/`): `next-page.mjs` shows a hovered
+   Wikipedia link already opens in about 200 ms with today's early fetch (790 ms without), and
+   prerender never activates in Electron 45, so nothing to add there. `next-video.mjs`: YouTube's
+   own in-page switch (827–1078 ms) beats a full load (1002–1749 ms), so no preload of the next
+   video. `panel-wait.mjs`: the one slow thing was the video panel's transcript read, 1.3–1.8 s on
+   every open; a Wikipedia peek is 58 ms cold. Chosen (user, 2026-12-23): 1 A and 2 A.
+   **Built 2026-12-23 (FOR-402).** Kept data lives in IndexedDB `forca-kept`
+   (`src/renderer/src/fleet/kept/kept-db.ts`), each store capped, oldest out first. 1 A: a
+   watched video's transcript is read 8 s and 40 s after it starts, with no panel open, and the
+   last 100 are kept (`video-transcript-kept.ts`); the panel then opens with it at once. 2 A: each
+   Wikipedia article opened in reading view is kept (the last 200, as the page's own reply, so it
+   passes the same checks), and link peeks too (the last 2000) (`reading/wiki-kept.ts`). When a
+   Wikipedia page fails to load and a copy is kept, reading view opens it by itself, marked
+   "Saved copy · date". Checked live: a hidden YouTube tab kept its transcript; an article was kept
+   on open; a page that failed to load opened its kept copy. Not checked: the chip's look (reading
+   view draws only on the tab on screen) and a real network outage.
 9. **Streaming sites in WebKit** (see below).
 
 Each site step gets a mockup first (`essential-sites-mockups/`), like the YouTube plan did.

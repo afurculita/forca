@@ -3,6 +3,7 @@
 // page already talks to, with the page's own cookies and container. Wikipedia answers the REST
 // summary API; other MediaWiki sites answer the Action API. Replies are checked and cached.
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { keepPeek, keptPeek } from './wiki-kept'
 import { isRecord, line, str, webLink } from './reading-sanitize'
 
 export type WikiPeek = { title: string; description: string; extract: string; image: string }
@@ -96,7 +97,17 @@ export function peekWikiArticle(
   if (known) {
     return known
   }
-  const next = readPeek(pageId, title)
+  // The kept peek first (it works offline), then the wiki; a fresh one is kept (step 8, FOR-402).
+  const next = keptPeek(key).then(
+    (kept) =>
+      kept ??
+      readPeek(pageId, title).then((peek) => {
+        if (peek) {
+          keepPeek(key, peek)
+        }
+        return peek
+      })
+  )
   cache.set(key, next)
   // A failed read may work later (offline, slow wiki): forget it.
   void next.then((peek) => {
