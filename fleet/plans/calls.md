@@ -223,3 +223,13 @@ Agents use the same commands, so a chat can say "pull the tasks from yesterday's
   call notes. `forca://call/<id>#t-<s>` opens a call at a moment. CLI: `orca calls extract`,
   `items`, `review`, `apply`, `config --me`. Tasks go to Local only until a project can name its
   tracker. Tried on two real calls: 17 minutes gave 2 items, 77 minutes gave 15, in 5 to 14 s.
+- **Phase 3** (FOR-489): a new call gets a project guess from its words, the project's name,
+  task keys said in it (FOR-450) and per-project match rules (words, guest email domains), plus
+  the calendar event's title and guests when a Google account is connected in Orca. The guess
+  shows as "Looks like X" with Confirm. A project's review can be `tasks` (task items go out by
+  themselves once the call is assigned) or `all`; `always` stays the default. The Prep tab shows
+  what is still open from a project's calls (questions, others' items, follow-ups) and recent
+  decisions, and with a calendar the next 12 hours of events. Apply adds a goal log line for each
+  goal whose tasks a call touched. Transcripts are searchable: the Calls page box,
+  `orca calls search` and a Calls section in `orca search`. Search scans the call files (no
+  index yet; fine for hundreds of calls).

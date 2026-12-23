@@ -1,11 +1,12 @@
 // Calls settings: the Krisp folder and, per project, where call items go (fleet/plans/calls.md).
-// Phase 1 saves the per-project choices; phase 2 (extract and apply) reads them.
+// Phase 2 reads where items go; phase 3 adds auto-apply and the match rules for the project guess.
 
 export const CALL_TASK_TARGETS = ['tracker'] as const
 export const CALL_OTHERS_TARGETS = ['notes', 'tasks'] as const
 export const CALL_DECISION_TARGETS = ['knowledge-base', 'none'] as const
 export const CALL_NOTE_TARGETS = ['calls-store', 'folder'] as const
-export const CALL_REVIEW_MODES = ['always'] as const
+/** always: every item waits for review. tasks: task items go out by themselves. all: everything does. */
+export const CALL_REVIEW_MODES = ['always', 'tasks', 'all'] as const
 
 export type CallProjectSettings = {
   /** Tasks go to the project's own tracker. Other trackers come with phase 2. */
@@ -17,6 +18,10 @@ export type CallProjectSettings = {
   /** The folder for notes when `notes` is "folder". Never inside a repo. */
   notesFolder: string | null
   review: (typeof CALL_REVIEW_MODES)[number]
+  /** Words that point a new call at this project (phase 3 guess). */
+  matchWords: string[]
+  /** Guest email domains that point a call at this project, from its calendar event. */
+  matchDomains: string[]
 }
 
 export const DEFAULT_CALL_PROJECT_SETTINGS: CallProjectSettings = {
@@ -25,7 +30,9 @@ export const DEFAULT_CALL_PROJECT_SETTINGS: CallProjectSettings = {
   decisions: 'knowledge-base',
   notes: 'calls-store',
   notesFolder: null,
-  review: 'always'
+  review: 'always',
+  matchWords: [],
+  matchDomains: []
 }
 
 export type CallsConfig = {

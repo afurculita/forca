@@ -38,11 +38,13 @@ export const FLEET_CALLS_SPECS: CommandSpec[] = [
   {
     path: ['calls', 'assign'],
     summary: 'Say which project a call is about, or that it is yours (--you)',
-    usage: 'orca calls assign <id> (--project <name|id> | --you | --none) [--json]',
-    allowedFlags: [...CLI_GLOBAL_FLAGS, 'id', 'project', 'you', 'none'],
+    usage: 'orca calls assign <id> (--project <name|id> | --you | --none | --guess) [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'id', 'project', 'you', 'none', 'guess'],
     positionalArgs: ['id'],
     notes: [
-      '--you is for calls not about a project, like recruiter calls. --none sends it back to the inbox.'
+      '--you is for calls not about a project, like recruiter calls. --none sends it back to the inbox.',
+      '--guess takes the project Forca guessed (shown by `orca calls list`).',
+      'A project whose review is tasks or all pulls out and sends items by itself once assigned.'
     ],
     examples: [
       'orca calls assign 3f2a9c1d0b4e --project forca',
@@ -125,7 +127,7 @@ export const FLEET_CALLS_SPECS: CommandSpec[] = [
     path: ['calls', 'config'],
     summary: "Show or change the Krisp folder and a project's call settings",
     usage:
-      'orca calls config [--krisp on|off] [--krisp-folder <path>] [--me <name>] [--project <name|id> [--others notes|tasks] [--decisions knowledge-base|none] [--notes calls-store|folder] [--notes-folder <path>]] [--json]',
+      'orca calls config [--krisp on|off] [--krisp-folder <path>] [--me <name>] [--project <name|id> [--others notes|tasks] [--decisions knowledge-base|none] [--notes calls-store|folder] [--notes-folder <path>] [--review always|tasks|all] [--match-words <a,b>] [--match-domains <a.com,b.com>]] [--json]',
     allowedFlags: [
       ...CLI_GLOBAL_FLAGS,
       'krisp',
@@ -135,17 +137,42 @@ export const FLEET_CALLS_SPECS: CommandSpec[] = [
       'others',
       'decisions',
       'notes',
-      'notes-folder'
+      'notes-folder',
+      'review',
+      'match-words',
+      'match-domains'
     ],
     notes: [
       "With --project and no change, shows that project's settings. Tasks always go to the project's own tracker for now.",
-      'A notes folder must be outside every repo: call notes are never committed.'
+      'A notes folder must be outside every repo: call notes are never committed.',
+      'Review: always (default) waits for you; tasks sends task items by themselves; all sends every item.',
+      'Match words and guest domains help Forca guess the project of a new call. An empty value clears them.'
     ],
     examples: [
       'orca calls config',
       'orca calls config --krisp-folder ~/Krisp',
-      'orca calls config --project forca --others tasks'
+      'orca calls config --project forca --others tasks',
+      'orca calls config --project forca --match-words "billing,stripe" --match-domains acme.com'
     ]
+  },
+  {
+    path: ['calls', 'search'],
+    summary: 'Find what was said in calls: lines that hold every word',
+    usage: 'orca calls search <query> [--project <name|id>] [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'query', 'project'],
+    positionalArgs: ['query'],
+    notes: ['`orca search` shows the top call matches too.'],
+    examples: ['orca calls search "pricing page"', 'orca calls search redis --project forca']
+  },
+  {
+    path: ['calls', 'prep'],
+    summary: "What is still open from a project's earlier calls, before the next one",
+    usage: 'orca calls prep [--project <name|id>] [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'project'],
+    notes: [
+      'Without --project it reads the next 12 hours of your calendar (a Google account connected in Orca) and preps each event it can place.'
+    ],
+    examples: ['orca calls prep --project forca', 'orca calls prep']
   }
 ]
 
@@ -159,6 +186,8 @@ export const FLEET_CALLS_ROOT_HELP = [
   '  calls extract             Pull tasks and decisions out of a call',
   '  calls review              Keep, drop or reword pulled-out items',
   '  calls apply               Send kept items to tasks, decisions and notes',
+  '  calls search              Find what was said in calls',
+  '  calls prep                What is still open before the next call',
   '  calls config              Krisp folder and per-project call settings',
   ''
 ]

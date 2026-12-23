@@ -1,18 +1,19 @@
 // Forca fork: the left side of the Calls page, newest first, grouped into what needs you and the rest.
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { CallMeta } from '../../../../shared/fleet/calls/call-types'
+import type { CallWithGuess } from '../../../../shared/fleet/calls/call-guess'
 import { callLength, callWhen, ownerLabel, type OwnerChoice } from './call-labels'
 
-export type CallFilter = 'inbox' | 'all' | 'ignored'
+export type CallFilter = 'inbox' | 'all' | 'ignored' | 'prep'
 
-export function filterCalls(calls: readonly CallMeta[], filter: CallFilter): CallMeta[] {
+export function filterCalls(calls: readonly CallWithGuess[], filter: CallFilter): CallWithGuess[] {
   switch (filter) {
     case 'inbox':
       return calls.filter((call) => call.state === 'new')
     case 'ignored':
       return calls.filter((call) => call.state === 'ignored')
     case 'all':
+    case 'prep':
       return calls.filter((call) => call.state !== 'ignored')
   }
 }
@@ -23,7 +24,7 @@ export function CallList({
   projects,
   onSelect
 }: {
-  calls: readonly CallMeta[]
+  calls: readonly CallWithGuess[]
   selectedId: string | null
   projects: readonly OwnerChoice[]
   onSelect: (id: string) => void
@@ -54,7 +55,11 @@ export function CallList({
                 {length ? <span>· {length}</span> : null}
                 <span>·</span>
                 <span className={cn(call.owner === null && 'font-medium text-foreground')}>
-                  {ownerLabel(call.owner, projects, words)}
+                  {call.owner === null && call.guess
+                    ? t('fleet.calls.guess.short', 'Looks like {{project}}', {
+                        project: ownerLabel(call.guess.owner, projects, words)
+                      })
+                    : ownerLabel(call.owner, projects, words)}
                 </span>
               </span>
             </button>

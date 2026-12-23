@@ -1,4 +1,4 @@
-// Forca fork: handlers for `orca calls` (fleet/plans/calls.md, phase 1).
+// Forca fork: handlers for `orca calls` (fleet/plans/calls.md, phases 1 and 3).
 import { readFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { homedir } from 'node:os'
@@ -15,23 +15,23 @@ import {
   listSpeakerLabels,
   speakerDisplayName
 } from '../../../shared/fleet/calls/call-types'
-import { callProjectSettings, type CallsConfig } from '../../../shared/fleet/calls/calls-config'
+import type { CallWithGuess } from '../../../shared/fleet/calls/call-guess'
 
 export function userError(message: string): RuntimeClientError {
   return new RuntimeClientError('invalid_argument', message)
 }
 
-function expandHome(path: string): string {
+export function expandHome(path: string): string {
   return path === '~' || path.startsWith('~/') ? `${homedir()}${path.slice(1)}` : path
 }
 
-async function repos(context: HandlerContext): Promise<Repo[]> {
+export async function repos(context: HandlerContext): Promise<Repo[]> {
   const { result } = await context.client.call<{ repos: Repo[] }>('repo.list', {})
   return result.repos
 }
 
 /** A project by id or name (case does not matter). */
-async function resolveProject(context: HandlerContext, value: string): Promise<Repo> {
+export async function resolveProject(context: HandlerContext, value: string): Promise<Repo> {
   const all = await repos(context)
   const lower = value.toLowerCase()
   const match =
@@ -58,7 +58,7 @@ async function ownerFlag(context: HandlerContext): Promise<string | null | undef
   return you ? CALL_OWNER_YOU : none ? null : undefined
 }
 
-function ownerName(owner: string | null, all: Repo[]): string {
+export function ownerName(owner: string | null, all: Repo[]): string {
   if (owner === null) {
     return 'unassigned'
   }
@@ -77,13 +77,14 @@ function length(meta: CallMeta): string {
   return meta.durationMs === null ? '' : formatCallTime(meta.durationMs)
 }
 
-function callLine(meta: CallMeta, all: Repo[]): string {
+function callLine(meta: CallWithGuess, all: Repo[]): string {
+  const guess = meta.guess ? ` (looks like ${ownerName(meta.guess.owner, all)})` : ''
   return [
     meta.id,
     day(meta),
     length(meta),
     meta.state,
-    ownerName(meta.owner, all),
+    `${ownerName(meta.owner, all)}${guess}`,
     meta.title
   ].join('\t')
 }
@@ -114,26 +115,14 @@ export function parseSpeakerPairs(text: string): Record<string, string> {
   return names
 }
 
-function configText(config: CallsConfig, all: Repo[], repoId: string | null): string {
-  const lines = [
-    `Krisp: ${config.krisp.enabled ? 'on' : 'off'}, folder ${config.krisp.folder}`,
-    `Me: ${config.myName ?? '(your git user.name)'}`,
-    'Calls store: ~/.orca/calls'
-  ]
-  const ids = repoId ? [repoId] : Object.keys(config.projects)
-  for (const id of ids) {
-    const s = callProjectSettings(config, id)
-    const notes = s.notes === 'folder' ? `folder ${s.notesFolder ?? '(not set)'}` : s.notes
-    lines.push(
-      `${ownerName(id, all)}: tasks to ${s.tasks}, others' items as ${s.othersItems}, decisions to ${s.decisions}, notes to ${notes}, review ${s.review}`
-    )
+/** The project Forca guessed for a call; an error when it has none. */
+async function guessOf(context: HandlerContext, id: string): Promise<string> {
+  const { result } = await context.client.call<{ calls: CallWithGuess[] }>('fleetCalls.list', {})
+  const call = result.calls.find((entry) => entry.id === id)
+  if (!call?.guess) {
+    throw userError(`No project guess for ${id}. Use --project <name|id> instead.`)
   }
-  if (!repoId && ids.length === 0) {
-    lines.push(
-      'Every project uses the defaults: tasks to its tracker, decisions to its knowledge base, notes stay in the calls store.'
-    )
-  }
-  return lines.join('\n')
+  return call.guess.owner
 }
 
 export type CallResult = { meta: CallMeta; transcript: CallTranscript }
@@ -142,7 +131,7 @@ export const FLEET_CALLS_HANDLERS: Record<string, CommandHandler> = {
   'calls list': async (context) => {
     const state = getOptionalStringFlag(context.flags, 'state')
     const owner = context.flags.get('unassigned') === true ? null : await ownerFlag(context)
-    const response = await context.client.call<{ calls: CallMeta[] }>('fleetCalls.list', {
+    const response = await context.client.call<{ calls: CallWithGuess[] }>('fleetCalls.list', {
       ...(owner !== undefined ? { owner } : {}),
       ...(state ? { state } : {})
     })
@@ -188,9 +177,10 @@ export const FLEET_CALLS_HANDLERS: Record<string, CommandHandler> = {
   },
   'calls assign': async (context) => {
     const id = getRequiredStringFlag(context.flags, 'id')
-    const owner = await ownerFlag(context)
+    const owner =
+      context.flags.get('guess') === true ? await guessOf(context, id) : await ownerFlag(context)
     if (owner === undefined) {
-      throw userError('Give --project <name|id>, --you or --none.')
+      throw userError('Give --project <name|id>, --you, --none or --guess.')
     }
     const response = await context.client.call<{ call: CallMeta }>('fleetCalls.update', {
       id,
@@ -239,34 +229,5 @@ export const FLEET_CALLS_HANDLERS: Record<string, CommandHandler> = {
         ? `Krisp: ${krisp.added.length} new, ${krisp.skipped} already in (${krisp.folder})`
         : `Krisp folder not found: ${krisp.folder}`
     )
-  },
-  'calls config': async (context) => {
-    const flag = (name: string) => getOptionalStringFlag(context.flags, name)
-    const krisp = flag('krisp')
-    if (krisp !== undefined && krisp !== 'on' && krisp !== 'off') {
-      throw userError('--krisp takes on or off.')
-    }
-    const projectFlag = flag('project')
-    const repoId = projectFlag ? (await resolveProject(context, projectFlag)).id : null
-    const notesFolder = flag('notes-folder')
-    const project = {
-      ...(flag('others') ? { othersItems: flag('others') } : {}),
-      ...(flag('decisions') ? { decisions: flag('decisions') } : {}),
-      ...(flag('notes') ? { notes: flag('notes') } : {}),
-      ...(notesFolder ? { notesFolder: resolve(expandHome(notesFolder)) } : {})
-    }
-    if (Object.keys(project).length > 0 && !repoId) {
-      throw userError('Project settings need --project <name|id>.')
-    }
-    const krispFolder = flag('krisp-folder')
-    const me = flag('me')
-    const response = await context.client.call<{ config: CallsConfig }>('fleetCalls.config', {
-      ...(krisp !== undefined ? { krispEnabled: krisp === 'on' } : {}),
-      ...(me !== undefined ? { myName: me || null } : {}),
-      ...(krispFolder ? { krispFolder: resolve(expandHome(krispFolder)) } : {}),
-      ...(repoId && Object.keys(project).length > 0 ? { repoId, project } : {})
-    })
-    const all = await repos(context)
-    printResult(response, context.json, ({ config }) => configText(config, all, repoId))
   }
 }
