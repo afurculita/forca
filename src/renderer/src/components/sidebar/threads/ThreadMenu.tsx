@@ -8,6 +8,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import { CopyLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 
 export function ThreadMenu({
   disabled,
@@ -15,7 +16,8 @@ export function ThreadMenu({
   done,
   action,
   onToggle,
-  onDelete
+  onDelete,
+  link
 }: {
   disabled?: boolean
   children: ReactNode
@@ -23,6 +25,7 @@ export function ThreadMenu({
   action: string
   onToggle?: () => void
   onDelete: () => void
+  link?: string | null
 }) {
   const t = useTranslate()
   const Icon = done ? RotateCcw : Check
@@ -32,6 +35,7 @@ export function ThreadMenu({
         <div>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <CopyLinkMenuItem url={link ?? null} menuKind="context" />
         {onToggle && (
           <>
             <ContextMenuItem onSelect={onToggle}>

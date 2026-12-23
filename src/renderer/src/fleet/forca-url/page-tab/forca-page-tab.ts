@@ -61,6 +61,7 @@ export function forcaTabPageOf(url: string): ForcaTabPage | null {
     case 'bot':
     case 'workspace':
     case 'project':
+    case 'thread':
     case 'terminal':
     case 'newtab':
     case 'file':

@@ -23,6 +23,7 @@ import { useFrontThreadKeys } from './use-front-thread-keys'
 import { useThreadMoveFocus } from './use-thread-move-focus'
 import { useThreadOpening } from './use-thread-opening'
 
+import { threadLink } from '@/fleet/forca-url/forca-url-thread'
 const FOLD_KEY = 'threads-section'
 
 export default function SidebarThreads({
@@ -160,6 +161,7 @@ export default function SidebarThreads({
                 setDone={setDone}
                 deleteThread={deleteRow}
                 onKeyboardMove={restoreFocusAfterMove}
+                link={editable ? threadLink(record, thread) : null}
               />
             )
           }}

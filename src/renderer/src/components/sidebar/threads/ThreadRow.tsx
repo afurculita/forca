@@ -17,7 +17,8 @@ export const ThreadRow = memo(function ThreadRow({
   open,
   setDone,
   deleteThread,
-  onKeyboardMove
+  onKeyboardMove,
+  link
 }: {
   thread: SidebarThread
   home: boolean
@@ -30,6 +31,8 @@ export const ThreadRow = memo(function ThreadRow({
   setDone: ReturnType<typeof useThreadHistory>['setDone']
   deleteThread: (thread: SidebarThread) => Promise<void>
   onKeyboardMove: (button: HTMLButtonElement) => void
+  /** Forca fork: the thread's forca:// link for Copy Link. */
+  link?: string | null
 }) {
   const t = useTranslate()
   const action = done
@@ -67,6 +70,7 @@ export const ThreadRow = memo(function ThreadRow({
   )
   return editable ? (
     <ThreadMenu
+      link={link}
       done={done}
       action={action}
       onToggle={canToggle ? toggleDone : undefined}

@@ -1512,3 +1512,11 @@ Code: `src/renderer/src/fleet/github-sidebar/`. The same five places as the `vid
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ---------------------- |
 | `src/renderer/src/components/sidebar/worktree-list/rows/RepoHeaderProjectActionsMenuContent.tsx` | `<CopyProjectLinkMenuItem repo={repo} />` after Change Project Icon, plus the import | Re-add both lines.     |
 | `src/renderer/src/i18n/locales/en.json`                                                          | `fleet.forcaUrl.projectGone`                                                         | Keep both sides' keys. |
+
+## More URLs: thread links (FOR-523, fleet/plans/more-urls.md phase 4)
+
+| Upstream file                                                    | Our change                                                                                                            | If it conflicts                           |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `src/renderer/src/components/sidebar/threads/ThreadMenu.tsx`     | Optional `link` prop; `<CopyLinkMenuItem url={link ?? null} menuKind="context" />` first in the menu, plus the import | Re-add the prop, the item and the import. |
+| `src/renderer/src/components/sidebar/threads/SidebarThreads.tsx` | `link={threadLink(record, thread)}` on `ThreadMenu`, plus the import                                                  | Re-add both lines.                        |
+| `src/renderer/src/i18n/locales/en.json`                          | `fleet.forcaUrl.threadGone`, `threadNotHere`                                                                          | Keep both sides' keys.                    |
