@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -152,34 +152,51 @@ export function LinkMoveMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
+  const pickerRef = useRef<HTMLDivElement>(null)
+  // Why: in a link's chip the picker sits in a toast, and sonner's toaster gives focus back to
+  // what you used before once focus leaves the toast. The picker is portaled outside the toast, so
+  // its search box taking focus counted as leaving, and the picker closed at once. Focus that only
+  // moves between the Move button and the picker stays here, out of the toaster's reach.
+  const keepFocusHere = (event: React.FocusEvent<HTMLElement>): void => {
+    const next = event.relatedTarget
+    if (
+      next instanceof Node &&
+      (event.currentTarget.contains(next) || pickerRef.current?.contains(next))
+    ) {
+      event.stopPropagation()
+    }
+  }
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        {trigger ?? (
-          <Button type="button" variant="ghost-muted" size="sm-notice">
-            {t('fleet.linkRouting.move', 'Move')}
-            <ChevronDown />
-          </Button>
-        )}
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        tone="panel"
-        className="w-80 p-0"
-        data-testid="fleet-link-move-picker"
-      >
-        {open ? (
-          <MovePlaces
-            backTo={backTo}
-            here={here}
-            except={except}
-            onMove={(target) => {
-              setOpen(false)
-              onMove(target)
-            }}
-          />
-        ) : null}
-      </PopoverContent>
-    </Popover>
+    <span className="contents" onBlur={keepFocusHere}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          {trigger ?? (
+            <Button type="button" variant="ghost-muted" size="sm-notice">
+              {t('fleet.linkRouting.move', 'Move')}
+              <ChevronDown />
+            </Button>
+          )}
+        </PopoverTrigger>
+        <PopoverContent
+          ref={pickerRef}
+          align="end"
+          tone="panel"
+          className="w-80 p-0"
+          data-testid="fleet-link-move-picker"
+        >
+          {open ? (
+            <MovePlaces
+              backTo={backTo}
+              here={here}
+              except={except}
+              onMove={(target) => {
+                setOpen(false)
+                onMove(target)
+              }}
+            />
+          ) : null}
+        </PopoverContent>
+      </Popover>
+    </span>
   )
 }
