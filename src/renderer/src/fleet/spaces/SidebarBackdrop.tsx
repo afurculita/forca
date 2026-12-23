@@ -1,8 +1,6 @@
 // Forca fork: the background of the sidebar's pinned head (the space's name, status line and
-// Start box), from the Forca icon's glass look: its lit corner in the space's colour and a lighter
-// partner, and its orb turned into a fine grid of tiny dots that fades out from the top right.
-// It lives only in the head and fades into the list under it, so the lists keep the plain
-// sidebar colour. Nothing moves.
+// Start box): the Forca icon's orb as a fine grid of tiny dots in a light partner of the space's
+// colour, fading out from the top right. No colour wash; the lists keep the plain sidebar colour.
 import React from 'react'
 
 /**
@@ -10,7 +8,6 @@ import React from 'react'
  * with `-z-10`. `color` is the space's colour; any CSS colour works.
  */
 export function SidebarBackdrop({ color }: { color: string }): React.JSX.Element {
-  const tint = (percent: number): string => `color-mix(in oklch, ${color} ${percent}%, transparent)`
   // A lighter partner for the space colour, like the icon's two-colour tile.
   const partner = (percent: number): string =>
     `color-mix(in oklch, color-mix(in oklch, ${color} 45%, white) ${percent}%, transparent)`
@@ -22,15 +19,6 @@ export function SidebarBackdrop({ color }: { color: string }): React.JSX.Element
       // The whole band fades into the list under it: no edge to see.
       style={{ maskImage: 'linear-gradient(to bottom, black 50%, transparent)' }}
     >
-      <div
-        className="absolute inset-0"
-        style={{
-          background: [
-            `radial-gradient(110% 130% at 0% 0%, ${tint(24)}, transparent 72%)`,
-            `radial-gradient(70% 120% at 100% 0%, ${partner(12)}, transparent 70%)`
-          ].join(', ')
-        }}
-      />
       {/* The orb as a texture: tiny dots, strongest in the top-right corner. */}
       <div
         className="absolute inset-0"
