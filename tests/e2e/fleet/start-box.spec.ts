@@ -80,7 +80,7 @@ test('start box: the box opens its own list in the sidebar and starts a chat', a
   await orcaPage.keyboard.press('Escape')
 })
 
-test('start box: a new view lands under the view on screen, or alone with ⌥', async ({
+test('start box: the plain box starts a new room; a row’s + aims it under that row', async ({
   orcaPage
 }) => {
   // Two terminals start and the tree is read after each.
@@ -99,32 +99,30 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
   const newTerminal = () =>
     list.getByTestId('start-box-kinds').getByRole('button', { name: 'New Terminal', exact: true })
 
-  // The box says where a view goes: under the terminal on screen.
+  // The plain box never adds to the view on screen: what it opens starts a new room.
   const box = orcaPage.getByTestId('sidebar-start-box')
   const where = orcaPage.getByTestId('sidebar-start-box-where')
   const before = await tabIds()
   await box.click()
-  await expect(where).toHaveText(/^Opens under /, T)
+  await expect(where).toHaveText('Opens in a new room', T)
+  await expect(orcaPage.locator('[data-start-box-landing="under"]')).toHaveCount(0)
   await newTerminal().first().click()
   await expect.poll(async () => (await tabIds()).length, T).toBe(before.length + 1)
-  const under = (await tabIds()).find((id) => !before.includes(id))!
-  await expect(depthOf(under)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
-
-  // With ⌥ held, it starts on its own instead.
-  const beforeAlt = await tabIds()
-  await box.click()
-  await orcaPage.keyboard.down('Alt')
-  await expect(where).toHaveText('Opens in a new room', T)
-  await newTerminal()
-    .first()
-    .click({ modifiers: ['Alt'] })
-  await orcaPage.keyboard.up('Alt')
-  await expect.poll(async () => (await tabIds()).length, T).toBe(beforeAlt.length + 1)
-  const alone = (await tabIds()).find((id) => !beforeAlt.includes(id))!
+  const alone = (await tabIds()).find((id) => !before.includes(id))!
   await expect(depthOf(alone)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
 
+  // A row's + aims the box at that row: the new view lands under it.
+  const beforeRow = await tabIds()
+  await depthOf(alone).hover()
+  await orcaPage.locator(`[data-forca-open-tab-add="${alone}"]`).first().click()
+  await expect(where).toHaveText(/^Opens under /, T)
+  await newTerminal().first().click()
+  await expect.poll(async () => (await tabIds()).length, T).toBe(beforeRow.length + 1)
+  const under = (await tabIds()).find((id) => !beforeRow.includes(id))!
+  await expect(depthOf(under)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+
   // ⌘T opens the box. With text typed, ⌘T leaves it open; on the empty box it opens a terminal
-  // under the view on screen.
+  // in a new room.
   const beforeKey = await tabIds()
   // The new terminal takes the focus once it is up; a box opened before that would lose it.
   await expect(orcaPage.locator('.xterm-helper-textarea:focus')).toHaveCount(1, T)
@@ -143,12 +141,12 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(async () => (await tabIds()).length, T).toBe(beforeKey.length + 1)
   const keyed = (await tabIds()).find((id) => !beforeKey.includes(id))!
-  await expect(depthOf(keyed)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  await expect(depthOf(keyed)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
   // The tab bar's own menu did not open in the box's place.
   await expect(orcaPage.getByRole('menu')).toHaveCount(0, T)
 })
 
-test('start box: typed text — a URL opens under the view, ⌥Enter starts a room, a task starts a chat', async ({
+test('start box: typed text — a URL or ⌥Enter starts a room, a task starts a chat', async ({
   orcaPage
 }) => {
   // Two pages open, then a fake Claude chat starts and answers.
@@ -180,17 +178,17 @@ test('start box: typed text — a URL opens under the view, ⌥Enter starts a ro
   const depthOf = (tabId: string) =>
     orcaPage.locator(`[data-forca-workspace-open-tab="${tabId}"]`).first()
 
-  // A URL opens a page under the view on screen.
+  // A URL opens a page in a new room, not under the view on screen.
   const beforeUrl = await tabs()
   await fillStartBox(orcaPage, 'localhost:4173')
   await orcaPage.keyboard.press('Enter')
   const page = await newTab(beforeUrl)
   expect(page.contentType).toBe('browser')
-  await expect(depthOf(page.id)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  await expect(depthOf(page.id)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
   // A loading page takes the focus when it settles; the box opens again after that.
   await expect(orcaPage.getByText(/Nothing is running on localhost:4173/).first()).toBeVisible(T)
 
-  // ⌥Enter opens it in a new room instead: a root of its own.
+  // ⌥Enter opens it in a new room too: a root of its own.
   const beforeAlt = await tabs()
   await fillStartBox(orcaPage, 'localhost:4174')
   // Sent straight to the field: the new page takes the keyboard while a real press is still
@@ -358,7 +356,7 @@ test('start box list: type in the box itself, results cover the sidebar', async 
   expect(page.contentType).toBe('browser')
   await expect(
     orcaPage.locator(`[data-forca-workspace-open-tab="${page.id}"]`).first()
-  ).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  ).toHaveAttribute('data-forca-open-tab-depth', '0', T)
   await expect(list).toHaveCount(0, T)
   // A loading page takes the focus when it settles; open the box again after that.
   await expect(orcaPage.getByText(/Nothing is running on localhost:4173/).first()).toBeVisible(T)
@@ -384,9 +382,7 @@ test('start box list: type in the box itself, results cover the sidebar', async 
   await expect(box).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('start box list: kind chips open a view under the one on screen, or in a new room', async ({
-  orcaPage
-}) => {
+test('start box list: kind chips open a view in a new room', async ({ orcaPage }) => {
   // fleet/plans/start-box-results.md step 3.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
@@ -426,7 +422,7 @@ test('start box list: kind chips open a view under the one on screen, or in a ne
       .screenshot({ path: process.env.START_BOX_KINDS_SHOT })
   }
 
-  // A click on Terminal opens one under the view on screen and closes the box.
+  // A click on Terminal opens one in a new room and closes the box.
   const beforeTerminal = await tabs()
   await kinds
     .getByRole('button', { name: /^New Terminal/ })
@@ -434,7 +430,7 @@ test('start box list: kind chips open a view under the one on screen, or in a ne
     .click()
   const terminal = await newTab(beforeTerminal)
   expect(terminal.contentType).toBe('terminal')
-  await expect(depthOf(terminal.id)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  await expect(depthOf(terminal.id)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
   await expect(list).toHaveCount(0, T)
 
   // ⌥-click on Browser opens a page in a new room: a root of its own.
@@ -487,13 +483,13 @@ test('start box: ⇧Enter opens a page in the background and keeps the box open'
     await expect(input).toBeFocused(T)
     await orcaPage.keyboard.type(url)
     await orcaPage.keyboard.press('Shift+Enter')
-    // A page opens under the view on screen, but that view stays shown.
+    // A page opens in a new room, but the view on screen stays shown.
     await expect.poll(async () => (await tabs()).length, T).toBe(before.length + 1)
     const page = (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
     expect(page.contentType).toBe('browser')
     await expect(
       orcaPage.locator(`[data-forca-workspace-open-tab="${page.id}"]`).first()
-    ).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+    ).toHaveAttribute('data-forca-open-tab-depth', '0', T)
     await expect.poll(shownTab, T).toBe(shown)
     // The box is still open, with the same text and the cursor in it.
     await expect(box).toHaveAttribute('aria-expanded', 'true')
