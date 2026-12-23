@@ -12,7 +12,7 @@ set -euo pipefail
 
 BUILDS_DIR="${ORCA_FLEET_BUILDS:-$HOME/Developer/orca-fleet-builds}"
 MAC_BACKUPS="$BUILDS_DIR/mac-backups"
-SERVER_HOST="${ORCA_FLEET_SERVER_HOST:-root@188.40.67.182}"
+SERVER_HOST="${ORCA_FLEET_SERVER_HOST:-root@fleet-orca}"
 APP=/Applications/Forca.app
 # After fleet/live-cutover.sh the live build (run from source) is the only Forca. There is then no
 # Mac app to install: `mac` and `mac-rollback` stop with a note. `fleet/live-cutover.sh back` undoes it.
