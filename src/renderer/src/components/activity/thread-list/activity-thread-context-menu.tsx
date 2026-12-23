@@ -19,6 +19,7 @@ import { useAppStore } from '@/store/index'
 import { isClearableActivityThread } from './activity-clear-completed'
 import { activityThreadRowCopy } from '../threads/activity-thread-presentation'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
+import { CopyChatLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 
 type CopyTarget = { key: string; label: string; value: string }
 
@@ -150,6 +151,9 @@ export function ActivityThreadContextMenu({
             onMarkUnread={onMarkUnread}
             onClear={onClear}
           />
+        )}
+        {targets.length > 1 ? null : (
+          <CopyChatLinkMenuItem paneKey={thread.paneKey} menuKind="context" />
         )}
       </ContextMenuContent>
     </ContextMenu>

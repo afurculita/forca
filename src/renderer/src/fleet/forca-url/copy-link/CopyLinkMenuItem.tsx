@@ -4,7 +4,8 @@ import { ContextMenuItem } from '@/components/ui/context-menu'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TabReference } from '@/components/tab-bar/pane-actions/tab-reference'
-import { copyForcaLink, linkForTabReference, workspaceLink } from './tab-link'
+import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
+import { chatLink, copyForcaLink, linkForTabReference, workspaceLink } from './tab-link'
 
 export function CopyLinkMenuItem({
   url,
@@ -44,4 +45,18 @@ export function CopyWorkspaceLinkMenuItem({
   worktreeId: string
 }): React.JSX.Element | null {
   return <CopyLinkMenuItem url={workspaceLink(worktreeId)} />
+}
+
+/** A chat's link (FOR-521), from its session id or a chat pane key; nothing for a terminal agent. */
+export function CopyChatLinkMenuItem({
+  sessionId,
+  paneKey,
+  menuKind
+}: {
+  sessionId?: string | null
+  paneKey?: string | null
+  menuKind?: 'dropdown' | 'context'
+}): React.JSX.Element | null {
+  const id = sessionId ?? (paneKey ? chatPaneKeySessionId(paneKey) : null)
+  return <CopyLinkMenuItem url={id ? chatLink(id) : null} menuKind={menuKind} />
 }

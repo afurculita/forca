@@ -10,6 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSessionIdMenuItem'
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
+import { CopyChatLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
@@ -54,6 +55,7 @@ export function NativeChatStructuredPaneMenuItems({
               <NativeChatCopyOrcaSessionIdMenuItem resolveOrcaSessionId={resolveOrcaSessionId} />
             ) : null}
           </CopyIdSubmenu>
+          <CopyChatLinkMenuItem sessionId={pane.sessionId} />
         </>
       ) : null}
       {actions.canClosePane ? (

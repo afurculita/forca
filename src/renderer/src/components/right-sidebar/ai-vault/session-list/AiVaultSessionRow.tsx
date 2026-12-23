@@ -36,6 +36,7 @@ import { AiVaultSearchEvidence } from '../search/AiVaultSearchEvidence'
 import { useAiVaultSessionDisplayTitle } from './use-ai-vault-session-display-title'
 import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import type { AiVaultOriginalPaneTarget } from '../session-actions/ai-vault-original-pane'
+import { CopyChatLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 
 export function VaultSessionRow({
   session,
@@ -339,6 +340,7 @@ export function VaultSessionRow({
           deleteBlockedReason={deleteBlockedReason}
           onDelete={requestDelete}
         />
+        <CopyChatLinkMenuItem sessionId={session.structuredSession?.sessionId} menuKind="context" />
       </ContextMenuContent>
     </ContextMenu>
   )
