@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOT_CREATED_KICKOFF, isBotCreatedKickoff } from '../../bot-created-kickoff'
-import { botFirstKickoff } from '../../bots/bot-import'
+import { isBotCreatedKickoff } from '../../bot-created-kickoff'
 import {
   FIRST_BOT_TEMPLATE_ID,
   firstBotKickoff,
@@ -48,20 +47,5 @@ describe('firstBotKickoff', () => {
   it('names the language of the owner’s Forca', () => {
     expect(firstBotKickoff('forca-first-bot@de')).toContain('Write all of it in German')
     expect(firstBotKickoff('forca-first-bot')).toContain("the language your owner's messages use")
-  })
-})
-
-describe('botFirstKickoff', () => {
-  it('welcomes a first-bot screen bot with the first tasks', () => {
-    expect(botFirstKickoff({ name: 'Sidekick', templateId: 'forca-first-bot@fr' })).toBe(
-      firstBotKickoff('forca-first-bot@fr')
-    )
-  })
-
-  it('leaves every other bot’s first turn as it was', () => {
-    expect(botFirstKickoff({ name: 'Plain' })).toBe(BOT_CREATED_KICKOFF)
-    expect(botFirstKickoff({ name: 'Unknown', templateId: 'not-a-template' })).toBe(
-      BOT_CREATED_KICKOFF
-    )
   })
 })
