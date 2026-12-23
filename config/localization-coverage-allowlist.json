@@ -1,5 +1,11 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/browser/error-fun/ErrorPageExtras.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/error-fun/PacketCatcherGame.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/link-routing/settings/LinksSettingsSection.tsx"
   },
   {
