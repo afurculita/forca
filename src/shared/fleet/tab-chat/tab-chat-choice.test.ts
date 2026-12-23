@@ -69,10 +69,10 @@ describe('tabChatGenerationParams', () => {
   })
 
   it('leaves out a level the model would refuse, and Ultracode', () => {
-    expect(tabChatGenerationParams({ agent: 'claude', model: 'haiku', effort: 'high' })).toEqual({
-      agentId: 'claude',
-      model: 'haiku'
-    })
+    // Haiku takes Claude's levels (upstream #77535), but none named 'minimal'.
+    expect(tabChatGenerationParams({ agent: 'claude', model: 'haiku', effort: 'minimal' })).toEqual(
+      { agentId: 'claude', model: 'haiku' }
+    )
     expect(
       tabChatGenerationParams({ agent: 'claude', model: 'opus', effort: 'ultracode' })
     ).toEqual({ agentId: 'claude', model: 'opus' })
