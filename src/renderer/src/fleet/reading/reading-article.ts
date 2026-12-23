@@ -82,6 +82,8 @@ export type ReadingArticle = {
   thread?: ReadingThreadInfo
   /** Set for a MediaWiki page (fleet/plans/wikipedia.md): its infobox, notes and description. */
   wiki?: ReadingWiki
+  /** Set when this is a kept copy shown offline (essential-sites.md step 8): when it was kept. */
+  savedAt?: number
 }
 
 const MAX_BLOCKS = 3000

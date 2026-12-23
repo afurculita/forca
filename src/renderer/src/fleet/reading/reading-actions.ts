@@ -4,7 +4,8 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
-import { toReadingArticle } from './reading-article'
+import { toReadingArticle, type ReadingArticle } from './reading-article'
+import { failedAddressOf, keepWikiCopy, keptWikiCopy } from './wiki-kept'
 import { EXTRACT_SCRIPT, READERABLE_SCRIPT, scrollPageScript } from './reading-guest-scripts'
 import { useReadingPrefs } from './reading-prefs'
 import { useReading } from './reading-store'
@@ -102,7 +103,18 @@ export async function openReading(pageId: string): Promise<boolean> {
   }
   opening.add(pageId)
   try {
-    const article = toReadingArticle(await runInPage(pageId, EXTRACT_SCRIPT, EXTRACT_TIMEOUT_MS))
+    // Offline: a Wikipedia page that failed to load shows its kept copy (step 8, FOR-402).
+    const failed = failedAddressOf(useAppStore.getState().browserPagesByWorkspace, pageId)
+    const copy = failed ? await keptWikiCopy(failed) : null
+    const kept = copy ? toReadingArticle(copy.raw) : null
+    let article: ReadingArticle | null = kept && copy ? { ...kept, savedAt: copy.at } : null
+    if (!article) {
+      const raw = await runInPage(pageId, EXTRACT_SCRIPT, EXTRACT_TIMEOUT_MS)
+      article = toReadingArticle(raw)
+      if (article?.wiki) {
+        keepWikiCopy(raw, article.url)
+      }
+    }
     if (!article) {
       return false
     }

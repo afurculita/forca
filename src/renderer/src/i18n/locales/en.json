@@ -36798,6 +36798,7 @@
       "open": "Reading view (⌥R)",
       "leave": "Back to the page (⌥R)",
       "readTime": "{{minutes}} min read",
+      "savedCopy": "Saved copy · {{date}}",
       "progress": "{{percent}}% · {{minutes}} min left",
       "done": "{{percent}}%",
       "look": "Text and theme",

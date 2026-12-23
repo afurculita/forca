@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { videoIdFromUrl } from '../../../../shared/fleet/video/video-time'
 import { ReadingAddressButton } from '../reading/ReadingAddressButton'
+import { openReading } from '../reading/reading-actions'
+import { useKeptWikiCopy } from '../reading/wiki-kept'
 import { SiteThemeButton } from '../reading/site-themes/SiteThemeButton'
 import { useSiteThemePage } from '../reading/site-themes/use-site-theme-page'
 import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
@@ -152,6 +154,8 @@ export function PageReadButton({
   useVideoHover(browserPageId)
   // Site themes restyle the live page (fleet/plans/site-themes.md), panel or not.
   useSiteThemePage(browserPageId, url)
+  // Offline: a Wikipedia page that failed to load opens its kept copy (essential-sites.md step 8).
+  useKeptWikiCopy(browserPageId, workspaceId, openReading)
   if (!videoId || !isVideo) {
     return (
       <>

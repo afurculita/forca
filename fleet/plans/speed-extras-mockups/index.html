@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Step 8: YouTube and Wikipedia speed extras</title>
+    <style>
+      body { margin: 0; padding: 4px 0 24px; font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif); background: var(--background, #fff); color: var(--foreground, #171717); }
+      h2 { font-size: 15px; margin: 26px 0 2px; }
+      h2:first-child { margin-top: 0; }
+      p.lead { margin: 0 0 10px; color: var(--muted-foreground, #666); }
+      .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+      .v { border: 1px solid var(--border, #e5e5e5); border-radius: var(--radius, 10px); padding: 16px; background: var(--card, #fff); color: var(--card-foreground, #171717); }
+      .v h3 { margin: 0 0 2px; font-size: 14px; }
+      .v .why { margin: 0 0 10px; font-size: 12.5px; color: var(--muted-foreground, #666); }
+      .rec { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--primary, #4f46e5); color: var(--primary-foreground, #fff); margin-left: 6px; vertical-align: 1px; }
+      .list { margin: 0; padding-left: 18px; font-size: 13px; }
+      table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+      th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border, #e5e5e5); }
+      th { color: var(--muted-foreground, #666); font-weight: 500; }
+      td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .bar { height: 8px; border-radius: 4px; background: var(--chart-1, #2563eb); display: inline-block; vertical-align: middle; margin-right: 6px; }
+      .bar.slow { background: var(--chart-5, #d97706); }
+      .panel { background: #0f0f0f; color: #f1f1f1; border-radius: var(--radius, 10px); padding: 16px; font: 12px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+      .panel .t { color: #aaa; margin-right: 8px; font-variant-numeric: tabular-nums; }
+      .panel .wait { color: #aaa; }
+      .wiki { background: #fff; color: #202122; border: 1px solid #c8ccd1; border-radius: var(--radius, 10px); padding: 16px; font: 13px/1.5 Georgia, serif; }
+      .wiki .chip { font: 11px -apple-system, sans-serif; background: #eaf3ff; color: #36c; border-radius: 99px; padding: 1px 8px; }
+    </style>
+  </head>
+  <body>
+    <h2>What I measured (2026-12-20)</h2>
+    <p class="lead">Real pages in Forca's engine, three or four runs each. The point: find where Forca itself makes you wait.</p>
+    <table>
+      <tr><th>What</th><th>Time</th><th>What it means</th></tr>
+      <tr><td>Video panel opens: transcript read from YouTube</td><td class="n"><span class="bar slow" style="width:90px"></span>1.3–1.8 s, every time</td><td>The biggest wait Forca controls. Nothing is kept, so a second open waits again.</td></tr>
+      <tr><td>YouTube: click the next video until it plays</td><td class="n"><span class="bar slow" style="width:55px"></span>0.83–1.08 s</td><td>YouTube's own player. A full page load is slower (1.0–1.75 s), and YouTube refuses prerender rules. Nothing to gain.</td></tr>
+      <tr><td>Wikipedia: click a hovered link until the article shows</td><td class="n"><span class="bar" style="width:12px"></span>~0.2 s (was ~0.8 s)</td><td>Step 2's early fetch already does this. A full prerender does not run in Electron's engine (tested), so no gain.</td></tr>
+      <tr><td>Wikipedia peek: the summary request</td><td class="n"><span class="bar" style="width:4px"></span>~60 ms</td><td>The card's own 350 ms hover wait is most of it. Keeping peeks on disk would save little.</td></tr>
+    </table>
+
+    <h2>1. The video panel</h2>
+    <p class="lead">The transcript is what the panel waits for. Summaries are already kept.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Ready before you open it <span class="rec">Recommended</span></h3>
+        <p class="why">A few seconds after a video starts, Forca quietly reads its transcript (YouTube's own, no AI, no cost) and keeps it. The panel opens at once, with transcript and chapters. Transcripts are kept for the last 100 videos.</p>
+        <div class="panel"><div><span class="t">0:00</span>Hi everyone, today we look at…</div><div><span class="t">0:07</span>the way a network learns…</div><div class="wait">opens in ~0 s (was 1.3–1.8 s)</div></div>
+      </div>
+      <div class="v">
+        <h3>B: Kept after the first open</h3>
+        <p class="why">Nothing runs until you open the panel. The first open still waits 1.3–1.8 s; opening it again on that video, today or later, is instant.</p>
+      </div>
+      <div class="v">
+        <h3>C: As now</h3>
+        <p class="why">The panel reads the transcript each time it opens.</p>
+      </div>
+    </div>
+
+    <h2>2. Wikipedia</h2>
+    <p class="lead">Moving between articles is already quick. What is left is reading without the network.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Articles you read, kept for offline <span class="rec">Recommended</span></h3>
+        <p class="why">The last 200 articles you opened in reading view are kept on this computer, with their peeks. With no network (a plane, a train) they open from the copy, marked "Saved copy · date". Online, the live page is used as always.</p>
+        <div class="wiki"><span class="chip">Saved copy · 18 Dec</span><h3 style="margin:8px 0 4px">Octopus</h3>The octopus is a soft-bodied, eight-limbed mollusc of the order Octopoda…</div>
+      </div>
+      <div class="v">
+        <h3>B: Only peeks kept</h3>
+        <p class="why">Peek cards stay after a restart. Saves about 60 ms on a repeat peek; nothing works offline.</p>
+      </div>
+      <div class="v">
+        <h3>C: As now</h3>
+        <p class="why">Wikipedia stays as step 2 left it: early fetch on hover, peeks kept until Forca quits.</p>
+      </div>
+    </div>
+
+    <h2>Not worth building (measured)</h2>
+    <div class="row">
+      <div class="v">
+        <ul class="list">
+          <li>Prerender of the next page: Electron's engine only fetches it, which step 2 already does.</li>
+          <li>The next YouTube video: YouTube's own player sets the pace, and YouTube refuses Forca's prerender rules.</li>
+          <li>Reading the next playlist video's transcript ahead: needs a hidden page per video; A above covers the video you watch.</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>

@@ -23,8 +23,25 @@ export function ReadingHeader({ article }: { article: ReadingArticle }): React.J
     publishedLabel(article.published, article.lang || undefined),
     t('fleet.reading.readTime', '{{minutes}} min read', { minutes: readMinutes(article.words) })
   ].filter(Boolean)
+  const saved = article.savedAt
+    ? t('fleet.reading.savedCopy', 'Saved copy · {{date}}', {
+        date: new Date(article.savedAt).toLocaleDateString(article.lang || undefined, {
+          day: 'numeric',
+          month: 'short'
+        })
+      })
+    : ''
   return (
     <header className="mb-10" data-reading-header="">
+      {saved ? (
+        <div
+          data-reading-saved-copy=""
+          className="mb-3 inline-block rounded-full bg-[color:var(--rd-muted)]/15 px-2 py-0.5 text-[0.7em] text-[color:var(--rd-muted)]"
+          style={{ fontFamily: READING_SANS }}
+        >
+          {saved}
+        </div>
+      ) : null}
       {site ? (
         <div
           className="mb-3 text-[0.72em] tracking-[0.08em] text-[color:var(--rd-muted)] [font-variant-caps:all-small-caps]"
