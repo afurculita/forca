@@ -26,6 +26,7 @@ import { usePageTabAddress } from '../../forca-url/page-tab/page-tab-context'
 import { formatForcaUrl } from '../../../../../shared/fleet/forca-url/forca-url-format'
 import { DecisionAnswerBox } from './DecisionAnswerBox'
 import { isOpenDecision } from '../../../../../shared/fleet/trackers/work-kinds'
+import { setOpenTaskLink, taskLink } from '../../forca-url/copy-link/task-link'
 
 export function FleetTaskDetail({
   client,
@@ -49,6 +50,11 @@ export function FleetTaskDetail({
   const task = loaded?.key === refKey ? loaded.task : null
   // In a Tasks tab the address names the open task (FOR-430).
   usePageTabAddress(task?.key ? formatForcaUrl({ kind: 'task', key: task.key }) : null)
+  const openLink = task ? taskLink(task) : null
+  useEffect(() => {
+    setOpenTaskLink(openLink)
+    return () => setOpenTaskLink(null)
+  }, [openLink])
   const error = failure?.key === refKey ? failure.message : null
   const setTask = (next: FleetTask) => setLoaded({ key: refKey, task: next })
   const setError = (message: string | null) =>

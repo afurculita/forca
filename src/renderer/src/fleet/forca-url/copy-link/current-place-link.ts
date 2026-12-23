@@ -11,6 +11,7 @@ import {
 import { linkForTab, workspaceLink } from './tab-link'
 import { settingsSectionLink } from './settings-link'
 import { isForcaSchemeUrl } from '../../../../../shared/fleet/forca-url/forca-url-parse'
+import { openTaskLink } from './task-link'
 
 type PlaceState = Pick<
   AppState,
@@ -64,7 +65,7 @@ export function currentPlaceLink(state: PlaceState): string | null {
     )
   }
   if (view === 'tasks') {
-    return formatForcaUrl({ kind: 'tasks' })
+    return openTaskLink() ?? formatForcaUrl({ kind: 'tasks' })
   }
   if (view === 'memory') {
     return formatForcaUrl({ kind: 'memory', project: null, tab: 'memory' })
