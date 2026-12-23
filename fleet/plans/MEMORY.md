@@ -2,6 +2,8 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-23 Lesson: Agent shells inside live Forca inherit ELECTRON_RENDERER_URL (the live dev server), so e2e apps load the live checkout's renderer instead of their own build; run Playwright e2e with env -u ELECTRON_RENDERER_URL -u ORCA_DEV_RENDERER_PORT -u NODE_ENV_ELECTRON_VITE · from: Claude Chat "Forca daily sync and build"
+- 2026-12-23 Decided: Spaces mode: Forca draws its own sidebar from one switch in upstream's sidebar/index.tsx; Chats stays and a separate Threads section shows only this space's threads (fleet/plans/space-sidebar-sections.md) · from: Claude Chat "Forca daily sync and build"
 - 2026-12-23 Lesson: Skipping commit hooks (--no-verify) breaks AGENTS.md. If a hook cannot run, run the same checks by hand and say so in the report. · from: nightly review
 - 2026-12-23 Lesson: Before a full e2e batch, run the one or two tests that cover the new rule alone. They catch a weak rule in about a minute. start-box-room.spec often fails in batches but passes alone. · from: nightly review
 - 2026-12-23 Lesson: Chromium's PDF viewer pages have no readable text. The tab chat now fetches the PDF from inside the page and reads it with pdfjs-dist, capped at 30,000 characters (tab-page-pdf-text.ts). · from: nightly review
