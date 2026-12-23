@@ -122,7 +122,8 @@ After a sync that brought upstream changes, run the fork's own check before buil
 the link window flow hidden and fails when an upstream change broke one of our seams:
 
 ```sh
-ORCA_BACKGROUND_LAUNCH=1 pnpm exec playwright test tests/e2e/fleet --config tests/playwright.config.ts --project electron-headless --workers=1
+env -u ELECTRON_RENDERER_URL -u ORCA_DEV_RENDERER_PORT -u NODE_ENV_ELECTRON_VITE \
+  ORCA_BACKGROUND_LAUNCH=1 pnpm exec playwright test tests/e2e/fleet --config tests/playwright.config.ts --project electron-headless --workers=1
 ```
 
 Installing stays a manual step.
