@@ -2,6 +2,11 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-23 Lesson: Skipping commit hooks (--no-verify) breaks AGENTS.md. If a hook cannot run, run the same checks by hand and say so in the report. · from: nightly review
+- 2026-12-23 Lesson: Before a full e2e batch, run the one or two tests that cover the new rule alone. They catch a weak rule in about a minute. start-box-room.spec often fails in batches but passes alone. · from: nightly review
+- 2026-12-23 Lesson: Chromium's PDF viewer pages have no readable text. The tab chat now fetches the PDF from inside the page and reads it with pdfjs-dist, capped at 30,000 characters (tab-page-pdf-text.ts). · from: nightly review
+- 2026-12-23 Lesson: A chat link to a file already open in another room used to switch back at once, so nothing seemed to happen. Now it shows the file in its room with a 'Move it here' toast (room-file-link.ts, rooms-simplify.md rule 3). · from: nightly review
+- 2026-12-22 Decided: recaps never rename chats (they see only recent work, so titles drifted to the last step); only the rename at the 3rd user message, which reads the whole chat, stays (47134f0666) · from: Claude Chat "Room tab close fix"
 - 2026-12-22 Lesson: Commit a single file from a temp index: GIT_INDEX_FILE copy, git add the file, write-tree, commit-tree with commit.gpgsign=false, then update-ref main <new> <old>. Then 'git reset -q -- <file>'. This keeps other sessions' edits out. · from: nightly review
 - 2026-12-22 Lesson: Forca tab row: file tabs come from a separate list and skipped the room filter, so other chats' files showed and a click switched straight back. Use useChatRoomStripFiles for any new tab list built outside the main tab filter. · from: nightly review
 - 2026-12-21 Lesson: To inspect the live Forca renderer, use the DevTools port in ~/Library/Application Support/orca/DevToolsActivePort (CDP Runtime.evaluate, Input.dispatchMouseEvent for real clicks). window.__store is not there in the live build; room owners are in localStorage forca.chatRooms.tabOwners.v1 · from: Claude Chat "Clicked files do nothing"
