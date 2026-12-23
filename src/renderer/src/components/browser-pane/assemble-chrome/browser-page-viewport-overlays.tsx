@@ -1,7 +1,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentDrivePageOverlay } from '@/fleet/agent-drive/AgentDrivePageOverlay'
 // Forca fork: what last ran on a local port, with Start it (LOCAL-256).
-import { DevServerDownCard } from '@/fleet/browser/dev-badge/DevServerDownCard'
+import { ErrorPageExtras } from '@/fleet/browser/error-fun/ErrorPageExtras'
 import {
   useCallback,
   type Dispatch,
@@ -219,7 +219,13 @@ function BrowserPageLoadFailure({
       onProceedCertificate={(challengeId) =>
         window.api.browser.proceedCertificate({ browserPageId: browserTab.id, challengeId })
       }
-      fleetSlot={sshRouted ? null : <DevServerDownCard url={loadError.validatedUrl} />}
+      fleetSlot={
+        <ErrorPageExtras
+          loadError={loadError}
+          browserPageId={browserTab.id}
+          sshRouted={sshRouted}
+        />
+      }
     />
   )
 }
