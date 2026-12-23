@@ -19,7 +19,6 @@ import type { PtyTransport } from '../pty-transport/pty-transport-types'
 import { TerminalPaneHeaderDropSurface } from '../input/file-drop/TerminalPaneHeaderDropSurface'
 import { TerminalPaneResumeInChatButton } from '../chat/TerminalPaneResumeInChatButton'
 import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
-import { NativeChatSettingsButton } from '../../native-chat/appearance/NativeChatSettingsButton'
 import { TerminalPaneSplitButton } from './TerminalPaneSplitButton'
 import { PaneHandOffButton } from '../../pane-header/PaneHandOffButton'
 import {
