@@ -16,7 +16,7 @@ import { showRoomTab } from '../chat-rooms/room-show'
 type PlaceTabType = Extract<TabContentType, 'agent-session' | 'terminal'>
 type FoundTab = { worktreeId: string; tab: Tab; contentType: PlaceTabType }
 
-function findTab(
+export function findTab(
   state: Pick<AppState, 'unifiedTabsByWorktree'>,
   contentType: PlaceTabType,
   id: string
@@ -33,7 +33,7 @@ function findTab(
   return null
 }
 
-function activateFound({ worktreeId, tab, contentType }: FoundTab): boolean {
+export function activateFound({ worktreeId, tab, contentType }: FoundTab): boolean {
   // A room's tab shows in its room (rooms-simplify.md rule 7).
   if (showRoomTab(worktreeId, tab.id)) {
     return true

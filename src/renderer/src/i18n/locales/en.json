@@ -39437,6 +39437,8 @@
       "taskGone": "This task is gone",
       "workspaceGone": "This workspace is gone",
       "projectGone": "This project is not in Forca",
+      "threadGone": "This thread is gone",
+      "threadNotHere": "This thread is not on this machine",
       "fileGone": "This file is gone",
       "fileNoWorkspace": "No workspace holds this file",
       "noWorkspace": "Open a workspace first",

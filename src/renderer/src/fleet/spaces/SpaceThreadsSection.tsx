@@ -46,6 +46,7 @@ import type { SpaceWorkspace } from './space-workspaces'
 import { useSpaces } from './spaces-store'
 import { workspaceForNewChat } from './space-actions'
 import { SIDEBAR_COUNT } from './sidebar-look'
+import { threadLink } from '../forca-url/forca-url-thread'
 
 const loadReopener = () => import('@/components/sidebar/threads/reopen-thread')
 
@@ -328,6 +329,7 @@ export function SpaceThreadsSection({
     return editable ? (
       <ThreadMenu
         key={record.key}
+        link={threadLink(record, thread)}
         done={done}
         action={action}
         onToggle={canToggle ? toggleDone : undefined}

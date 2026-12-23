@@ -40,6 +40,15 @@ const ROUND_TRIPS: [string, ForcaTarget][] = [
     { kind: 'workspace', workspaceId: 'repo-1::/Users/a/app' }
   ],
   ['forca://project/github.com-org-app', { kind: 'project', project: 'github.com-org-app' }],
+  [
+    'forca://thread/repo-1%3A%3A%2FUsers%2Fa%2Fapp/claude/9b1c-77',
+    {
+      kind: 'thread',
+      workspaceId: 'repo-1::/Users/a/app',
+      agent: 'claude',
+      agentSessionId: '9b1c-77'
+    }
+  ],
   ['forca://terminal/term-7', { kind: 'terminal', terminalId: 'term-7' }],
   ['forca://newtab', { kind: 'newtab' }],
   [
@@ -116,6 +125,8 @@ describe('forca URLs', () => {
     'forca://workspace',
     'forca://project',
     'forca://project/a/b',
+    'forca://thread/ws/claude',
+    'forca://thread/ws/claude/id/extra',
     'forca://terminal/a/b',
     'forca://workspace/%E0%A4%A',
     'forca://bot/access-request?t=abc',

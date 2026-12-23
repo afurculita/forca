@@ -51,6 +51,7 @@ import { useActivityThreadActionBindings } from '../../activity/thread-list/use-
 import { createThreadOwnerChangeCheck, startThread } from './start-thread'
 
 import { placeUntitledChat, sidebarThreads } from './sidebar-threads'
+import { threadLink } from '@/fleet/forca-url/forca-url-thread'
 
 const loadReopener = () => import('./reopen-thread')
 
@@ -379,6 +380,7 @@ export default function SidebarThreads({
             return editable ? (
               <ThreadMenu
                 key={record.key}
+                link={threadLink(record, thread)}
                 done={done}
                 action={action}
                 onToggle={canToggle ? toggleDone : undefined}
