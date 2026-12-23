@@ -1,5 +1,5 @@
 // Forca fork: `fleetCalls.*`, the calls store behind `orca calls` and the Calls page
-// (fleet/plans/calls.md, phase 1).
+// (fleet/plans/calls.md, phases 1 to 3).
 import { isAbsolute, resolve, sep } from 'node:path'
 import { defineMethod, notShared, type RpcContext } from '../../core'
 import {
@@ -10,7 +10,7 @@ import {
   FleetCallsListParams,
   FleetCallsUpdateParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-calls-params'
-import { CALL_OWNER_YOU } from '../../../../../shared/fleet/calls/call-types'
+import { CALL_OWNER_YOU, type CallMeta } from '../../../../../shared/fleet/calls/call-types'
 import { isCallFileName, parseCallFile } from '../../../../../shared/fleet/calls/parse-call-file'
 import {
   CallUserError,
@@ -26,6 +26,11 @@ import { readCallExtract, reviewCallItems } from '../../../../fleet/calls/calls-
 import { scanKrispFolder } from '../../../../fleet/calls/krisp-scan'
 import { extractCall } from '../../../../fleet/calls/call-extract-run'
 import { applyCall } from '../../../../fleet/calls/call-apply'
+import { autoApplyCall, shouldAutoApply } from '../../../../fleet/calls/call-auto-apply'
+import { readCallGuess, refreshCallGuesses } from '../../../../fleet/calls/call-guess-run'
+import { FLEET_CALLS_FIND_METHODS } from './fleet-calls-find'
+import type { CallExtractHost } from '../../../../fleet/calls/call-extract-run'
+import type { CallWithGuess } from '../../../../../shared/fleet/calls/call-guess'
 import {
   noteFleetCallsChanged,
   noteFleetCallsConfigChanged
@@ -57,18 +62,58 @@ function checkOutsideRepos(folder: string, context: RpcContext): void {
   }
 }
 
+function extractHost(context: RpcContext): CallExtractHost {
+  return {
+    getSettings: () => context.runtime.requireStore().getSettings(),
+    getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers(),
+    listRepos: () => context.runtime.listRepos()
+  }
+}
+
+async function withGuesses(root: string, calls: CallMeta[]): Promise<CallWithGuess[]> {
+  return Promise.all(
+    calls.map(async (call) => ({
+      ...call,
+      guess: call.owner === null ? ((await readCallGuess(root, call.id))?.guess ?? null) : null
+    }))
+  )
+}
+
+/** Guesses run after the answer; the page refreshes when new ones are saved. */
+function guessInBackground(root: string, calls: CallMeta[], context: RpcContext): void {
+  void refreshCallGuesses(root, calls, context.runtime.listRepos())
+    .then((made) => made > 0 && noteFleetCallsChanged(null))
+    .catch((cause: unknown) => console.warn('[calls] project guess failed', cause))
+}
+
+/** A call given to a project with auto-apply on goes out after the answer. */
+function autoApplyInBackground(root: string, id: string, context: RpcContext): void {
+  void shouldAutoApply(root, id, context.runtime.listRepos())
+    .then(async (should) => {
+      if (should && (await autoApplyCall(extractHost(context), root, id))) {
+        noteFleetCallsChanged(null)
+      }
+    })
+    .catch((cause: unknown) => console.warn('[calls] auto-apply failed', cause))
+}
+
 export const FLEET_CALLS_METHODS = [
   defineMethod({
     name: 'fleetCalls.list',
     ...notShared('workspace'),
     params: FleetCallsListParams,
-    handler: async (params) => {
-      const calls = await listCalls(callsRoot())
+    handler: async (params, context) => {
+      const root = callsRoot()
+      const calls = await listCalls(root)
+      guessInBackground(root, calls, context)
       return {
-        calls: calls.filter(
-          (call) =>
-            (params.owner === undefined || call.owner === params.owner) &&
-            (params.state === undefined || call.state === params.state)
+        calls: await withGuesses(
+          root,
+          calls.filter(
+            (call) =>
+              (params.owner === undefined || call.owner === params.owner) &&
+              (params.state === undefined || call.state === params.state)
+          )
         )
       }
     }
@@ -111,7 +156,12 @@ export const FLEET_CALLS_METHODS = [
     handler: async (params, context) => {
       checkOwner(params.owner, context)
       const { id, ...patch } = params
-      return noteFleetCallsChanged({ call: await updateCall(callsRoot(), id, patch) })
+      const root = callsRoot()
+      const call = await updateCall(root, id, patch)
+      if (patch.owner) {
+        autoApplyInBackground(root, id, context)
+      }
+      return noteFleetCallsChanged({ call })
     }
   }),
   defineMethod({
@@ -150,15 +200,7 @@ export const FLEET_CALLS_METHODS = [
     ...notShared('workspace'),
     params: FleetCallIdParams,
     handler: async (params, context) => {
-      const extract = await extractCall(
-        {
-          getSettings: () => context.runtime.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers(),
-          listRepos: () => context.runtime.listRepos()
-        },
-        callsRoot(),
-        params.id
-      )
+      const extract = await extractCall(extractHost(context), callsRoot(), params.id)
       return noteFleetCallsChanged({ extract })
     }
   }),
@@ -189,5 +231,6 @@ export const FLEET_CALLS_METHODS = [
       noteFleetCallsChanged(
         await applyCall(callsRoot(), params.id, () => context.runtime.listRepos())
       )
-  })
+  }),
+  ...FLEET_CALLS_FIND_METHODS
 ]

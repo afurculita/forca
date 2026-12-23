@@ -583,7 +583,9 @@ import {
   FleetCallsConfigParams,
   FleetCallsImportParams,
   FleetCallsListParams,
+  FleetCallsPrepParams,
   FleetCallsReviewParams,
+  FleetCallsSearchParams,
   FleetCallsUpdateParams
 } from './fleet/fleet-calls-params'
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
@@ -2069,9 +2071,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetCalls.import': FleetCallsImportParams,
   'fleetCalls.items': FleetCallIdParams,
   'fleetCalls.list': FleetCallsListParams,
+  'fleetCalls.prep': FleetCallsPrepParams,
   'fleetCalls.review': FleetCallsReviewParams,
   'fleetCalls.scan': null,
+  'fleetCalls.search': FleetCallsSearchParams,
   'fleetCalls.show': FleetCallIdParams,
+  'fleetCalls.upcoming': null,
   'fleetCalls.update': FleetCallsUpdateParams,
   'fleetCommandOutput.tail': FleetCommandOutputTailParams,
   'fleetGitHub.cancelRun': FleetGitHubRunParams,

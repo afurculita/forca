@@ -26,8 +26,15 @@ import { noteFleetTasksChanged } from '../trackers/task-change-notify'
 import { CallUserError, readCall, readCallsConfig, updateCall } from './calls-store'
 import { callNotesPath, readCallExtract, writeCallExtract } from './calls-extract-store'
 import { CALL_TASK_TRACKER, knowledgeScopeOf, repoOf } from './call-project-context'
+import { logCallOnGoals } from './call-goal-log'
 
-export type CallApplyResult = { extract: CallExtract; applied: number; notesPath: string }
+export type CallApplyResult = {
+  extract: CallExtract
+  applied: number
+  notesPath: string
+  /** Goals that got a log line about this call. */
+  goalsLogged: number
+}
 
 function sourceLine(meta: CallMeta, item: CallItem): string {
   const at = item.startMs === null ? '' : ` at ${formatCallTime(item.startMs)}`
@@ -110,6 +117,7 @@ export async function applyCall(
 
   let applied = 0
   let tasksChanged = false
+  const sent: CallItem[] = []
   const items: CallItem[] = []
   // One at a time and saved after each: a failure part way keeps what already went out.
   for (const item of extract.items) {
@@ -128,6 +136,7 @@ export async function applyCall(
       applied: done ?? { target: 'notes' as const, ref: '', at: new Date().toISOString() }
     }
     items.push(next)
+    sent.push(next)
     applied += 1
     tasksChanged ||= done?.target === 'task' || done?.target === 'comment'
     await writeCallExtract(root, id, {
@@ -154,8 +163,9 @@ export async function applyCall(
   }
   await writeCallExtract(root, id, finalExtract)
   await updateCall(root, id, { state: 'applied' })
-  if (tasksChanged) {
+  const goalsLogged = repo ? await logCallOnGoals(meta, sent, repo, listRepos) : 0
+  if (tasksChanged || goalsLogged > 0) {
     noteFleetTasksChanged(null)
   }
-  return { extract: finalExtract, applied, notesPath }
+  return { extract: finalExtract, applied, notesPath, goalsLogged }
 }

@@ -54,7 +54,9 @@ export const FleetCallsConfigParams = lazyZodSchema(() =>
         decisions: z.enum(CALL_DECISION_TARGETS).optional(),
         notes: z.enum(CALL_NOTE_TARGETS).optional(),
         notesFolder: z.string().trim().min(1).max(4096).nullable().optional(),
-        review: z.enum(CALL_REVIEW_MODES).optional()
+        review: z.enum(CALL_REVIEW_MODES).optional(),
+        matchWords: z.array(z.string().trim().min(1).max(100)).max(100).optional(),
+        matchDomains: z.array(z.string().trim().min(1).max(253)).max(50).optional()
       })
       .optional()
   })
@@ -80,3 +82,13 @@ export const FleetCallsReviewParams = lazyZodSchema(() =>
       .max(200)
   })
 )
+
+export const FleetCallsSearchParams = lazyZodSchema(() =>
+  z.object({
+    query: z.string().trim().min(1).max(500),
+    owner: owner().nullable().optional(),
+    limit: z.number().int().min(1).max(200).optional()
+  })
+)
+
+export const FleetCallsPrepParams = lazyZodSchema(() => z.object({ owner: owner() }))

@@ -20,7 +20,8 @@ export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
     ],
     load: async () => ({
       ...(await import('./calls/calls-commands.js')).FLEET_CALLS_HANDLERS,
-      ...(await import('./calls/calls-item-commands.js')).FLEET_CALLS_ITEM_HANDLERS
+      ...(await import('./calls/calls-item-commands.js')).FLEET_CALLS_ITEM_HANDLERS,
+      ...(await import('./calls/calls-find-commands.js')).FLEET_CALLS_FIND_HANDLERS
     })
   },
   {

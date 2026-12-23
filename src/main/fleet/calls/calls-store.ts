@@ -90,7 +90,9 @@ const savedConfigSchema = lazyZodSchema(() =>
             decisions: z.enum(CALL_DECISION_TARGETS),
             notes: z.enum(CALL_NOTE_TARGETS),
             notesFolder: z.string().nullable(),
-            review: z.enum(CALL_REVIEW_MODES)
+            review: z.enum(CALL_REVIEW_MODES),
+            matchWords: z.array(z.string()),
+            matchDomains: z.array(z.string())
           })
           .partial()
       )

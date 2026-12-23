@@ -49,5 +49,9 @@ export const SEARCH_HANDLERS: Record<string, CommandHandler> = {
       serverFlag: followUpServerFlag(flags)
     }
     printResult(envelope(response), json, (value) => formatSessionSearchResponse(value, invocation))
+    // Forca fork: call transcripts that say it (fleet/plans/calls.md, phase 3).
+    await (
+      await import('../fleet/calls/calls-find-commands.js')
+    ).printCallsSearch(client, json, command.request.query)
   }
 }

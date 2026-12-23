@@ -39485,7 +39485,8 @@
       "filter": {
         "inbox": "Needs a project",
         "all": "All",
-        "ignored": "Ignored"
+        "ignored": "Ignored",
+        "prep": "Prep"
       },
       "owner": {
         "label": "About",
@@ -39536,6 +39537,29 @@
         "applyNone": "Apply",
         "by": "Read by {{model}}",
         "applied": "Items sent: {{count}}"
+      },
+      "guess": {
+        "short": "Looks like {{project}}",
+        "title": "Looks like {{project}}",
+        "confirm": "Confirm"
+      },
+      "search": {
+        "placeholder": "Search what was said",
+        "label": "Search calls",
+        "none": "No call says that."
+      },
+      "prep": {
+        "next": "Next 12 hours",
+        "noGuess": "no project guess",
+        "noCalendar": "Connect a Google account in Orca to see your next events here.",
+        "projects": "Prep for a call about",
+        "pick": "Pick a project to see what is still open from its calls.",
+        "title": "Before the next call about {{project}}",
+        "empty": "No calls about it in the last 60 days.",
+        "last": "Last call: {{title}}, {{day}}",
+        "open": "Still open",
+        "nothingOpen": "Nothing left open.",
+        "decided": "Decided lately"
       }
     },
     "githubSidebar": {

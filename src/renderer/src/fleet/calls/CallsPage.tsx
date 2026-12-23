@@ -1,8 +1,9 @@
-// Forca fork (fleet/plans/calls.md, phase 1): the Calls page. Every call Forca took in (Krisp,
-// imported files), the inbox of calls with no project yet, and one call's transcript.
+// Forca fork (fleet/plans/calls.md, phases 1 to 3): the Calls page. Every call Forca took in
+// (Krisp, imported files), the inbox with project guesses, transcript search and the prep card.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { cn } from '@/lib/class-names'
@@ -14,6 +15,9 @@ import { callsClient } from './calls-client'
 import { closeCallsPage, selectCall, useCallsPage } from './calls-page-store'
 import { CallDetail } from './CallDetail'
 import { CallList, type CallFilter, filterCalls } from './CallList'
+import { CallGuessBanner } from './CallGuessBanner'
+import { CallSearchResults } from './CallSearch'
+import { CallPrepNav, CallPrepPanel } from './CallPrep'
 import { useCalls } from './use-calls'
 
 export default function CallsPage(): React.JSX.Element {
@@ -27,6 +31,9 @@ export default function CallsPage(): React.JSX.Element {
     [repos]
   )
   const [filter, setFilter] = useState<CallFilter>('inbox')
+  const [query, setQuery] = useState('')
+  const [prepOwner, setPrepOwner] = useState<string | null>(null)
+  const searching = query.trim().length > 0
   const fileInput = useRef<HTMLInputElement>(null)
 
   const inboxCount = calls ? filterCalls(calls, 'inbox').length : 0
@@ -78,8 +85,10 @@ export default function CallsPage(): React.JSX.Element {
   const tabs: { id: CallFilter; label: string }[] = [
     { id: 'inbox', label: t('fleet.calls.filter.inbox', 'Needs a project') },
     { id: 'all', label: t('fleet.calls.filter.all', 'All') },
-    { id: 'ignored', label: t('fleet.calls.filter.ignored', 'Ignored') }
+    { id: 'ignored', label: t('fleet.calls.filter.ignored', 'Ignored') },
+    { id: 'prep', label: t('fleet.calls.filter.prep', 'Prep') }
   ]
+  const selected = calls?.find((call) => call.id === selectedId)
 
   return (
     <RailPage as="main" className="outline-none" data-testid="fleet-calls-page">
@@ -137,26 +146,51 @@ export default function CallsPage(): React.JSX.Element {
               </button>
             ))}
           </div>
-          <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-2 pb-4">
-            {error ? <p className="px-3 text-sm text-destructive">{error}</p> : null}
-            {calls && shown.length === 0 ? (
-              <p className="px-3 py-2 text-sm text-muted-foreground">
-                {t(
-                  'fleet.calls.empty',
-                  'No calls yet. Krisp calls show up here by themselves, or import a transcript.'
-                )}
-              </p>
-            ) : null}
-            <CallList
-              calls={shown}
-              selectedId={selectedId}
-              projects={projects}
-              onSelect={selectCall}
+          <div className="px-3 pb-2">
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('fleet.calls.search.placeholder', 'Search what was said')}
+              aria-label={t('fleet.calls.search.label', 'Search calls')}
+              data-testid="fleet-calls-search"
             />
           </div>
+          <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+            {searching ? <CallSearchResults query={query.trim()} /> : null}
+            {!searching && effectiveFilter === 'prep' ? (
+              <CallPrepNav projects={projects} owner={prepOwner} onPick={setPrepOwner} />
+            ) : null}
+            {!searching && effectiveFilter !== 'prep' ? (
+              <>
+                {error ? <p className="px-3 text-sm text-destructive">{error}</p> : null}
+                {calls && shown.length === 0 ? (
+                  <p className="px-3 py-2 text-sm text-muted-foreground">
+                    {t(
+                      'fleet.calls.empty',
+                      'No calls yet. Krisp calls show up here by themselves, or import a transcript.'
+                    )}
+                  </p>
+                ) : null}
+                <CallList
+                  calls={shown}
+                  selectedId={selectedId}
+                  projects={projects}
+                  onSelect={selectCall}
+                />
+              </>
+            ) : null}
+          </div>
         </nav>
-        {selectedId ? (
-          <CallDetail key={selectedId} callId={selectedId} projects={projects} />
+        {effectiveFilter === 'prep' && !searching ? (
+          <CallPrepPanel
+            owner={prepOwner}
+            name={projects.find((project) => project.id === prepOwner)?.name ?? ''}
+          />
+        ) : selectedId ? (
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <CallGuessBanner call={selected} projects={projects} />
+            <CallDetail key={selectedId} callId={selectedId} projects={projects} />
+          </div>
         ) : (
           <div className="flex-1" />
         )}
