@@ -16,6 +16,7 @@ import {
 import { openTaskKey, openTaskRef, openTasksUrl } from './forca-url-tasks'
 import { openBotUrl, openChatUrl, openTerminalUrl, openWorkspaceUrl } from './forca-url-places'
 import { openFileUrl, openWebUrl } from './forca-url-files'
+import { openProjectUrl } from './forca-url-project'
 
 export type { NavigateOutcome } from './forca-url-outcome'
 
@@ -44,6 +45,8 @@ export async function navigateForcaTarget(target: ForcaTarget): Promise<Navigate
       return openBotUrl(target.link)
     case 'workspace':
       return openWorkspaceUrl(target.workspaceId)
+    case 'project':
+      return openProjectUrl(target.project)
     case 'terminal':
       return openTerminalUrl(target.terminalId)
     case 'newtab':

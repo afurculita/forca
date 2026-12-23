@@ -27,6 +27,8 @@ function goneText(what: ForcaTargetKind): string {
       return translate('fleet.forcaUrl.taskGone', 'This task is gone')
     case 'workspace':
       return translate('fleet.forcaUrl.workspaceGone', 'This workspace is gone')
+    case 'project':
+      return translate('fleet.forcaUrl.projectGone', 'This project is not in Forca')
     case 'file':
       return translate('fleet.forcaUrl.fileGone', 'This file is gone')
     case 'newtab':

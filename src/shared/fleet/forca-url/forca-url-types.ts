@@ -50,6 +50,8 @@ export type ForcaTarget =
   | { kind: 'call'; callId: string; atMs: number | null }
   /** `forca://bot/<id>?…`, the same query as the old `orca://bot/…` links. */
   | { kind: 'bot'; link: BotDeepLink }
+  /** `forca://project/<slug>`: the project's space and its workspace used last (FOR-522). */
+  | { kind: 'project'; project: string }
   /** `forca://workspace/<workspace id>` */
   | { kind: 'workspace'; workspaceId: string }
   /** `forca://terminal/<id>`; works while the terminal is open. */

@@ -42,7 +42,8 @@ export function memoryProjectSlug(repo: Pick<Repo, 'path' | 'gitRemoteIdentity'>
   return `local-${safeSlug(basename(repo.path))}-${hash}`
 }
 
-function repoOfProject(repos: readonly MemoryRepo[], project: string): MemoryRepo | null {
+/** The repo a project link names: its slug, then its id, then its display name. */
+export function repoOfProject(repos: readonly MemoryRepo[], project: string): MemoryRepo | null {
   const wanted = project.toLowerCase()
   return (
     repos.find((repo) => memoryProjectSlug(repo) === wanted) ??

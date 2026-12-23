@@ -47,6 +47,7 @@ import { useSpaceRecords } from './space-records-store'
 import type { SpaceInfo } from './space-data'
 import { newChatInSpace, switchToSpace } from './space-actions'
 import { FindIconsDialog } from './icons'
+import { CopyProjectLinkMenuItem } from '../forca-url/copy-link/CopyLinkMenuItem'
 import { openWorkspaceCreationComposerWithTourHandoff } from '@/components/contextual-tours/workspace-creation-tour-handoff'
 
 function openProjectSettings(repoId: string): void {
@@ -180,6 +181,7 @@ function SpaceMenuItems({
             <Copy />
             {t('fleet.spaces.menu.copyPath', 'Copy Path')}
           </DropdownMenuItem>
+          <CopyProjectLinkMenuItem repo={repo} />
         </>
       ) : null}
       {isRecord ? (

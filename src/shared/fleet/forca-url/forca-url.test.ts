@@ -39,6 +39,7 @@ const ROUND_TRIPS: [string, ForcaTarget][] = [
     'forca://workspace/repo-1%3A%3A%2FUsers%2Fa%2Fapp',
     { kind: 'workspace', workspaceId: 'repo-1::/Users/a/app' }
   ],
+  ['forca://project/github.com-org-app', { kind: 'project', project: 'github.com-org-app' }],
   ['forca://terminal/term-7', { kind: 'terminal', terminalId: 'term-7' }],
   ['forca://newtab', { kind: 'newtab' }],
   [
@@ -113,6 +114,8 @@ describe('forca URLs', () => {
     'forca://chat',
     'forca://chat/has%20space',
     'forca://workspace',
+    'forca://project',
+    'forca://project/a/b',
     'forca://terminal/a/b',
     'forca://workspace/%E0%A4%A',
     'forca://bot/access-request?t=abc',

@@ -40,6 +40,8 @@ export function formatForcaUrl(target: ForcaTarget): string {
       }`
     case 'bot':
       return `${FORCA_URL_PREFIX}${formatBotDeepLink(target.link).slice('orca://'.length)}`
+    case 'project':
+      return `${FORCA_URL_PREFIX}project/${enc(target.project)}`
     case 'workspace':
       return `${FORCA_URL_PREFIX}workspace/${enc(target.workspaceId)}`
     case 'terminal':
