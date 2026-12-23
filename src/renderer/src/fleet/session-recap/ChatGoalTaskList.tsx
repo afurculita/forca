@@ -22,6 +22,7 @@ import { CATEGORY_DOT } from '../trackers/task-page/FleetTaskList'
 import { DecisionAnswerBox } from '../trackers/task-page/DecisionAnswerBox'
 import { phaseTitle } from '../trackers/sidebar/SidebarGoalRow'
 import { openFleetGoalPage, openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
+import { TaskLinkMenu } from '../forca-url/copy-link/TaskLinkMenu'
 
 type Detail = { task: FleetTask; handoff: string | null }
 
@@ -103,38 +104,43 @@ function TaskRow({
   const decision = isOpenDecision(task)
   return (
     <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        title={task.title}
-        onClick={onToggle}
-        data-forca-chat-task={task.key}
-        className={cn(
-          'flex w-full min-w-0 items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-accent/50',
-          current &&
-            'bg-status-success-background shadow-[inset_2px_0_0_var(--color-status-success)]'
-        )}
-      >
-        <span
+      <TaskLinkMenu task={task}>
+        <button
+          type="button"
+          aria-expanded={open}
+          title={task.title}
+          onClick={onToggle}
+          data-forca-chat-task={task.key}
           className={cn(
-            'size-1.5 shrink-0 rounded-full',
-            current ? 'animate-pulse bg-status-success' : CATEGORY_DOT[category]
+            'flex w-full min-w-0 items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-accent/50',
+            current &&
+              'bg-status-success-background shadow-[inset_2px_0_0_var(--color-status-success)]'
           )}
-        />
-        <span className="shrink-0 font-mono text-[10.5px] text-muted-foreground">{task.key}</span>
-        <span
-          className={cn('min-w-0 flex-1 truncate', category === 'done' && 'text-muted-foreground')}
         >
-          {workKind(task) === 'phase' ? phaseTitle(task) : task.title}
-        </span>
-        <span className="shrink-0 text-[11px] text-muted-foreground">
-          {current
-            ? t('fleet.chatTasks.now', 'this chat · now')
-            : decision
-              ? t('fleet.decision.answer', 'Answer')
-              : (task.status?.label ?? '')}
-        </span>
-      </button>
+          <span
+            className={cn(
+              'size-1.5 shrink-0 rounded-full',
+              current ? 'animate-pulse bg-status-success' : CATEGORY_DOT[category]
+            )}
+          />
+          <span className="shrink-0 font-mono text-[10.5px] text-muted-foreground">{task.key}</span>
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate',
+              category === 'done' && 'text-muted-foreground'
+            )}
+          >
+            {workKind(task) === 'phase' ? phaseTitle(task) : task.title}
+          </span>
+          <span className="shrink-0 text-[11px] text-muted-foreground">
+            {current
+              ? t('fleet.chatTasks.now', 'this chat · now')
+              : decision
+                ? t('fleet.decision.answer', 'Answer')
+                : (task.status?.label ?? '')}
+          </span>
+        </button>
+      </TaskLinkMenu>
       {open ? <ChatTaskDetail client={client} taskRef={task.ref} onAnswered={onToggle} /> : null}
     </li>
   )

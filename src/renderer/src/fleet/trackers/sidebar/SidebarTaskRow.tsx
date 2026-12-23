@@ -9,6 +9,7 @@ import {
 } from '../../../../../shared/fleet/trackers/work-kinds'
 import { CATEGORY_DOT } from '../task-page/FleetTaskList'
 import { openFleetTaskPage } from './open-in-tasks'
+import { TaskLinkMenu } from '../../forca-url/copy-link/TaskLinkMenu'
 
 /** Next to its tag, "Decide: which icon?" reads "which icon?". */
 function withoutKindPrefix(title: string): string {
@@ -49,31 +50,33 @@ export function SidebarTaskRow({
   badge?: boolean
 }): React.JSX.Element {
   return (
-    <button
-      type="button"
-      title={task.title}
-      onClick={() => openFleetTaskPage(task.ref)}
-      className="flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-[12.5px] text-foreground/85 hover:bg-accent/60 hover:text-foreground"
-    >
-      {badge ? (
-        <KindTag task={task} />
-      ) : (
-        <span
-          className={cn(
-            'size-1.5 shrink-0 rounded-full',
-            CATEGORY_DOT[task.status?.category ?? 'todo']
-          )}
-        />
-      )}
-      {badge ? null : (
-        <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground/70">
-          {task.key}
+    <TaskLinkMenu task={task}>
+      <button
+        type="button"
+        title={task.title}
+        onClick={() => openFleetTaskPage(task.ref)}
+        className="flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-[12.5px] text-foreground/85 hover:bg-accent/60 hover:text-foreground"
+      >
+        {badge ? (
+          <KindTag task={task} />
+        ) : (
+          <span
+            className={cn(
+              'size-1.5 shrink-0 rounded-full',
+              CATEGORY_DOT[task.status?.category ?? 'todo']
+            )}
+          />
+        )}
+        {badge ? null : (
+          <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground/70">
+            {task.key}
+          </span>
+        )}
+        <span className="min-w-0 flex-1 truncate">
+          {badge ? withoutKindPrefix(task.title) : task.title}
         </span>
-      )}
-      <span className="min-w-0 flex-1 truncate">
-        {badge ? withoutKindPrefix(task.title) : task.title}
-      </span>
-      {note}
-    </button>
+        {note}
+      </button>
+    </TaskLinkMenu>
   )
 }

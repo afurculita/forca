@@ -9,6 +9,7 @@ import type { FleetTaskBrowser } from './use-fleet-task-browser'
 import type { FleetTrackersClient } from '../fleet-trackers-client'
 import { FleetTaskBadges } from './FleetTaskBadges'
 import { useFleetGoals } from './use-fleet-goals'
+import { TaskLinkMenu } from '../../forca-url/copy-link/TaskLinkMenu'
 
 export const CATEGORY_DOT: Record<TaskStatusCategory, string> = {
   todo: 'bg-muted-foreground/50',
@@ -65,43 +66,45 @@ export function FleetTaskList({
         ) : (
           <ul className="divide-y divide-border/50">
             {browser.tasks.map((task) => (
-              <li
+              <TaskLinkMenu
                 key={`${task.ref.adapter}:${task.ref.sourceId}:${task.ref.id}`}
-                className="group flex items-center gap-3 px-3 py-2 hover:bg-accent/40"
+                task={task}
               >
-                <button
-                  type="button"
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                  onClick={() => onOpen(task)}
-                >
-                  <span
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      CATEGORY_DOT[task.status?.category ?? 'todo']
-                    )}
-                    title={task.status?.label}
-                  />
-                  <span className="w-24 shrink-0 truncate font-mono text-xs text-muted-foreground">
-                    {task.key}
+                <li className="group flex items-center gap-3 px-3 py-2 hover:bg-accent/40">
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    onClick={() => onOpen(task)}
+                  >
+                    <span
+                      className={cn(
+                        'size-2 shrink-0 rounded-full',
+                        CATEGORY_DOT[task.status?.category ?? 'todo']
+                      )}
+                      title={task.status?.label}
+                    />
+                    <span className="w-24 shrink-0 truncate font-mono text-xs text-muted-foreground">
+                      {task.key}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+                      {task.title}
+                    </span>
+                    <FleetTaskBadges task={task} goals={goals} />
+                    <span className="hidden w-28 shrink-0 truncate text-xs text-muted-foreground sm:block">
+                      {task.status?.label ?? ''}
+                    </span>
+                    <span className="hidden w-28 shrink-0 truncate text-xs text-muted-foreground md:block">
+                      {task.assignee?.name ?? ''}
+                    </span>
+                  </button>
+                  <span className="can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100">
+                    <Button variant="outline" size="xs" onClick={() => onStart(task)}>
+                      <Play />
+                      Start
+                    </Button>
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-                    {task.title}
-                  </span>
-                  <FleetTaskBadges task={task} goals={goals} />
-                  <span className="hidden w-28 shrink-0 truncate text-xs text-muted-foreground sm:block">
-                    {task.status?.label ?? ''}
-                  </span>
-                  <span className="hidden w-28 shrink-0 truncate text-xs text-muted-foreground md:block">
-                    {task.assignee?.name ?? ''}
-                  </span>
-                </button>
-                <span className="can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100">
-                  <Button variant="outline" size="xs" onClick={() => onStart(task)}>
-                    <Play />
-                    Start
-                  </Button>
-                </span>
-              </li>
+                </li>
+              </TaskLinkMenu>
             ))}
           </ul>
         )}

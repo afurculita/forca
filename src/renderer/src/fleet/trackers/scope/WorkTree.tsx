@@ -14,6 +14,7 @@ import {
 } from '../../../../../shared/fleet/trackers/work-kinds'
 import { CATEGORY_DOT } from '../task-page/FleetTaskList'
 import { KindBadge } from '../task-page/KindBadge'
+import { TaskLinkMenu } from '../../forca-url/copy-link/TaskLinkMenu'
 
 type Node = WorkTreeNode<FleetTaskSummary>
 
@@ -57,37 +58,39 @@ function TreeRow({
         ) : (
           <span className="size-4 shrink-0" />
         )}
-        <button
-          type="button"
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
-          onClick={() => onOpen(task)}
-        >
-          <span
-            className={cn(
-              'size-2 shrink-0 rounded-full',
-              CATEGORY_DOT[task.status?.category ?? 'todo']
-            )}
-            title={task.status?.label}
-          />
-          <span className="w-16 shrink-0 truncate font-mono text-xs text-muted-foreground">
-            {task.key}
-          </span>
-          <KindBadge task={task} />
-          <span
-            className={cn(
-              'min-w-0 flex-1 truncate text-sm',
-              done ? 'text-muted-foreground' : 'text-foreground'
-            )}
+        <TaskLinkMenu task={task}>
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+            onClick={() => onOpen(task)}
           >
-            {task.title}
-          </span>
-          {hidden ? (
-            <span className="shrink-0 text-xs text-muted-foreground">{hidden} open below</span>
-          ) : null}
-          <span className="hidden w-24 shrink-0 truncate text-right text-xs text-muted-foreground sm:block">
-            {task.status?.label}
-          </span>
-        </button>
+            <span
+              className={cn(
+                'size-2 shrink-0 rounded-full',
+                CATEGORY_DOT[task.status?.category ?? 'todo']
+              )}
+              title={task.status?.label}
+            />
+            <span className="w-16 shrink-0 truncate font-mono text-xs text-muted-foreground">
+              {task.key}
+            </span>
+            <KindBadge task={task} />
+            <span
+              className={cn(
+                'min-w-0 flex-1 truncate text-sm',
+                done ? 'text-muted-foreground' : 'text-foreground'
+              )}
+            >
+              {task.title}
+            </span>
+            {hidden ? (
+              <span className="shrink-0 text-xs text-muted-foreground">{hidden} open below</span>
+            ) : null}
+            <span className="hidden w-24 shrink-0 truncate text-right text-xs text-muted-foreground sm:block">
+              {task.status?.label}
+            </span>
+          </button>
+        </TaskLinkMenu>
       </div>
       {open && children.length ? (
         <ul>

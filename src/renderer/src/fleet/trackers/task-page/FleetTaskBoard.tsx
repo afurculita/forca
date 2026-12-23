@@ -10,6 +10,7 @@ import type {
 import { CATEGORY_DOT, type TaskListData } from './FleetTaskList'
 import { FleetTaskBadges } from './FleetTaskBadges'
 import { useFleetGoals } from './use-fleet-goals'
+import { TaskLinkMenu } from '../../forca-url/copy-link/TaskLinkMenu'
 
 const OTHER: TaskStatus = { id: '__other__', label: 'Other', category: 'todo' }
 
@@ -103,33 +104,34 @@ export function FleetTaskBoard({
             </header>
             <div className="scrollbar-sleek flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
               {cards.map((task) => (
-                <article
-                  key={taskKey(task)}
-                  draggable={canMove}
-                  onDragStart={(event) => event.dataTransfer.setData('text/plain', taskKey(task))}
-                  className="group cursor-pointer rounded-md border border-border bg-background p-2 shadow-xs"
-                  onClick={() => onOpen(task)}
-                >
-                  <p className="font-mono text-xs text-muted-foreground">{task.key}</p>
-                  <p className="text-sm text-foreground">{task.title}</p>
-                  <FleetTaskBadges task={task} goals={goals} />
-                  <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                    <span className="min-w-0 flex-1 truncate">
-                      {[task.assignee?.name, task.due ? `due ${task.due}` : null]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                    <span
-                      className="can-hover:opacity-0 can-hover:group-hover:opacity-100"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      <Button variant="ghost" size="xs" onClick={() => onStart(task)}>
-                        <Play />
-                        Start
-                      </Button>
-                    </span>
-                  </div>
-                </article>
+                <TaskLinkMenu key={taskKey(task)} task={task}>
+                  <article
+                    draggable={canMove}
+                    onDragStart={(event) => event.dataTransfer.setData('text/plain', taskKey(task))}
+                    className="group cursor-pointer rounded-md border border-border bg-background p-2 shadow-xs"
+                    onClick={() => onOpen(task)}
+                  >
+                    <p className="font-mono text-xs text-muted-foreground">{task.key}</p>
+                    <p className="text-sm text-foreground">{task.title}</p>
+                    <FleetTaskBadges task={task} goals={goals} />
+                    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className="min-w-0 flex-1 truncate">
+                        {[task.assignee?.name, task.due ? `due ${task.due}` : null]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      <span
+                        className="can-hover:opacity-0 can-hover:group-hover:opacity-100"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <Button variant="ghost" size="xs" onClick={() => onStart(task)}>
+                          <Play />
+                          Start
+                        </Button>
+                      </span>
+                    </div>
+                  </article>
+                </TaskLinkMenu>
               ))}
             </div>
           </section>

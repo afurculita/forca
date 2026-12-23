@@ -13,6 +13,7 @@ import { CATEGORY_DOT } from '../task-page/FleetTaskList'
 import { goalDot } from '../task-page/use-fleet-goals'
 import { agentStateLabel } from '../work/FleetTaskWorkPanel'
 import { KindBadge } from '../task-page/KindBadge'
+import { TaskLinkMenu } from '../../forca-url/copy-link/TaskLinkMenu'
 
 const PR_LABEL: Record<string, string> = {
   open: 'PR open',
@@ -97,60 +98,62 @@ export function OverviewTaskRow({
   const due = task.status?.category === 'done' ? null : dueText(task.due)
   return (
     <li>
-      <div
-        role="button"
-        tabIndex={0}
-        className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-accent/40"
-        onClick={onOpen}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            onOpen()
-          }
-        }}
-      >
-        <span
-          className={cn(
-            'size-2 shrink-0 rounded-full',
-            CATEGORY_DOT[task.status?.category ?? 'todo']
-          )}
-          title={task.status?.label}
-        />
-        <span className="w-16 shrink-0 truncate font-mono text-xs text-muted-foreground">
-          {task.key}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5">
-            <KindBadge task={task} />
-            <span className="truncate text-sm text-foreground">{task.title}</span>
-          </span>
-          {blocked ? (
-            <span className="block truncate text-xs text-destructive">{blocked}</span>
-          ) : null}
-        </span>
-        {due ? (
+      <TaskLinkMenu task={task}>
+        <div
+          role="button"
+          tabIndex={0}
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-accent/40"
+          onClick={onOpen}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              onOpen()
+            }
+          }}
+        >
           <span
             className={cn(
-              'hidden shrink-0 text-xs md:block',
-              due.late ? 'text-destructive' : 'text-muted-foreground'
+              'size-2 shrink-0 rounded-full',
+              CATEGORY_DOT[task.status?.category ?? 'todo']
             )}
-          >
-            {due.text}
+            title={task.status?.label}
+          />
+          <span className="w-16 shrink-0 truncate font-mono text-xs text-muted-foreground">
+            {task.key}
           </span>
-        ) : null}
-        {worktrees.slice(0, 2).map((worktree) => (
-          <WorkChip key={worktree.id} worktree={worktree} status={statuses.get(worktree.id)} />
-        ))}
-        {goal || task.planning?.goalId ? (
-          <span className="hidden max-w-32 shrink-0 items-center gap-1 text-xs text-muted-foreground lg:flex">
-            <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
-            <span className="truncate">{goal?.name ?? 'Unknown plan'}</span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5">
+              <KindBadge task={task} />
+              <span className="truncate text-sm text-foreground">{task.title}</span>
+            </span>
+            {blocked ? (
+              <span className="block truncate text-xs text-destructive">{blocked}</span>
+            ) : null}
           </span>
-        ) : null}
-        <span className="hidden w-28 shrink-0 truncate text-right text-xs text-muted-foreground sm:block">
-          {project}
-        </span>
-      </div>
+          {due ? (
+            <span
+              className={cn(
+                'hidden shrink-0 text-xs md:block',
+                due.late ? 'text-destructive' : 'text-muted-foreground'
+              )}
+            >
+              {due.text}
+            </span>
+          ) : null}
+          {worktrees.slice(0, 2).map((worktree) => (
+            <WorkChip key={worktree.id} worktree={worktree} status={statuses.get(worktree.id)} />
+          ))}
+          {goal || task.planning?.goalId ? (
+            <span className="hidden max-w-32 shrink-0 items-center gap-1 text-xs text-muted-foreground lg:flex">
+              <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
+              <span className="truncate">{goal?.name ?? 'Unknown plan'}</span>
+            </span>
+          ) : null}
+          <span className="hidden w-28 shrink-0 truncate text-right text-xs text-muted-foreground sm:block">
+            {project}
+          </span>
+        </div>
+      </TaskLinkMenu>
     </li>
   )
 }
