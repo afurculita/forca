@@ -424,6 +424,14 @@ skips it.
 Forca window: signing and hardened runtime, keyboard focus and Forca's menu shortcuts, fullscreen
 inside the Electron window. If FairPlay refuses a dev build, test a signed build before more work.
 
+**9a result (2026-12-23).** `native/macos-webkit-view` (create, setFrame, load, evaluate, destroy)
+puts a `WKWebView` in an Electron window; `fleet/research/webkit/proof.mjs` runs it. In the same
+unsigned dev Electron 45, WebKit answers yes to FairPlay (`com.apple.fps`, and the old
+`WebKitMediaKeys`), and no to Widevine and PlayReady; Chromium answers no to all three. No
+entitlement or signing was needed for that answer. Not proven: actual playback. WebKit starts no
+video in a window that is not on screen, and agents never show windows; `proof.mjs --show` is the
+30-second visible check (Bitmovin's DRM demo). Choices mockup: `webkit-mockups/index.html`.
+
 **Steps.** 9a proof above; 9b the addon and tab chrome; 9c the fixed list and per-site rules;
 9d automatic switch; 9e Settings list and "Open in Chromium".
 
