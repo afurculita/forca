@@ -4,6 +4,7 @@ import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { PROJECTS_SECTION_GROUP_KEY } from '#shared/sidebar-list/sections/group-keys'
 import { sidebarSectionOrder } from '#shared/sidebar-section-order'
 import { sidebarSectionVisibility } from './sidebar-section-visibility'
+import { useForcaSpacesOn } from '@/fleet/spaces/space-sidebar-sections'
 
 /** Which of Bots, Projects and Threads the sidebar shows, in what order, and which one stands alone. */
 export function useSidebarSectionLayout({
@@ -19,6 +20,7 @@ export function useSidebarSectionLayout({
   const projectsFirst = useAppStoreKey('sidebarProjectsFirst')
   const threadsPosition = useAppStoreKey('sidebarThreadsPosition')
   const botsEnabled = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], selectBotsEnabled)
+  useForcaSpacesOn() // Forca fork: sections change when spaces mode flips
   const chosen = sidebarSectionVisibility(settings, botsEnabled)
   const sectionsShown = !popoutWindow && !showingAgents
   const botsShown = sectionsShown && chosen.bots

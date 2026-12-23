@@ -3,6 +3,7 @@ import type { AppState } from '@/store/types'
 import { selectActivityInboxEnabled, selectSidebarShowingAgents } from './activity-center-enabled'
 import { selectBotsEnabled } from './bots-enabled'
 import { isSecondaryAppWindow } from './workspace/ownership/window-ownership-identity'
+import { forcaSectionVisibility } from '@/fleet/spaces/space-sidebar-sections'
 
 /** Scoped windows keep the classic list even when they use the unified start page. */
 export function windowUsesUnifiedSidebar(enabled: boolean | undefined): boolean {
@@ -22,7 +23,8 @@ export function sidebarSectionVisibility(settings: GlobalSettings | null, botsEn
     : chosen
   // Projects stays available if a feature is disabled or blocked by team policy.
   const projects = listed || (!bots && !threads)
-  return { projects, bots, threads }
+  // Forca fork: Bots on the rail; one space in spaces mode (fleet/SEAMS.md).
+  return forcaSectionVisibility({ projects, bots, threads }, settings)
 }
 
 export function selectProjectsListed(

@@ -13,6 +13,7 @@ import {
 } from './sidebar-sections-intro-due'
 import { openSidebarSectionsSettings, useSidebarSectionControls } from '../sidebar-section-controls'
 import { isSidebarSectionOffered } from '../sidebar-section-visibility'
+import { useForcaSpacesOn } from '@/fleet/spaces/space-sidebar-sections'
 
 const SidebarSectionsIntroCard = lazy(() =>
   import('./SidebarSectionsIntroCard').then((module) => ({
@@ -60,6 +61,7 @@ export function SidebarSectionsIntroHost(): React.JSX.Element | null {
   const t = useTranslate()
   const settings = useAppStoreKey('settings')
   const preview = sidebarPreviewActive(settings?.sidebarSectionsIntro)
+  const forcaSpacesOn = useForcaSpacesOn()
   const [saving, setSaving] = useState(false)
   const blocked = useAppStoreFields(
     SIDEBAR_SECTIONS_INTRO_BLOCKERS,
@@ -76,7 +78,8 @@ export function SidebarSectionsIntroHost(): React.JSX.Element | null {
   })
   const unifiedView =
     settings?.experimentalUnifiedSidebar === true ? (settings.unifiedSidebarView ?? {}) : null
-  if (blocked || !sidebarSectionsIntroDue(settings)) {
+  // Forca fork: spaces mode picks the sections itself, so the intro has nothing to offer.
+  if (forcaSpacesOn || blocked || !sidebarSectionsIntroDue(settings)) {
     return null
   }
 
