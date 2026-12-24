@@ -467,9 +467,16 @@ inside the Electron window. If FairPlay refuses a dev build, test a signed build
 puts a `WKWebView` in an Electron window; `fleet/research/webkit/proof.mjs` runs it. In the same
 unsigned dev Electron 45, WebKit answers yes to FairPlay (`com.apple.fps`, and the old
 `WebKitMediaKeys`), and no to Widevine and PlayReady; Chromium answers no to all three. No
-entitlement or signing was needed for that answer. Not proven: actual playback. WebKit starts no
-video in a window that is not on screen, and agents never show windows; `proof.mjs --show` is the
-30-second visible check (Bitmovin's DRM demo). Choices mockup: `webkit-mockups/index.html`.
+entitlement or signing was needed for that answer. **Playback proven 2026-12-24**
+(`proof.mjs --show --fairplay`, run when the person asked): EZDRM's public FairPlay stream
+(SAMPLE-AES, `skd://` key) asked for a key, the license server answered 200, the key was added, and
+the video played at 1280 wide, time running 11 → 26 s. Notes for 9b: WebKit starts no video in a
+window that is not on screen (hidden test windows stay paused), and a covered window counts as
+hidden unless the view's `_setWindowOcclusionDetectionEnabled:` is off (private, set in the
+add-on). This stream decoded only through WebKit's older key API (`WebKitMediaKeys`); the newer
+EME call failed with "Media failed to decode". Streaming sites pick their own API, so this matters
+only for tests. Bitmovin's "DRM" demo serves plain AES-128 HLS on WebKit, not FairPlay. Choices
+mockup: `webkit-mockups/index.html`.
 
 **Steps.** 9a proof above; 9b the addon and tab chrome; 9c the fixed list and per-site rules;
 9d automatic switch; 9e Settings list and "Open in Chromium".
