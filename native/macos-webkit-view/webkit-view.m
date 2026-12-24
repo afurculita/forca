@@ -5,6 +5,7 @@
 #import <AppKit/AppKit.h>
 #import <WebKit/WebKit.h>
 #include <node_api.h>
+#include <objc/message.h>
 
 static NSMutableDictionary<NSNumber *, WKWebView *> *views;
 static int64_t nextId = 1;
@@ -84,6 +85,11 @@ static napi_value create(napi_env env, napi_callback_info info) {
   config.upgradeKnownHostsToHTTPS = YES;
   WKWebView *view = [[WKWebView alloc] initWithFrame:NSZeroRect configuration:config];
   view.allowsBackForwardNavigationGestures = YES;
+  // A tab under a Forca menu or behind another window still plays, as a Chromium tab does.
+  SEL occlusion = NSSelectorFromString(@"_setWindowOcclusionDetectionEnabled:");
+  if ([view respondsToSelector:occlusion]) {
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, occlusion, NO);
+  }
   [parent addSubview:view positioned:NSWindowAbove relativeTo:nil];
   views = views ?: [NSMutableDictionary dictionary];
   int64_t viewId = nextId++;
