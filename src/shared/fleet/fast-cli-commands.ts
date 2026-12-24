@@ -4,6 +4,7 @@
 export const FAST_CLI_FIRST_WORDS: readonly string[] = [
   'back',
   'batch',
+  'browser',
   'check',
   'clear',
   'click',

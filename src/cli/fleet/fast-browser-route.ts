@@ -15,11 +15,18 @@ import { BROWSER_NAV_HANDLERS } from '../browser/browser-nav'
 import { BROWSER_TAB_HANDLERS } from '../browser/browser-tab'
 import { REMOTE_RUNTIME_SELECTOR_ENV_KEYS } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
-export const FAST_BROWSER_HANDLERS: Readonly<Record<string, CommandHandler>> = {
-  ...BROWSER_INTERACT_HANDLERS,
-  ...BROWSER_NAV_HANDLERS,
-  ...BROWSER_TAB_HANDLERS
+// Keyed like upstream's browser-handler-groups: browser commands live under `orca browser`.
+function browserCommandKey(key: string): string {
+  return key === 'open-url' || key.startsWith('browser ') ? key : `browser ${key}`
 }
+
+export const FAST_BROWSER_HANDLERS: Readonly<Record<string, CommandHandler>> = Object.fromEntries(
+  Object.entries({
+    ...BROWSER_INTERACT_HANDLERS,
+    ...BROWSER_NAV_HANDLERS,
+    ...BROWSER_TAB_HANDLERS
+  }).map(([key, handler]) => [browserCommandKey(key), handler])
+)
 
 export const FAST_BROWSER_SPECS = [
   ...BROWSER_BASIC_COMMAND_SPECS,

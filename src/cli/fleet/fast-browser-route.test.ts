@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { batchCommandLines } from './cli-batch'
 import { FAST_BROWSER_SPECS, getFastBrowserRoute, parseFastBrowserArgs } from './fast-browser-route'
 import { FAST_CLI_FIRST_WORDS } from '../../shared/fleet/fast-cli-commands'
+import { specPaths } from '../discovery/command-spec'
 
 describe('fast browser routing', () => {
   it.each([
@@ -36,12 +37,13 @@ describe('fast browser routing', () => {
     const before = [...argv]
     expect(getFastBrowserRoute(argv, {})).toBe('browser')
     expect(parseFastBrowserArgs(argv)).toEqual({
-      commandPath: ['fill'],
+      commandPath: ['browser', 'fill'],
       flags: new Map([
         ['selector', '#q'],
         ['value', '--help'],
         ['page', 'copied page reference']
-      ])
+      ]),
+      positionalFlagConflicts: []
     })
     expect(argv).toEqual(before)
   })
@@ -91,7 +93,7 @@ describe('fast browser routing', () => {
   })
 
   it('sends every fast command to orca-fast from the launcher', () => {
-    const firstWords = new Set(FAST_BROWSER_SPECS.map((spec) => spec.path[0]))
+    const firstWords = new Set(FAST_BROWSER_SPECS.flatMap(specPaths).map((path) => path[0]))
     expect([...firstWords, 'batch'].sort()).toEqual([...FAST_CLI_FIRST_WORDS].sort())
   })
 })
