@@ -2,6 +2,10 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-24 Lesson: Browser error page extras (jokes, debug panel, Packet Catcher game) live in src/renderer/src/fleet/browser/error-fun/. The game closes mid-round if the page auto-reloads; the 'Try X instead' button was not clicked in the live app. · from: nightly review
+- 2026-12-24 Lesson: Rooms: the Start box opens a new room unless it was opened from a row's + or a room header's +. Memory L2#a599 holds the rule; spec edits for the old 'lands under' behavior were done 2026-12-23. · from: nightly review
+- 2026-12-23 Decided: Calls sources are Krisp (records Slack and Teams calls) and file import only: Alex does not use Zoom or Meet, and Slack is on the free plan (no huddle notes); Zoom/Meet/Slack adapters (FOR-490) are Won't do for now · from: Claude Chat "Calls plan for Krisp"
+- 2026-12-23 Decided: the plain top Start/command box (click or ⌘T) always opens a new room and never adds to the room on screen; only a row's + or a room header's + aims it into an existing room · from: Claude Chat "Top bar opens new room"
 - 2026-12-23 Lesson: Agent shells inside live Forca inherit ELECTRON_RENDERER_URL (the live dev server), so e2e apps load the live checkout's renderer instead of their own build; run Playwright e2e with env -u ELECTRON_RENDERER_URL -u ORCA_DEV_RENDERER_PORT -u NODE_ENV_ELECTRON_VITE · from: Claude Chat "Forca daily sync and build"
 - 2026-12-23 Decided: Spaces mode: Forca draws its own sidebar from one switch in upstream's sidebar/index.tsx; Chats stays and a separate Threads section shows only this space's threads (fleet/plans/space-sidebar-sections.md) · from: Claude Chat "Forca daily sync and build"
 - 2026-12-23 Lesson: Skipping commit hooks (--no-verify) breaks AGENTS.md. If a hook cannot run, run the same checks by hand and say so in the report. · from: nightly review
