@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation mode mockups</title>
+<style>
+  :root { --bg:#0f1012; --panel:#17181b; --line:#2a2c31; --text:#e7e7ea; --muted:#8b8d94; --accent:#5b8cff; --font: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.45 var(--font); padding:32px; }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:14px; margin:40px 0 4px; }
+  p.note { color:var(--muted); margin:0 0 14px; max-width:760px; }
+  .stage { position:relative; background:#1c1d21; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  /* panel 1: main window with start card */
+  .main { height:420px; display:grid; grid-template-columns:220px 1fr; }
+  .side { border-right:1px solid var(--line); padding:12px; color:var(--muted); }
+  .side .row { padding:5px 8px; border-radius:6px; } .side .row.sel { background:#2a3550; color:var(--text); }
+  .side .head { font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin:10px 0 4px; }
+  .page { background:#f4f4f5; }
+  .card { position:absolute; left:50%; top:50%; transform:translate(-40%,-50%); width:360px; background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,.5); padding:16px; }
+  .card h3 { margin:0 0 2px; font-size:14px; } .card .sub { color:var(--muted); margin-bottom:12px; }
+  .field { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-top:1px solid var(--line); }
+  .seg { display:flex; background:#0f1012; border-radius:6px; padding:2px; } .seg span { padding:3px 9px; border-radius:5px; color:var(--muted); } .seg .on { background:#2c2e34; color:var(--text); }
+  .sw { width:28px; height:16px; border-radius:9px; background:#3a3c42; position:relative; } .sw.on { background:var(--accent); }
+  .sw::after { content:""; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff; } .sw.on::after { left:14px; }
+  .btn { display:block; text-align:center; margin-top:12px; padding:8px; border-radius:7px; background:var(--accent); color:#fff; font-weight:600; }
+  .kbd { color:var(--muted); font-size:11px; font-weight:400; margin-left:6px; }
+  /* panel 2: audience window */
+  .aud { height:460px; background:#fff; color:#111; }
+  .site { padding:48px 72px; } .site .nav { height:14px; width:40%; background:#e5e7eb; border-radius:4px; margin-bottom:36px; }
+  .site h4 { font-size:28px; margin:0 0 14px; } .site .l { height:10px; background:#eef0f3; border-radius:4px; margin:10px 0; }
+  .strip { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:14px; align-items:center; background:rgba(20,21,24,.86); color:#e7e7ea; padding:8px 14px; border-radius:999px; backdrop-filter:blur(8px); font-size:12px; }
+  .dots { display:flex; gap:5px; } .dots i { width:6px; height:6px; border-radius:50%; background:#5a5c63; } .dots i.on { background:#fff; width:16px; border-radius:3px; }
+  .host { color:#8b8d94; } .end { color:#ff8a8a; }
+  /* panel 3: presenter window */
+  .pres { height:400px; display:grid; grid-template-columns:1.4fr 1fr; gap:14px; padding:14px; background:#121316; }
+  .thumb { background:#fff; border-radius:8px; height:100%; position:relative; } .thumb.small { height:150px; opacity:.85; }
+  .lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 6px; }
+  .notes { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:12px; }
+  .timer { font-size:30px; font-variant-numeric:tabular-nums; } .timer small { font-size:13px; color:var(--muted); margin-left:8px; }
+  .list div { padding:4px 6px; border-radius:5px; color:var(--muted); } .list .now { background:#2a3550; color:var(--text); }
+</style>
+</head>
+<body>
+<h1>Presentation mode</h1>
+<p class="note">Plan: fleet/plans/presentation-mode.md. Fake data only.</p>
+
+<h2>1 · Start card: "Present these tabs" from the sidebar</h2>
+<p class="note">The tabs of the room on screen become the deck. The card remembers its choices for each deck.</p>
+<div class="stage main">
+  <div class="side">
+    <div class="head">Tabs</div>
+    <div class="row sel">Cart · shop.test</div>
+    <div class="row sel">Payment · shop.test</div>
+    <div class="row sel">Done page · shop.test</div>
+    <div class="row">Analytics · grafana.test</div>
+    <div class="head">Chats</div>
+    <div class="row">Fix the checkout bug</div>
+  </div>
+  <div class="page"></div>
+  <div class="card">
+    <h3>Present 3 tabs</h3>
+    <div class="sub">Cart → Payment → Done page</div>
+    <div class="field">Where <div class="seg"><span class="on">Window</span><span>Full screen</span></div></div>
+    <div class="field">Sign-ins <div class="seg"><span class="on">Personal</span><span>Demo container</span></div></div>
+    <div class="field">Start fresh <div class="sw on"></div></div>
+    <div class="field">Clicker (PageDown = next) <div class="sw"></div></div>
+    <div class="field">Hide Forca from screen share <div class="sw on"></div></div>
+    <span class="btn">Present <span class="kbd">↵</span></span>
+  </div>
+</div>
+
+<h2>2 · Audience window</h2>
+<p class="note">Only the page. The strip shows for 2 s after a slide changes or when the mouse reaches the bottom edge. ⌥→ / ⌥← move, Esc Esc ends.</p>
+<div class="stage aud">
+  <div class="site">
+    <div class="nav"></div>
+    <h4>Payment</h4>
+    <div class="l" style="width:70%"></div><div class="l" style="width:55%"></div><div class="l" style="width:62%"></div>
+  </div>
+  <div class="strip">
+    <div class="dots"><i></i><i class="on"></i><i></i></div>
+    <span>Payment</span><span class="host">shop.test</span><span>2 / 3</span><span class="end">End</span>
+  </div>
+</div>
+
+<h2>3 · Presenter window (phase 4)</h2>
+<p class="note">On the other display, or as a small window. Notes come from the Markdown deck.</p>
+<div class="stage pres">
+  <div>
+    <p class="lbl">Now · 2 / 3</p>
+    <div class="thumb" style="height:330px"></div>
+  </div>
+  <div>
+    <div class="timer">04:12<small>slide 0:48 · last run 1:10</small></div>
+    <p class="lbl" style="margin-top:12px">Next</p>
+    <div class="thumb small"></div>
+    <div class="notes">Use the test card 4242.</div>
+    <div class="list" style="margin-top:10px"><div>1 Cart</div><div class="now">2 Payment</div><div>3 Done page</div></div>
+  </div>
+</div>
+</body>
+</html>
