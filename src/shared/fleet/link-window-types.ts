@@ -20,6 +20,7 @@ import type { FleetLiveBuildApi } from './live-build'
 import type { FleetFocusApi } from './focus/focus-notice'
 import type { FleetCallsApi } from './calls/calls-config'
 import type { FleetMiniPlayerApi } from './mini-player/mini-player'
+import type { FleetWebkitApi } from './webkit/webkit-tabs'
 import type { FleetDevServerApi } from './dev-server'
 import type { FleetPageErrorsApi } from './page-errors'
 import type { FleetBuildStatusApi } from './build-status'
@@ -100,6 +101,7 @@ export type FleetApi = {
   focus: FleetFocusApi
   calls: FleetCallsApi
   miniPlayer: FleetMiniPlayerApi
+  webkit: FleetWebkitApi
   linkRouting: FleetLinkRoutingApi
   relayServer: FleetRelayServerApi
   forcaUrl: FleetForcaUrlApi

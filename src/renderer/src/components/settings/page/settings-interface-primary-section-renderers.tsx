@@ -12,6 +12,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 // Forca fork: the reading view group.
 import { ReadingSetting } from '@/fleet/reading/settings/ReadingSetting'
 import { AdblockSetting } from '@/fleet/adblock/settings/AdblockSetting'
+import { WebkitSitesSetting } from '@/fleet/webkit/WebkitSitesSetting'
 
 export function renderTerminalSettingsSection(
   context: SettingsRenderContext,
@@ -103,6 +104,7 @@ export function renderBrowserSettingsSection(
           {/* Forca fork: the reading view and ad blocking groups. */}
           <ReadingSetting />
           <AdblockSetting />
+          <WebkitSitesSetting />
         </>
       ) : null}
     </SettingsSection>

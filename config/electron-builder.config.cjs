@@ -746,6 +746,14 @@ module.exports = {
         'forca_floating_window.node'
       )
       await signMacStandaloneHelper(floatingWindowAddon, 'Floating window mover', context.packager)
+      // Forca fork: WebKit tabs for streaming sites (fleet/plans/essential-sites.md, step 9).
+      const webkitViewAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-webkit-view',
+        'forca_webkit_view.node'
+      )
+      await signMacStandaloneHelper(webkitViewAddon, 'WebKit tab view', context.packager)
       const version = context.packager.appInfo.version
       let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {

@@ -65,6 +65,8 @@ export const DESKTOP_BROWSER_MODULE_PATHS = [
   '/src/main/fleet/adblock/',
   '/src/main/fleet/focus/',
   '/src/main/fleet/link/',
+  '/src/main/fleet/webkit/',
+  '/src/shared/fleet/webkit/',
   '/src/shared/fleet/focus/',
   '/src/shared/fleet/adblock/',
   '/src/shared/fleet/tab-network.ts',

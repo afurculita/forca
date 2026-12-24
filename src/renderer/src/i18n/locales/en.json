@@ -40804,6 +40804,21 @@
     },
     "spacesRail": {
       "label": "Spaces"
+    },
+    "webkit": {
+      "moved": "{{site}} plays in Safari's engine here. Sign in once more.",
+      "openInChromium": "Open in Chromium",
+      "pillLabel": "This tab uses Safari's engine",
+      "pill": "Safari",
+      "panelTitle": "Plays protected video (FairPlay)",
+      "panelBody": "This tab uses Safari's engine, with its own sign-ins. Reading view, site themes, Ask and agents don't work here.",
+      "alwaysChromium": "Always open {{site}} in Chromium",
+      "settingsTitle": "Streaming sites",
+      "settingsDescription": "These sites play protected video, so they open in Safari's engine, with their own sign-ins.",
+      "siteFixed": "Built in",
+      "siteMoved": "Asked for protected video",
+      "siteChromium": "Opens in Chromium",
+      "siteRemove": "Remove"
     }
   },
   "projectSetup": {

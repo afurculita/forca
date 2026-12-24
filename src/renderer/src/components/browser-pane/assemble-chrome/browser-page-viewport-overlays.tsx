@@ -32,6 +32,7 @@ import BrowserFind from './find/BrowserFind'
 import { BrowserNewTabPage } from '../new-tab/BrowserNewTabPage'
 // Forca fork: a forca:// page shows over the blank webview (fleet/plans/forca-urls.md).
 import { ForcaPageInTab } from '@/fleet/forca-url/page-tab/ForcaPageInTab'
+import { WebkitTabController } from '@/fleet/webkit/WebkitTabController'
 import { BrowserGuestAnnotateOverlays } from '../annotate/browser-guest-annotate-overlays'
 import { BrowserPasswordFillDropdown } from '../passwords/BrowserPasswordFillDropdown'
 import type { MarkupModeController } from '../annotate/capture/useMarkupMode'
@@ -167,6 +168,8 @@ export function BrowserPageViewportOverlays({
         />
       ) : null}
       <ForcaPageInTab url={browserTab.url} pageId={browserTab.id} isActive={isActive} />
+      {/* Forca fork: streaming sites play in WebKit (fleet/plans/essential-sites.md, step 9). */}
+      <WebkitTabController pageId={browserTab.id} url={browserTab.url} />
       {isBlankTab ? (
         <BrowserNewTabPage
           worktreeId={worktreeId}

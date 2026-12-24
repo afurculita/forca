@@ -29,6 +29,7 @@ import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
 import { registerFocusNoticeIpc } from './focus/focus-notice-ipc'
 import { registerFocusBlocksIpc } from './focus/focus-blocks-ipc'
 import { registerMiniPlayerIpc } from './mini-player/mini-player-window'
+import { registerWebkitTabs } from './webkit/webkit-tabs'
 import { registerRelayServerIpc } from './relay-server/relay-server-ipc'
 
 /** The fork's after-ready setup, loaded by installFleet once the app is ready. */
@@ -69,6 +70,8 @@ export function installFleetWhenReady(): void {
   registerFocusBlocksIpc()
   // The mini player over all apps (fleet/plans/media-player.md, step 4).
   registerMiniPlayerIpc()
+  // Streaming sites play in Apple's WebKit view (fleet/plans/essential-sites.md, step 9).
+  registerWebkitTabs()
   // Settings → Mobile: Relay through Orca's servers or our own (LOCAL-349).
   registerRelayServerIpc()
   void askOnceToBecomeDefaultBrowser()

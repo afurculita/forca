@@ -1,6 +1,7 @@
 import type { UnifiedSidebarIntro } from './unified-sidebar-intro'
 import type { UnifiedSidebarView } from './unified-sidebar-view'
 import type { SettingsFileState } from './settings-file/settings-file-types'
+import type { WebkitSiteRules } from '../fleet/webkit/webkit-tabs'
 import type { SidebarSectionsIntro } from './sidebar-sections-intro'
 import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
@@ -184,6 +185,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     chatWorkspace?: 'here' | 'own' | 'own-when-busy'
     /** Forca fork: Settings, Tasks and the other Forca pages open full window, not as tabs (FOR-431). */
     openPagesFullScreen?: boolean
+    /** Forca fork: which sites open in WebKit tabs (fleet/plans/essential-sites.md, step 9). */
+    webkitSites?: WebkitSiteRules
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting &

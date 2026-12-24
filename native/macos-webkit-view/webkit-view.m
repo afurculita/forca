@@ -10,6 +10,126 @@
 static NSMutableDictionary<NSNumber *, WKWebView *> *views;
 static int64_t nextId = 1;
 
+static void callWithResult(napi_env env, napi_value callback, void *context, void *data);
+
+// Sends the view's state to JS as JSON: address, title, progress, history and load events.
+@interface ForcaWebkitWatcher : NSObject <WKNavigationDelegate, WKUIDelegate>
+@property(nonatomic, assign) napi_threadsafe_function sink;
+@property(nonatomic, weak) WKWebView *view;
+- (void)send:(NSDictionary *)extra;
+@end
+
+static NSArray<NSString *> *watchedKeys(void) {
+  return @[ @"URL", @"title", @"estimatedProgress", @"loading", @"canGoBack", @"canGoForward",
+            @"hasOnlySecureContent", @"themeColor", @"cameraCaptureState", @"microphoneCaptureState" ];
+}
+
+static NSString *hexColor(NSColor *color) {
+  NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+  if (!rgb) {
+    return nil;
+  }
+  return [NSString stringWithFormat:@"#%02x%02x%02x", (int)round(rgb.redComponent * 255),
+                                    (int)round(rgb.greenComponent * 255),
+                                    (int)round(rgb.blueComponent * 255)];
+}
+
+@implementation ForcaWebkitWatcher
+- (void)send:(NSDictionary *)extra {
+  WKWebView *view = self.view;
+  if (!view || !self.sink) {
+    return;
+  }
+  NSMutableDictionary *state = [@{
+    @"url" : view.URL.absoluteString ?: @"",
+    @"title" : view.title ?: @"",
+    @"progress" : @(view.estimatedProgress),
+    @"loading" : @(view.loading),
+    @"canGoBack" : @(view.canGoBack),
+    @"canGoForward" : @(view.canGoForward),
+    @"secure" : @(view.hasOnlySecureContent),
+    @"themeColor" : hexColor(view.themeColor) ?: [NSNull null],
+    @"camera" : @(view.cameraCaptureState == WKMediaCaptureStateActive),
+    @"microphone" : @(view.microphoneCaptureState == WKMediaCaptureStateActive),
+  } mutableCopy];
+  [state addEntriesFromDictionary:extra ?: @{}];
+  NSData *json = [NSJSONSerialization dataWithJSONObject:state options:0 error:nil];
+  NSString *text = json ? [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding] : nil;
+  if (text) {
+    napi_call_threadsafe_function(self.sink, (__bridge_retained void *)text, napi_tsfn_nonblocking);
+  }
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary *)change
+                       context:(void *)context {
+  [self send:nil];
+}
+
+- (void)webView:(WKWebView *)webView didStartProvisionalNavigation:(WKNavigation *)navigation {
+  [self send:@{@"event" : @"start"}];
+}
+
+- (void)webView:(WKWebView *)webView didCommitNavigation:(WKNavigation *)navigation {
+  [self send:@{@"event" : @"commit"}];
+}
+
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+  [self send:@{@"event" : @"finish"}];
+}
+
+- (void)webView:(WKWebView *)webView
+    didFailNavigation:(WKNavigation *)navigation
+            withError:(NSError *)error {
+  [self send:@{@"event" : @"fail", @"error" : error.localizedDescription ?: @""}];
+}
+
+- (void)webView:(WKWebView *)webView
+    didFailProvisionalNavigation:(WKNavigation *)navigation
+                       withError:(NSError *)error {
+  if (error.code == NSURLErrorCancelled) {
+    return;
+  }
+  [self send:@{@"event" : @"fail", @"error" : error.localizedDescription ?: @""}];
+}
+
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
+  [self send:@{@"event" : @"crash"}];
+}
+
+// window.open and target=_blank: Forca decides where the address goes.
+- (WKWebView *)webView:(WKWebView *)webView
+    createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration
+               forNavigationAction:(WKNavigationAction *)navigationAction
+                    windowFeatures:(WKWindowFeatures *)windowFeatures {
+  NSString *address = navigationAction.request.URL.absoluteString;
+  if (address.length > 0) {
+    [self send:@{@"event" : @"open", @"target" : address}];
+  }
+  return nil;
+}
+@end
+
+static NSMutableDictionary<NSNumber *, ForcaWebkitWatcher *> *watchers;
+
+static void stopWatching(NSNumber *key) {
+  ForcaWebkitWatcher *watcher = watchers[key];
+  WKWebView *view = watcher.view;
+  if (view) {
+    for (NSString *path in watchedKeys()) {
+      [view removeObserver:watcher forKeyPath:path];
+    }
+    view.navigationDelegate = nil;
+    view.UIDelegate = nil;
+  }
+  if (watcher.sink) {
+    napi_release_threadsafe_function(watcher.sink, napi_tsfn_abort);
+    watcher.sink = NULL;
+  }
+  [watchers removeObjectForKey:key];
+}
+
 static napi_value undefinedValue(napi_env env) {
   napi_value result;
   napi_get_undefined(env, &result);
@@ -59,10 +179,11 @@ static void placeView(WKWebView *view, double x, double y, double width, double 
   view.frame = NSMakeRect(x, top, width, height);
 }
 
-// create(contentViewHandle: Buffer, storeId: string): a view id, or 0 when the window is gone.
+// create(contentViewHandle: Buffer, storeId: string, onState?: (json) => void): a view id, or 0
+// when the window is gone.
 static napi_value create(napi_env env, napi_callback_info info) {
-  size_t argc = 2;
-  napi_value argv[2];
+  size_t argc = 3;
+  napi_value argv[3];
   napi_value result;
   void *data = NULL;
   size_t length = 0;
@@ -94,6 +215,25 @@ static napi_value create(napi_env env, napi_callback_info info) {
   views = views ?: [NSMutableDictionary dictionary];
   int64_t viewId = nextId++;
   views[@(viewId)] = view;
+  napi_valuetype kind = napi_undefined;
+  if (argc >= 3 && napi_typeof(env, argv[2], &kind) == napi_ok && kind == napi_function) {
+    napi_value name;
+    napi_create_string_utf8(env, "forcaWebkitState", NAPI_AUTO_LENGTH, &name);
+    napi_threadsafe_function sink;
+    if (napi_create_threadsafe_function(env, argv[2], NULL, name, 0, 1, NULL, NULL, NULL,
+                                        callWithResult, &sink) == napi_ok) {
+      ForcaWebkitWatcher *watcher = [[ForcaWebkitWatcher alloc] init];
+      watcher.sink = sink;
+      watcher.view = view;
+      view.navigationDelegate = watcher;
+      view.UIDelegate = watcher;
+      for (NSString *path in watchedKeys()) {
+        [view addObserver:watcher forKeyPath:path options:NSKeyValueObservingOptionNew context:NULL];
+      }
+      watchers = watchers ?: [NSMutableDictionary dictionary];
+      watchers[@(viewId)] = watcher;
+    }
+  }
   napi_create_int64(env, viewId, &result);
   return result;
 }
@@ -186,6 +326,95 @@ static napi_value evaluate(napi_env env, napi_callback_info info) {
   return boolValue(env, true);
 }
 
+// go(id, "back" | "forward" | "reload" | "stop")
+static napi_value go(napi_env env, napi_callback_info info) {
+  size_t argc = 2;
+  napi_value argv[2];
+  if (napi_get_cb_info(env, info, &argc, argv, NULL, NULL) != napi_ok || argc < 2) {
+    return boolValue(env, false);
+  }
+  WKWebView *view = readView(env, argv[0]);
+  NSString *action = readString(env, argv[1]);
+  if (!view || !action) {
+    return boolValue(env, false);
+  }
+  if ([action isEqualToString:@"back"]) {
+    [view goBack];
+  } else if ([action isEqualToString:@"forward"]) {
+    [view goForward];
+  } else if ([action isEqualToString:@"reload"]) {
+    [view reload];
+  } else if ([action isEqualToString:@"stop"]) {
+    [view stopLoading];
+  } else {
+    return boolValue(env, false);
+  }
+  return boolValue(env, true);
+}
+
+// setHidden(id, hidden): a hidden view keeps its page (and its sound) but draws nothing.
+static napi_value setHidden(napi_env env, napi_callback_info info) {
+  size_t argc = 2;
+  napi_value argv[2];
+  bool hidden = false;
+  if (napi_get_cb_info(env, info, &argc, argv, NULL, NULL) != napi_ok || argc < 2 ||
+      napi_get_value_bool(env, argv[1], &hidden) != napi_ok) {
+    return boolValue(env, false);
+  }
+  WKWebView *view = readView(env, argv[0]);
+  if (!view) {
+    return boolValue(env, false);
+  }
+  view.hidden = hidden;
+  return boolValue(env, true);
+}
+
+// focus(id): gives the page the keyboard.
+static napi_value focus(napi_env env, napi_callback_info info) {
+  size_t argc = 1;
+  napi_value argv[1];
+  if (napi_get_cb_info(env, info, &argc, argv, NULL, NULL) != napi_ok || argc < 1) {
+    return boolValue(env, false);
+  }
+  WKWebView *view = readView(env, argv[0]);
+  if (!view || !view.window) {
+    return boolValue(env, false);
+  }
+  return boolValue(env, [view.window makeFirstResponder:view]);
+}
+
+// snapshot(id, callback(dataUrl)): the view's picture as a PNG data URL, or "" when it fails.
+static napi_value snapshot(napi_env env, napi_callback_info info) {
+  size_t argc = 2;
+  napi_value argv[2];
+  if (napi_get_cb_info(env, info, &argc, argv, NULL, NULL) != napi_ok || argc < 2) {
+    return boolValue(env, false);
+  }
+  WKWebView *view = readView(env, argv[0]);
+  napi_value name;
+  napi_create_string_utf8(env, "forcaWebkitSnapshot", NAPI_AUTO_LENGTH, &name);
+  napi_threadsafe_function done;
+  if (!view || napi_create_threadsafe_function(env, argv[1], NULL, name, 0, 1, NULL, NULL, NULL,
+                                               callWithResult, &done) != napi_ok) {
+    return boolValue(env, false);
+  }
+  [view takeSnapshotWithConfiguration:nil
+                    completionHandler:^(NSImage *image, NSError *error) {
+                      NSString *text = @"";
+                      CGImageRef cg = image ? [image CGImageForProposedRect:NULL context:nil hints:nil] : NULL;
+                      if (cg) {
+                        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithCGImage:cg];
+                        NSData *png = [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+                        text = [@"data:image/png;base64,"
+                            stringByAppendingString:[png base64EncodedStringWithOptions:0]];
+                      }
+                      napi_call_threadsafe_function(done, (__bridge_retained void *)text,
+                                                    napi_tsfn_blocking);
+                      napi_release_threadsafe_function(done, napi_tsfn_release);
+                    }];
+  return boolValue(env, true);
+}
+
 // destroy(id)
 static napi_value destroy(napi_env env, napi_callback_info info) {
   size_t argc = 1;
@@ -197,9 +426,11 @@ static napi_value destroy(napi_env env, napi_callback_info info) {
   if (!view) {
     return boolValue(env, false);
   }
-  [view removeFromSuperview];
   int64_t viewId = 0;
   napi_get_value_int64(env, argv[0], &viewId);
+  stopWatching(@(viewId));
+  [view stopLoading];
+  [view removeFromSuperview];
   [views removeObjectForKey:@(viewId)];
   return boolValue(env, true);
 }
@@ -210,9 +441,13 @@ static napi_value init(napi_env env, napi_value exports) {
       {"setFrame", NULL, setFrame, NULL, NULL, NULL, napi_default, NULL},
       {"load", NULL, load, NULL, NULL, NULL, napi_default, NULL},
       {"evaluate", NULL, evaluate, NULL, NULL, NULL, napi_default, NULL},
+      {"go", NULL, go, NULL, NULL, NULL, napi_default, NULL},
+      {"setHidden", NULL, setHidden, NULL, NULL, NULL, napi_default, NULL},
+      {"focus", NULL, focus, NULL, NULL, NULL, napi_default, NULL},
+      {"snapshot", NULL, snapshot, NULL, NULL, NULL, napi_default, NULL},
       {"destroy", NULL, destroy, NULL, NULL, NULL, napi_default, NULL},
   };
-  napi_define_properties(env, exports, 5, properties);
+  napi_define_properties(env, exports, 9, properties);
   return exports;
 }
 

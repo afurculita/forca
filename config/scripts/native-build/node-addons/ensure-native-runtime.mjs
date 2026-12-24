@@ -72,6 +72,8 @@ if (runtime === 'node') {
     ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'orca_history_swipe.node')
     // Forca fork: moves Chromium's video window for the mini player (fleet/plans/media-player.md).
     ensureMacNativeAddon('macos-floating-window', 'floating-window.m', 'forca_floating_window.node')
+    // Forca fork: WebKit tabs for streaming sites (fleet/plans/essential-sites.md, step 9).
+    ensureMacNativeAddon('macos-webkit-view', 'webkit-view.m', 'forca_webkit_view.node')
   }
 } else {
   console.error(

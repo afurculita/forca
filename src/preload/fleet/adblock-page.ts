@@ -11,6 +11,7 @@ import {
 import { parseAdblockProceduralRules } from '../../shared/fleet/adblock/adblock-procedural'
 import { createAdblockProceduralRunner } from './adblock-procedural-run'
 import { startSiteThemePage } from './site-theme-page'
+import { startDrmWatch } from './drm-watch-page'
 
 const {
   ipcRenderer,
@@ -154,3 +155,4 @@ function start(): void {
 
 start()
 startSiteThemePage(ipcRenderer, webFrame)
+startDrmWatch(ipcRenderer, webFrame)

@@ -39,6 +39,7 @@ import {
 } from '@/lib/browser/agent-activity/browser-agent-activity-state'
 import { registerBrowserPasskeyRequestIpcBridge } from '@/components/browser-pane/assemble-chrome/feedback/browser-passkey-request-state'
 import { registerBrowserSignInImportOfferIpcBridge } from '@/components/browser-pane/assemble-chrome/feedback/browser-sign-in-import-offer-state'
+import { isWebkitPage } from '@/fleet/webkit/webkit-tab-store'
 
 /** One automation-visibility lease per page while main reports it held; repeats are ignored. */
 function createMainOwnedPaintHolds(): {
@@ -157,6 +158,10 @@ export function registerBrowserStateIpcBridge(unsubs: (() => void)[]): void {
   }
   unsubs.push(
     window.api.browser.onNavigationUpdate(({ browserPageId, url, title }) => {
+      // Forca fork: a WebKit tab's address comes from WebKit (fleet/plans/essential-sites.md, step 9).
+      if (isWebkitPage(browserPageId)) {
+        return
+      }
       const store = useAppStore.getState()
       // The redacted live registry must precede the raw persisted store update.
       rememberLiveBrowserUrl(browserPageId, redactKagiSessionToken(url))

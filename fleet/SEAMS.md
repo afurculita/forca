@@ -857,6 +857,28 @@ browser-tab session. Our code is in `src/main/fleet/adblock/`, `src/preload/flee
 | `src/renderer/src/components/browser-pane/assemble-chrome/context-menu/browser-page-context-menu-items.tsx` | Copy Link Address is `item(label, () => void copyCleanLink(linkUrl))` in place of upstream's `copyItem(label, linkUrl)` (tracking parameters removed), plus its import                                  | Re-add it; without it copied links keep utm_source and the like                                   |
 | `config/electron-builder.config.cjs`                                                                        | `createAdblockEngineResources(platform)` in the Mac and Linux `extraResources` (only that platform's `adblock.node`, to `Resources/fleet/adblock`), and `'!resources/fleet/adblock{,/**/*}'` in `files` | Re-add both; without them every build carries both engines inside app.asar and the app finds none |
 
+## Streaming sites in WebKit (fleet/plans/essential-sites.md, step 9)
+
+Netflix, Disney+, Max, Prime Video, Spotify and Apple Music, and any site whose page asks for
+Widevine or PlayReady, play in Apple's WebKit view, which has FairPlay. The view is a native
+add-on (`native/macos-webkit-view`) placed over the tab; the tab's Chromium guest stays on a blank
+page meanwhile. Our code is in `src/main/fleet/webkit/`, `src/preload/fleet/drm-watch-page.ts`,
+`src/preload/fleet/fleet-webkit-api.ts`, `src/renderer/src/fleet/webkit/` and
+`src/shared/fleet/webkit/`. Mac only; elsewhere every hook is a no-op.
+
+| Upstream file                                                                                          | Our change                                                                                              |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/browser-pane/navigate/use-browser-page-webview-url-sync.ts`               | `isWebkitPage(browserTabId)` in the first early return, so a WebKit tab's guest is not sent its address |
+| `src/renderer/src/components/browser-pane/host-guest/lifecycle/bind-browser-page-webview-listeners.ts` | `isWebkitPage(browserTabId)` in the guest-metadata callback's early return                              |
+| `src/renderer/src/hooks/ipc-events/browser/browser-state-ipc-bridge.ts`                                | `if (isWebkitPage(browserPageId)) return` in `onNavigationUpdate`                                       |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-toolbar.tsx`                    | `webkitGo()` first in goBack, goForward and reload; `<WebkitPill>` after `<AdblockShieldButton>`        |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-viewport-overlays.tsx`          | `<WebkitTabController>` after `<ForcaPageInTab>`                                                        |
+| `src/renderer/src/components/settings/page/settings-interface-primary-section-renderers.tsx`           | `<WebkitSitesSetting />` after `<AdblockSetting />`                                                     |
+| `src/shared/settings/global-settings-base.ts`                                                          | optional `webkitSites?: WebkitSiteRules`                                                                |
+| `config/build-plugins/main-chunk-classification-rules.ts`                                              | `src/main/fleet/webkit/` and `src/shared/fleet/webkit/` in the browser paths                            |
+| `config/scripts/native-build/node-addons/ensure-native-runtime.mjs`                                    | `ensureMacNativeAddon('macos-webkit-view', …)`                                                          |
+| `config/electron-builder.config.cjs`                                                                   | builds and signs `forca_webkit_view.node` in the Mac afterPack                                          |
+
 ## Lighthouse (LOCAL-280)
 
 Lighthouse runs in its own Electron utility process (`src/main/fleet/lighthouse/`), which starts a

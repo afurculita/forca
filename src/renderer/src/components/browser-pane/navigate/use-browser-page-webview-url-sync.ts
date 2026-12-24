@@ -14,6 +14,7 @@ import {
   applyBrowserPageViewportLayout,
   syncBrowserPageChromeInset
 } from '@/lib/browser/guest/browser-page-viewport'
+import { isWebkitPage } from '@/fleet/webkit/webkit-tab-store'
 
 export function useBrowserPageWebviewUrlSync({
   browserTabId,
@@ -66,7 +67,8 @@ export function useBrowserPageWebviewUrlSync({
 
   useEffect(() => {
     const webview = webviewRef.current
-    if (!webview || webview.dataset.orcaAttachPending) {
+    // Forca fork: a WebKit tab's Chromium guest stays parked (fleet/plans/essential-sites.md, step 9).
+    if (!webview || webview.dataset.orcaAttachPending || isWebkitPage(browserTabId)) {
       return
     }
     const page = useAppStore

@@ -55,6 +55,8 @@ import type {
   BrowserChromeElementTools,
   BrowserChromeNoteActions
 } from './toolbar/browser-annotate-tool-button'
+import { WebkitPill } from '@/fleet/webkit/WebkitPill'
+import { webkitGo } from '@/fleet/webkit/webkit-tab-store'
 
 /** Binds the shared browser chrome to a browsing page: an editable address bar and session tools. */
 export function BrowserPageToolbar({
@@ -168,6 +170,9 @@ export function BrowserPageToolbar({
         canGoForward: canGoForward || Boolean(convertedTo),
         // Guest replacement loses history; Back/Forward cross the conversion once guest history runs out.
         goBack: () => {
+          if (webkitGo(browserPageId, 'back')) {
+            return
+          }
           if (canGoBack) {
             issueBrowserGuestNavigation(webviewRef.current, (webview) => webview.goBack())
             return
@@ -177,6 +182,9 @@ export function BrowserPageToolbar({
           }
         },
         goForward: () => {
+          if (webkitGo(browserPageId, 'forward')) {
+            return
+          }
           if (canGoForward) {
             issueBrowserGuestNavigation(webviewRef.current, (webview) => webview.goForward())
             return
@@ -185,7 +193,7 @@ export function BrowserPageToolbar({
             advanceAcrossBrowserPageConversion(browserPageId, convertedTo)
           }
         },
-        reload: () => runReloadTrigger('button'),
+        reload: () => webkitGo(browserPageId, 'reload') || runReloadTrigger('button'),
         navigate: navigateToUrl,
         webviewRef,
         focusPage: () => requestBrowserFocus({ pageId: browserPageId, target: 'webview' })
@@ -246,6 +254,8 @@ export function BrowserPageToolbar({
               ) : null}
               {/* Forca fork: the ad blocker's shield, the reading view's book (▶︎ on videos), then ✦ Ask about this page. */}
               <AdblockShieldButton browserPageId={browserPageId} url={currentBrowserUrl} />
+              {/* Forca fork: WebKit tabs show a "Safari" pill (fleet/plans/essential-sites.md, step 9). */}
+              <WebkitPill browserPageId={browserPageId} />
               <PageReadButton browserPageId={browserPageId} workspaceId={workspaceId} />
               <TabChatAddressButton worktreeId={worktreeId} browserTabId={workspaceId} />
             </>

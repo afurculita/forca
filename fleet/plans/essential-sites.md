@@ -481,6 +481,30 @@ mockup: `webkit-mockups/index.html`.
 **Steps.** 9a proof above; 9b the addon and tab chrome; 9c the fixed list and per-site rules;
 9d automatic switch; 9e Settings list and "Open in Chromium".
 
+**9b–9e built (2026-12-24).** Picks: 1 B (the first move shows a toast in the corner, not a note
+in the tab), 2 A (a "Safari" pill in the address bar), 3 A (the fixed list plus automatic moves,
+listed in Settings › Browser › Streaming sites).
+
+- Main (`src/main/fleet/webkit/webkit-tabs.ts`) makes one WebKit view per tab, sends its state
+  (address, title, loading, back and forward) to the window, and parks the tab's Chromium guest on
+  `about:blank` while the tab is in WebKit (on start and on the guest's first commit, since a guest
+  is linked to its tab only after it starts). A `window.open` from WebKit opens a Forca tab.
+- The renderer (`src/renderer/src/fleet/webkit/`) moves a tab in when its address is a WebKit
+  site, feeds WebKit's state to the address bar, title and back/forward, and sends address-bar
+  navigations to WebKit (or back to Chromium for other sites). The view hides under Forca menus
+  and popovers and shows its last picture; toasts only trim its top or bottom edge.
+- `src/preload/fleet/drm-watch-page.ts` wraps `requestMediaKeySystemAccess` in the top frame; a
+  refused Widevine or PlayReady call moves the site, at most once per tab. The essential sites
+  and free video sites (Twitch, Vimeo and others) that probe for Widevine never move.
+- One WebKit sign-in store for all tabs, not one per browser profile yet.
+
+Checked in the live app with hidden tabs: Netflix moves to WebKit, the pill shows, the address bar
+and title come from WebKit (it followed Netflix's redirect), and the Chromium guest stays blank.
+Shaka Player's support page asked for Widevine, moved by itself with the toast, and "Open in
+Chromium" brought it back. The add-on's snapshot works. Not checked: the view on screen (position,
+the picture under a menu, playback in a real tab), keyboard shortcuts and fullscreen while the
+WebKit view has the keyboard, and agents trying a WebKit tab (no notice yet).
+
 ## Risks for WebKit
 
 - Sign in twice (once per engine). Said once, plainly, on first move.

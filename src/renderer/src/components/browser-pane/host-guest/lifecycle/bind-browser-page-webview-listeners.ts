@@ -25,6 +25,7 @@ import {
 } from '@/lib/browser/guest/browser-page-deferred-attach'
 import { createBrowserPageWebviewLoadingHandlers } from './browser-page-webview-loading-handlers'
 import { createBrowserPageWebviewNavigationHandlers } from './browser-page-webview-navigation-handlers'
+import { isWebkitPage } from '@/fleet/webkit/webkit-tab-store'
 import { createPendingHistoryVisit } from './browser-page-pending-history-visit'
 
 export function bindBrowserPageWebviewListeners({
@@ -186,7 +187,8 @@ export function bindBrowserPageWebviewListeners({
       .browserPagesByWorkspace[workspaceId]?.find((page) => page.id === browserTabId)
   const pendingVisit = createPendingHistoryVisit()
   const unsubscribeMetadata = subscribeBrowserGuestMetadata(browserTabId, webview, (metadata) => {
-    if (!metadata || metadata.kind === 'retired') {
+    // Forca fork: a WebKit tab's state comes from WebKit (fleet/plans/essential-sites.md, step 9).
+    if (!metadata || metadata.kind === 'retired' || isWebkitPage(browserTabId)) {
       pendingVisit.forgetGuest()
       return
     }

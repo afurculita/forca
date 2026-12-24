@@ -4,6 +4,7 @@ import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
 import { fleetFocusApi } from './fleet-focus-api'
 import { fleetCallsApi } from './fleet-calls-api'
 import { fleetMiniPlayerApi } from './fleet-mini-player-api'
+import { fleetWebkitApi } from './fleet-webkit-api'
 import { CHAT_EXPORT_CHANNELS } from '../../shared/fleet/chat-export/chat-export-types'
 import { CHAT_NAMING_CHANNELS } from '../../shared/fleet/chat-naming/chat-naming-style'
 import {
@@ -211,6 +212,7 @@ export const fleetApi: FleetApi = {
   focus: fleetFocusApi,
   calls: fleetCallsApi,
   miniPlayer: fleetMiniPlayerApi,
+  webkit: fleetWebkitApi,
   agentWheel: {
     set: (browserPageId, held) =>
       ipcRenderer.invoke(FLEET_AGENT_WHEEL_CHANNELS.set, browserPageId, held)
