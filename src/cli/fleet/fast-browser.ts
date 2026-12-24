@@ -58,10 +58,8 @@ async function runBrowserCommand(argv: string[], cwd: string): Promise<void> {
       dropForeignTerminalHandle(process.env)
     }
     enforceBrowseLock(parsed.commandPath, parsed.flags)
-    refuseConflictingSessionCallerFlags(
-      findCommandSpec(FAST_BROWSER_SPECS, parsed.commandPath),
-      parsed.flags
-    )
+    const spec = findCommandSpec(FAST_BROWSER_SPECS, parsed.commandPath)
+    refuseConflictingSessionCallerFlags(spec, parsed.flags)
     const client = new RuntimeClient(
       undefined,
       undefined,
@@ -70,7 +68,8 @@ async function runBrowserCommand(argv: string[], cwd: string): Promise<void> {
       resolveOrchestrationCliExecutable(),
       argv
     )
-    await FAST_BROWSER_HANDLERS[parsed.commandPath.join(' ')]({
+    // A retired path (`orca click`) runs its current command's handler.
+    await FAST_BROWSER_HANDLERS[(spec?.path ?? parsed.commandPath).join(' ')]({
       flags: parsed.flags,
       client,
       cwd,
