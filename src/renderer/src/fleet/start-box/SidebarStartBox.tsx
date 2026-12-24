@@ -20,6 +20,8 @@ export function SidebarStartBox(): React.JSX.Element {
   const open = useStartBox((state) => state.groupId !== null)
   const ownList = useStartBox((state) => state.ownList)
   const alt = useStartBox(startBoxNewRoom)
+  // The ⌃ hint hides only while ⌥ is held, not for the plain box's own new room.
+  const altHeld = useStartBox((state) => state.alt)
   const inChild = useStartBoxChild((state) => state.inChild) && open
   // With the command box, its card covers the box and shows "in a child" and its × itself.
   const cardShowsChild = useCommandBoxFlag((state) => state.on) && ownList
@@ -70,7 +72,7 @@ export function SidebarStartBox(): React.JSX.Element {
             {where ?? t('fleet.startBox.placeholder', 'Start a task, open a URL or file…')}
           </span>
           {inChild ? <span className="w-4 shrink-0" /> : null}
-          {where && !alt && !inChild ? (
+          {where && !altHeld && !inChild ? (
             <span
               className="shrink-0 text-[11px] text-muted-foreground"
               title={t(
