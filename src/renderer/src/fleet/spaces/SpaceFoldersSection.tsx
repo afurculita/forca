@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { useFoundWorktree, type SpaceInfo } from './space-data'
 import { workspaceOrder, type SpaceWorkspace } from './space-workspaces'

@@ -1,6 +1,6 @@
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { translateSearchKeyword } from '@/fleet/settings-search/translate-search-keyword'
 
 const keywords = () => [
   ...translateSearchKeyword('settings.memory.keywordMemory', 'memory'),

@@ -1,5 +1,6 @@
 // Forca fork: calls the `fleetSessionRecap.*` runtime methods on the chat's host (local or remote).
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   SessionRecapCatchUp,
@@ -16,7 +17,7 @@ const AI = { timeoutMs: 90_000 }
 
 export function sessionRecapClient(target: RuntimeClientTarget) {
   const call = <T>(method: string, params?: unknown, options = QUICK) =>
-    callRuntimeRpc<T>(target, `fleetSessionRecap.${method}`, params, options)
+    callRuntimeRpc<T>(target, `fleetSessionRecap.${method}` as RpcMethodName, params, options)
   return {
     get: (sessionId: string) => call<SessionRecapRecord>('get', { sessionId }),
     saveFacts: (sessionId: string, facts: SessionRecapFacts) =>

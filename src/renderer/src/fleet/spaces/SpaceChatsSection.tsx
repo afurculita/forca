@@ -8,7 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { isWaitingForYou, type SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
 import type { ChatFilterKind } from './space-chat-filter'

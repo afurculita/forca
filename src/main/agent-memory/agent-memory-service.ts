@@ -6,11 +6,11 @@ import type { BotMemoryKind } from '../../shared/bot-memory-line-kinds'
 import {
   addBotMemoryFact,
   applyBotMemoryChange,
+  editBotMemoryFact,
   type BotMemoryChange,
   type BotMemoryFact,
   botMemoryChange,
   botMemoryDate,
-  forgetBotMemoryFact,
   tagBotMemoryChanges
 } from '../../shared/bot-memory-lines'
 import {
@@ -166,7 +166,7 @@ export function createAgentMemoryService(deps: {
       | ({ status: 'refused' } & AgentMemoryFactRefusal)
       | { status: 'saved'; change: BotMemoryChange }
     const made = await files.update<Made>(memoryPath(scope), AGENT_MEMORY_SEED, (before) => {
-      const base = replacing ? forgetBotMemoryFact(before, replacing) : before
+      const base = replacing ? editBotMemoryFact(before, replacing, '') : before
       const refusal = refuseAgentMemoryFact(base, fact)
       if (refusal) {
         return { text: before, result: { status: 'refused', ...refusal } }
@@ -217,7 +217,7 @@ export function createAgentMemoryService(deps: {
       }
       const { scope, fact } = found
       const change = await files.update(memoryPath(scope), AGENT_MEMORY_SEED, (before) => {
-        const after = forgetBotMemoryFact(before, fact)
+        const after = editBotMemoryFact(before, fact, '')
         return { text: after, result: botMemoryChange(before, after) }
       })
       const historyId = await history.record(scope, input.caller, change)

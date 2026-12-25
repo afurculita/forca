@@ -2,7 +2,7 @@
 // sidebar's list: a child often lives in another space, so its parent's list is not on screen
 // (fleet/plans/child-workspaces.md, steps 4 and 5).
 import { useCallback, useMemo } from 'react'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { useLineage } from './SpaceLineageSection'
 import { useSpaceRows } from './space-data'
 import { useChildStatuses } from './use-child-statuses'

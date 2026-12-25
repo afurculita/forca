@@ -1,6 +1,7 @@
 // Forca fork: one host's agent rules for all projects or one project, read and changed over RPC.
 import { useCallback, useEffect, useState } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { translate } from '@/i18n/i18n'
@@ -98,7 +99,7 @@ export function useAgentRules(source: AgentRulesSource | null) {
       setSaving(true)
       return callRuntimeRpc<R>(
         runtimeTargetForOwnerEnvironment(environmentId),
-        method,
+        method as RpcMethodName,
         { ...params(repo), ...extra },
         { timeoutMs: TIMEOUT_MS }
       )

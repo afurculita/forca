@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import type { SpaceId } from '../../spaces/spaces-model'
 import { useSpaceWorkspaces } from '../../spaces/space-data'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'

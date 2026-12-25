@@ -5,7 +5,6 @@ import { resolveBrowserSourceUnifiedTab } from '../workspace/browser-workspace-s
 import type { BrowserLinkPlacement } from '../navigation/visible-browser-link-target'
 import { queueBrowserPageInitialReferrer } from '../navigation/browser-page-initial-referrer'
 import { requestBrowserFocus } from '@/lib/browser/navigation/browser-focus'
-import { inheritFleetChatOwner } from '@/fleet/chat-rooms/tab-owner-inherit'
 import { placePageOpenedFromPage } from '@/fleet/chat-rooms/room-placement'
 
 export function openUrlInTabBesideBrowserPage(args: {

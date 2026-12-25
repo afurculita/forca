@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { PageIcon } from './PageIcon'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import type { SpaceId } from '../../spaces/spaces-model'
 import { useSpaceWorkspaces } from '../../spaces/space-data'
 import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'

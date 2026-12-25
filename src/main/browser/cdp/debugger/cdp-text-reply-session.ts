@@ -4,7 +4,7 @@
 // `Target.receivedMessageFromTarget`, whose message is a string: 38 ms, and the proxy passes the
 // text on unparsed (fleet/plans/fast-browser-actions.md).
 import type { WebContents } from 'electron'
-import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../../../shared/validation/plain-record'
 
 /** A reply's `result` as the JSON text Chromium wrote. */
 export class CdpResultText {

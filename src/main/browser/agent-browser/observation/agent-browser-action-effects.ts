@@ -13,7 +13,6 @@ import { ellipsizeCodeUnits } from '../../../../shared/text/surrogate-safe-text-
 import { applyActionAuthEffects, type BrowserAuthNoticeProfile } from './browser-auth-notice'
 import { waitForDomQuiet } from './agent-browser-dom-quiet'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
-import { watchQuiet, type QuietWatch } from './agent-browser-request-watch'
 import { watchQuiet, type QuietWatch, type QuietWatchHooks } from './agent-browser-request-watch'
 
 // Settle like ChatGPT's browser: wait for a started navigation, then for a short DOM-quiet window.

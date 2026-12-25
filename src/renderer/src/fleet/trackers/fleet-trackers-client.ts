@@ -1,5 +1,6 @@
 // Forca fork: calls the `fleetTrackers.*` runtime methods on a chosen host (local or remote).
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   CustomTrackerConfig,
@@ -44,7 +45,7 @@ const AI = { timeoutMs: 90_000 }
 
 export function fleetTrackersClient(target: RuntimeClientTarget) {
   const call = <T>(method: string, params?: unknown) =>
-    callRuntimeRpc<T>(target, `fleetTrackers.${method}`, params, SLOW)
+    callRuntimeRpc<T>(target, `fleetTrackers.${method}` as RpcMethodName, params, SLOW)
   return {
     target,
     status: () => call<TrackerStatus[]>('status'),

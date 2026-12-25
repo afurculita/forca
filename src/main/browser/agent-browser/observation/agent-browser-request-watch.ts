@@ -2,7 +2,7 @@
 // show what the request brought back and agents stop sleeping after every click
 // (fleet/plans/fast-browser-actions.md).
 import type { WebContents } from 'electron'
-import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../../../shared/validation/plain-record'
 import { changeProbe } from './agent-browser-page-change-probe'
 import type { AxTreePrefetch } from '../../cdp/debugger/cdp-ax-tree-read'
 

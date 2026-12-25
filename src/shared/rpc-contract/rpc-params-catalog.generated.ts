@@ -480,6 +480,10 @@ import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-
 import { ChatMoveCheckParams } from './chat-move/chat-move-check'
 import { ChatMoveTransferParams } from './chat-move/chat-move-transfer'
 import {
+  ClaudePermissionRulesChange,
+  ClaudePermissionRulesTarget
+} from './claude/claude-permission-rules-params'
+import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
   ClientEventsUnsubscribeParams
@@ -2045,6 +2049,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.zoom': PageZoom,
   'chatMove.check': ChatMoveCheckParams,
   'chatMove.transfer': ChatMoveTransferParams,
+  'claudePermissionRules.change': ClaudePermissionRulesChange,
+  'claudePermissionRules.read': ClaudePermissionRulesTarget,
   'clientWrite.answer': ClientWriteAnswer,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,

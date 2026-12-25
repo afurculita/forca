@@ -13,7 +13,7 @@ export function forcaSectionVisibility<T extends SectionVisibility>(
   visible: T,
   settings: Pick<GlobalSettings, 'experimentalAppRail' | 'appRailAutoHide'> | null
 ): T {
-  return { ...visible, bots: visible.bots && !isAppRailOn({ settings }) }
+  return { ...visible, bots: visible.bots && !isAppRailOn({ settings, appRailIntroStage: null }) }
 }
 
 /** Spaces mode, read as a hook so the React compiler re-renders the reader when it flips. */

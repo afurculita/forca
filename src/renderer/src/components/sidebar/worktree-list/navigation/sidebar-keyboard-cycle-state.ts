@@ -41,7 +41,7 @@ export function selectSidebarBotsShown(
     !isSecondaryAppWindow() &&
     !selectSidebarShowingAgents(state) &&
     sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots &&
-    !isAppRailOn(state)
+    !isAppRailOn({ settings: state.settings, appRailIntroStage: state.appRailIntroStage ?? null })
   )
 }
 

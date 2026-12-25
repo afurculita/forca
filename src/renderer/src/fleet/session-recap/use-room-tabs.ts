@@ -2,7 +2,7 @@
 // card (RoomStats) and the sidebar row's glance (RoomRowGlance) both read it.
 import { useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { useChatTabForPane } from '../chat-rooms/ChatRoomTree'
 import { roomTabSection, type RoomTabSection } from '../chat-rooms/chat-room-model'

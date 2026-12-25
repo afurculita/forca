@@ -1,6 +1,6 @@
 // Forca fork: works out who needs you, for the menu bar menu (src/main/fleet/tray/).
 import type { AppState } from '@/store/types'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import {
   dashboardRowBucketProjection,
   readAgentRowTurnRecords

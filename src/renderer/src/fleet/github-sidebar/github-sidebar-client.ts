@@ -22,7 +22,7 @@ export function readRunStatus(
   repo: GitHubSidebarRepo,
   wake = false
 ): Promise<GitHubRepoResult<{ status: GitHubRepoRunStatus; runs: GitHubRepoRun[] }>> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitHubRepoResult<{ status: GitHubRepoRunStatus; runs: GitHubRepoRun[] }>>(
     repo.target,
     'fleetGitHub.runStatus',
     { repo: repo.repoId, wakeWslDistro: wake },
@@ -35,7 +35,7 @@ export function readSection(
   section: GitHubRepoSection,
   wake = false
 ): Promise<GitHubRepoResult<{ data: GitHubRepoSectionData }>> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitHubRepoResult<{ data: GitHubRepoSectionData }>>(
     repo.target,
     'fleetGitHub.repoSection',
     { repo: repo.repoId, section, wakeWslDistro: wake },
@@ -47,7 +47,7 @@ export function cancelRun(
   repo: GitHubSidebarRepo,
   runId: number
 ): Promise<GitHubRepoResult<object>> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitHubRepoResult<object>>(
     repo.target,
     'fleetGitHub.cancelRun',
     { repo: repo.repoId, runId },
@@ -60,7 +60,7 @@ export function rerunRun(
   runId: number,
   failedOnly: boolean
 ): Promise<GitHubRepoResult<object>> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitHubRepoResult<object>>(
     repo.target,
     'fleetGitHub.rerunRun',
     { repo: repo.repoId, runId, failedOnly },
@@ -74,7 +74,7 @@ export function readFailureContext(
   runId: number,
   withLogs: boolean
 ): Promise<GitHubRepoResult<{ context: GitHubRunFailureContext }>> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitHubRepoResult<{ context: GitHubRunFailureContext }>>(
     repo.target,
     'fleetGitHub.runFailureContext',
     { repo: repo.repoId, runId, withLogs },

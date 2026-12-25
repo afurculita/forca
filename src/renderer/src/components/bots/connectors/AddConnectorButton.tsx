@@ -4,6 +4,8 @@ import { LazyAddConnectorDialog } from '../create/lazy-bot-dialogs'
 import { useConnectorSetup } from './ConnectorSetupDialogs'
 import { takeConnectorSetup, useConnectorSetupWaiting } from './connector-setup-handoff'
 import type { Bot } from '#shared/bot-types'
+// Forca fork: a Settings tab counts as Settings shown.
+import { useInsideSettingsTab } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
 /** Add a connector: `trigger` opens the connector list, and a pick continues in its setup dialog. */
 export function AddConnectorButton({

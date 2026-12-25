@@ -9,6 +9,8 @@ import type { Bot } from '#shared/bot-types'
 import { createListenerSet } from '#shared/collections/listener-set'
 import type { BotConnectorId } from './AddConnectorDialog'
 import { openBotConnectorsTab } from '@/lib/bots/settings/bot-settings-open'
+// Forca fork: a Settings tab counts as Settings shown.
+import { isSettingsShown } from '@/fleet/forca-url/page-tab/settings-shown'
 
 const pending = new Map<string, BotConnectorId>()
 const listeners = createListenerSet()

@@ -3,7 +3,7 @@ import { useAppStore } from '@/store/index'
 import {
   RENAME_TERMINAL_TAB_EVENT,
   type RenameTerminalTabDetail
-} from '@/components/tab-bar/terminal-tabs/terminal-tab-rename-request'
+} from '@/lib/workspace/tabs/terminal-tab-rename-request'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
 /**

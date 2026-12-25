@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { SearchableSetting } from '@/components/settings/section-layout/SearchableSetting'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { AgentNetworkSetting } from './AgentNetworkSetting'
@@ -57,7 +58,7 @@ export function AgentSandboxSetting({
     setError(null)
     void callRuntimeRpc<SandboxState>(
       runtimeTargetForOwnerEnvironment(environmentId),
-      method,
+      method as RpcMethodName,
       params,
       { timeoutMs: TIMEOUT_MS }
     )

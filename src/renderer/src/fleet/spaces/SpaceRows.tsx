@@ -4,7 +4,7 @@ import { getStructuredAgentSessionTabsByPaneKey } from '@/components/native-chat
 import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
 import '../browser/sidebar-tabs/active-glass.css'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
 import { bringChatOutOfRoomSide } from '../chat-rooms/room-show'
 import { ChatRoomRootRow } from '../chat-rooms/ChatRoomRootRow'

@@ -106,7 +106,7 @@ export class AgentPageActionEffects {
       // to the lane's rule that page reads do not stack.
       prefetchRead: () => {
         const session = sessions.get(sessionName)
-        const guest = session?.initialized ? pages.getWebContents(session.webContentsId) : null
+        const guest = session ? pages.getWebContents(session.webContentsId) : null
         return guest && isPageReadLaneClear(browserPageId) ? prefetchAxTree(guest) : undefined
       },
       // Forca fork: keeps a hidden page drawing while an action runs (agent-browser-request-watch.ts).

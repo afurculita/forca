@@ -21,7 +21,6 @@ import { tabGroupBodyAnchorName } from '../../tab-group/retained-pane/tab-group-
 import { useTabGroupOverlayFrame } from '../../tab-group/retained-pane/use-tab-group-overlay-frame'
 import { PaneCard } from '../../tab-group/panel/PaneCard'
 import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
-import { isSpaceSidePaneWorktree } from '@/fleet/browser/space-tabs/space-tabs'
 import {
   isClientHostedBrowserRowSelectionLive,
   useClientHostedBrowserRowSelection,

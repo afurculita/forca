@@ -5,7 +5,7 @@
 import type React from 'react'
 import { FileText, GitCompare, Globe, SquareTerminal, type LucideIcon } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import {
   formatCpu,

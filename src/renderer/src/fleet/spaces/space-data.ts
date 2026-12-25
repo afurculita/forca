@@ -4,7 +4,7 @@ import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { shallow } from '@/store/shallow'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
 import {
   selectFolderWorkspaces,

@@ -23,19 +23,15 @@ export function getClaudePermissionRulesDescription(t: Translate = translate): s
 export function getClaudePermissionRulesSearchKeywords(t?: Translate): string[] {
   return searchKeywords(
     [
-      { key: 'settings.agents.claudeRules.search.claude', fallback: 'claude' },
-      { key: 'auto.components.settings.agents.search.permission', fallback: 'permission' },
-      { key: 'auto.components.settings.agents.search.permissions', fallback: 'permissions' },
-      { key: 'settings.agents.claudeRules.search.rules', fallback: 'rules' },
-      { key: 'settings.agents.claudeRules.search.allow', fallback: 'allow' },
-      { key: 'settings.agents.claudeRules.search.ask', fallback: 'ask' },
-      { key: 'settings.agents.claudeRules.search.deny', fallback: 'deny' },
-      { key: 'settings.agents.claudeRules.search.allowlist', fallback: 'allowlist' },
-      {
-        key: 'settings.agents.claudeRules.search.settingsJson',
-        fallback: 'settings.json',
-        englishOnly: true
-      }
+      ['settings.agents.claudeRules.search.claude', 'claude'],
+      ['auto.components.settings.agents.search.permission', 'permission'],
+      ['auto.components.settings.agents.search.permissions', 'permissions'],
+      ['settings.agents.claudeRules.search.rules', 'rules'],
+      ['settings.agents.claudeRules.search.allow', 'allow'],
+      ['settings.agents.claudeRules.search.ask', 'ask'],
+      ['settings.agents.claudeRules.search.deny', 'deny'],
+      ['settings.agents.claudeRules.search.allowlist', 'allowlist'],
+      ['settings.agents.claudeRules.search.settingsJson', 'settings.json', { englishOnly: true }]
     ],
     t
   )

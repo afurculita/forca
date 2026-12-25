@@ -3,7 +3,7 @@
 import { toast } from 'sonner'
 import type { AppState } from '@/store/types'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import { selectWorktreeCardReviewState } from '@/components/sidebar/workspace-card/review/worktree-card-review-resolution'
+import { selectWorktreeCardReviewState } from '@/fleet/review/worktree-card-review-state'
 import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
 import type { WorkspaceAttachment, Worktree } from '../../../../../shared/worktree/types'
 import {

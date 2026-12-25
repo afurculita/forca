@@ -1,5 +1,6 @@
 // Forca fork: calls the `fleetCalls.*` runtime methods on this Mac (fleet/plans/calls.md).
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { CallMeta, CallState, CallTranscript } from '../../../../shared/fleet/calls/call-types'
 import type { CallsConfig } from '../../../../shared/fleet/calls/calls-config'
 import type { CallExtract, CallItemReview } from '../../../../shared/fleet/calls/call-items'
@@ -11,7 +12,9 @@ import type {
 } from '../../../../shared/fleet/calls/call-find-types'
 
 const call = <T>(method: string, params?: unknown, timeoutMs = 30_000) =>
-  callRuntimeRpc<T>({ kind: 'local' }, `fleetCalls.${method}`, params, { timeoutMs })
+  callRuntimeRpc<T>({ kind: 'local' }, `fleetCalls.${method}` as RpcMethodName, params, {
+    timeoutMs
+  })
 
 export const callsClient = {
   list: () => call<{ calls: CallWithGuess[] }>('list', {}).then((result) => result.calls),

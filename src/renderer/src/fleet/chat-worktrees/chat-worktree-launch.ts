@@ -53,7 +53,8 @@ export const BRANCH_SOURCE_KEYS = [
   'activeWorktreeId',
   'activeWorkspaceExecutionHostId',
   'runtimeEnvironmentCatalogHydrated',
-  'removedRuntimeEnvironmentIds'
+  'removedRuntimeEnvironmentIds',
+  'wslMovedProjects'
 ] as const satisfies readonly AppStoreKey[]
 type BranchSourceKey = (typeof BRANCH_SOURCE_KEYS)[number]
 // Completeness, not just membership: a field the readers take that the list lacks fails to compile.

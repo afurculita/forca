@@ -1,7 +1,7 @@
 // Forca fork: what `orca browse` hands the lean browser agent (fleet/plans/fast-browser-actions.md).
 // A normal agent re-reads its whole conversation, about 180k tokens, on every browser step. This
 // agent starts at about 3k: a short prompt, one tool (Bash), and no settings, MCP servers or skills.
-import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../../shared/validation/plain-record'
 import { BROWSE_LOCK_COMMANDS, BROWSE_LOCK_ENV } from './browse-lock'
 
 export const BROWSE_SYSTEM_PROMPT = `You drive one tab of Forca's browser with the \`orca\` command. It is locked to that tab, so never pass --page.

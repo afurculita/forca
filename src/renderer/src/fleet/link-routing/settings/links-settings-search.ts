@@ -2,7 +2,7 @@ import { Route } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { translateSearchKeyword } from '@/components/settings/search/settings-search-keywords'
+import { translateSearchKeyword } from '@/fleet/settings-search/translate-search-keyword'
 import type { SettingsSearchEntry } from '@/components/settings/search/settings-search'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 

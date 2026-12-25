@@ -3,6 +3,8 @@ import { useAppStore } from '@/store'
 import { openBotConnectorsTab } from '@/lib/bots/settings/bot-settings-open'
 import type { BotConnector } from './bot-connectors'
 import type { Bot } from '#shared/bot-types'
+// Forca fork: a Settings tab counts as Settings shown.
+import { isSettingsShown } from '@/fleet/forca-url/page-tab/settings-shown'
 
 export type BotConnectorId = BotConnector['id']
 

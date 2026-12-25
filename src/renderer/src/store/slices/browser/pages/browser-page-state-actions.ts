@@ -3,14 +3,12 @@ import { discardKagiPrivateInitialNavigation } from '@/lib/kagi-private-initial-
 import type { BrowserSlice } from '../browser-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
 // Forca fork: a forca:// page tab keeps its address (fleet/plans/forca-urls.md).
-import { keepsForcaPageAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
 import { keepsForcaPageAddress, newTabAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
 import {
   assignBrowserPageLoadingOwner,
   preserveBrowserPageLoadingOwner,
   revokeBrowserPageLoadingOwner
 } from '@/lib/browser/browser-page-loading-ownership'
-import { ORCA_BROWSER_BLANK_URL } from '#shared/browser/browser-blank-page'
 import {
   isBlankBrowserUrl,
   ORCA_BROWSER_BLANK_URL
