@@ -398,7 +398,7 @@ function StateDot({ state, hint }: { state: CommandCardState; hint: string }) {
     // The chip's own running-command glyph.
     return (
       <span title={hint} className="mt-[3px] inline-flex shrink-0">
-        <WorkerDockGlyph glyph="running" chip terminal />
+        <WorkerDockGlyph glyph="running" chip mark="terminal" />
       </span>
     )
   }

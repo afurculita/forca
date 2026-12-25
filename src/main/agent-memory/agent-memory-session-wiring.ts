@@ -27,8 +27,8 @@ export function withSharedAgentMemory<W extends SessionHooks>(
         await wiring.resolveSessionInstructions(record, launchDirectory, linkedSkills, eachStart),
         await agentMemorySessionInstructions(store(), record, launchDirectory)
       ),
-    resolveSessionEnv: async (record) => ({
-      ...(await wiring.resolveSessionEnv(record)),
+    resolveSessionEnv: async (record, launch) => ({
+      ...(await wiring.resolveSessionEnv(record, launch)),
       ...agentMemorySessionEnv(store(), record)
     }),
     // A bot chat's plan is its own; any other chat hears what changed in the shared memory.
