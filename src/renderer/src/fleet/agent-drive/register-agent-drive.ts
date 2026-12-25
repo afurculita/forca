@@ -39,10 +39,12 @@ function forgetClosedPages(
 
 /** Forca fork: starts following the pages agents drive. Called once when the window starts. */
 export function registerFleetAgentDrive(): () => void {
-  const stopActivity = window.api.browser.onAgentActivity((event) => {
-    useAgentDrive.getState().onActivity(event)
-    applyAgentDriveRoomRule(event)
-  })
+  // A test window may stub window.api without it.
+  const stopActivity =
+    window.api.browser?.onAgentActivity?.((event) => {
+      useAgentDrive.getState().onActivity(event)
+      applyAgentDriveRoomRule(event)
+    }) ?? (() => {})
   let previousPages = useAppStore.getState().browserPagesByWorkspace
   // Wakes on page writes only; the tabs record is read as it stands at that moment, as before.
   const stopPages = subscribeAppStoreKeys(['browserPagesByWorkspace'], () => {
