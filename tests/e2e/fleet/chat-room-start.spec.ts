@@ -14,7 +14,7 @@ import {
   seedClaudeProviderSession,
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
-import { showActivePaneAsNativeChat } from '../agents/session-fixtures/native-chat-view'
+import { showActivePaneAsNativeChat } from './native-chat-view'
 import { openPageFromChat, newTerminalTab } from './chat-room-e2e-setup'
 import { putBeside } from './outside-splits-e2e'
 
