@@ -1543,3 +1543,13 @@ Code: `src/renderer/src/fleet/github-sidebar/`. The same five places as the `vid
 | `src/renderer/src/components/sidebar/threads/ThreadMenu.tsx`     | Optional `link` prop; `<CopyLinkMenuItem url={link ?? null} menuKind="context" />` first in the menu, plus the import | Re-add the prop, the item and the import. |
 | `src/renderer/src/components/sidebar/threads/SidebarThreads.tsx` | `link={threadLink(record, thread)}` on `ThreadMenu`, plus the import                                                  | Re-add both lines.                        |
 | `src/renderer/src/i18n/locales/en.json`                          | `fleet.forcaUrl.threadGone`, `threadNotHere`                                                                          | Keep both sides' keys.                    |
+
+## Renderer priority: hidden windows do not starve (2026-12-25)
+
+macOS drops a hidden window's renderer to background priority 4; under full CPU load the main
+window's renderer then gets no CPU and every agent `browser tab create` times out. The switch
+`disable-renderer-backgrounding` keeps normal priority (`src/main/fleet/browser/keep-renderer-priority.ts`).
+
+| Upstream file                                | Our change                                                                                       | If it conflicts                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `src/main/startup/main-process-preflight.ts` | Import plus `keepRendererPriorityWhenHidden()` right after `configureDisabledChromiumFeatures()` | Put both lines back; the call must run before the first window opens. |

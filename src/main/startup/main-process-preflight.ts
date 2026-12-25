@@ -97,6 +97,7 @@ import {
   handleMainProcessPreflightFailure
 } from './main-process-preflight-failure'
 import { ensureWindowsAppDataPath } from './windows-startup/windows-app-data-path'
+import { keepRendererPriorityWhenHidden } from '../fleet/browser/keep-renderer-priority'
 
 export type MainProcessPreflightOptions = {
   focusExistingWindow: (request: DesktopActivationRequest) => void
@@ -324,6 +325,8 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   })
   // GPU fallback launches need the same disabled features.
   configureDisabledChromiumFeatures()
+  // Forca fork: hidden windows keep normal renderer priority, so agents' tab creates never starve.
+  keepRendererPriorityWhenHidden()
   configureElectronNetworkCompatibility()
   configureLinuxDevShmUsage()
   maybeApplyGpuFallbackForThisLaunch()
