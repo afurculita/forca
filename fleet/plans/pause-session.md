@@ -21,10 +21,10 @@ running turn and kills its commands.
 ## How it works
 
 **Hold.** The agent's next tool call is held before it runs. For Claude chats this is the
-permission callback (`canUseTool`) or a PreToolUse hook that Forca already answers in main; it
-waits until Resume. Subagent tool calls go through the same gate. Codex needs its own gate
-(phase 1 finds where). A turn with no tool calls simply finishes its reply. Hold costs nothing,
-breaks nothing and works on every platform.
+PreToolUse callback Forca already passes in every mode; it waits until Resume. Subagent tool
+calls go through the same gate. Codex in Full access has no gate before a tool, so a Codex hold
+waits for the next turn instead (see Spike findings). A turn with no tool calls simply finishes
+its reply. Hold costs nothing, breaks nothing and works on every platform.
 
 **Freeze.** Freeze sends SIGSTOP to every process of the chat, and Resume sends
 SIGCONT. A frozen process uses no CPU and does nothing until resumed. This is the only way to
@@ -63,6 +63,57 @@ process, so freezing the agent freezes them.)
 - Network links can drop while frozen (the model reply stream, SSH, database connections). The
   agent's own retry usually handles the reply stream; phase 1 checks this.
 - A dev server the chat started stops answering while paused.
+
+## Spike findings (FOR-555, 2026-12-26)
+
+Tested on a plain `claude -p` 2.1.352 outside Forca (sonnet, Full access), frozen with
+SIGSTOP on the whole tree for 3 and 10 minutes. Scripts and logs: `~/.cache/forca-pause-spike/`.
+
+**Freeze works for Claude. Go.**
+
+- Every process in the tree stopped (`T`): the agent, its shell, the running command, its MCP
+  server child.
+- Frozen mid-reply: on resume the agent dropped the stalled reply stream and asked again at once
+  (`status: requesting`). No error showed and the answer came out whole. The cost is the tokens
+  of the dropped part, which are paid twice.
+- Frozen mid-command (a 60 s loop with a 120 s Bash limit): on resume the limit fired at once.
+  Claude Code did **not** kill the command. It moved it to the background, told the model "did
+  not complete within its 120s timeout", and the command then finished normally. The agent got
+  a background-done notice and corrected itself. Same result at 3 and 10 minutes.
+
+**Hold works for Claude. Go.**
+
+- A PreToolUse hook held a **subagent's** Bash call for 150 s; the call then ran normally. The
+  hook input names the subagent (`agent_id`, `agent_type`), so subagents need no extra gate.
+- The gate goes in Forca's own PreToolUse callback, `denyHook` in
+  `src/main/fleet/agent-rules/claude-agent-rules.ts`. It is added in every mode, Full access
+  included. Kept agents in the daemon reach it through `hook_callback`
+  (`relay/claude-kept-agent-responder.ts`).
+- The matcher must set an explicit long `timeout` (e.g. 24 h). A hook that times out counts as
+  a failure, and by default a failure lets the tool run.
+
+**Codex is weaker.**
+
+- In Full access Codex sends no per-command approval (`approvalPolicy: 'never'`), so there is
+  no gate before a tool runs. Hold for Codex = the running turn goes on, the next turn waits
+  (`admitCodexTurnPermission` in `turns/codex-structured-turn-permission.ts`). The bar says
+  `Pauses after this turn`.
+- One Codex app-server serves every chat that shares its launch key. Freezing it would freeze
+  those chats too, and its hang watch (`CODEX_SHARED_SERVER_HUNG_MS`, 120 s) would kill the
+  server. Freeze for Codex is offered only when the chat is alone on its server; otherwise the
+  Freeze button is off with that reason. The hang watch must skip frozen time.
+
+**Forca timers a pause must respect** (none were tested live; phase 2 checks them in the app):
+
+- Native chat idle stop (`structured-agent-session-idle-sweep.ts`, 30 min default) would stop a
+  chat frozen while idle. Skip paused chats.
+- Daemon relay idle stop and the 24 h detached cap (`provider-relay-idle-stop.ts`,
+  `provider-relay-detached-cap.ts`). Carry a `paused` flag in `ProviderRelayDetachPolicy`, which
+  is sent on every attach, so it survives a main restart.
+- Teardown (`provider-process-teardown.ts`) never sends SIGCONT. A frozen tree still dies to
+  SIGKILL, but the graceful steps are wasted. Close and Stop send SIGCONT first. Freeze must
+  never stop the reap watcher (`direct-provider-group-reap.ts`).
+- Control requests to a frozen agent time out after 30 s. They fail, nothing is killed.
 
 ## Where it runs
 
