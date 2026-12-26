@@ -13,4 +13,8 @@ export type SessionPauseState = {
   since: number
   /** Set when freeze was asked for and could not be done; the chat stays held. */
   freezeRefused?: SessionFreezeRefusal
+  /** How many of the chat's Orca workers this pause covers: worker chats, plus frozen terminals. */
+  workers?: number
+  /** On a worker paused along with the chat that started it: that chat's session id. */
+  pausedBy?: string
 }

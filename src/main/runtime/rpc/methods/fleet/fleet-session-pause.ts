@@ -10,6 +10,7 @@ import {
   readSessionPause,
   resumeSession
 } from '../../../../fleet/session-pause/session-pause'
+import { findChatWorkers } from '../../../../fleet/session-pause/session-pause-workers'
 
 export const FLEET_SESSION_PAUSE_METHODS = [
   defineMethod({
@@ -22,7 +23,9 @@ export const FLEET_SESSION_PAUSE_METHODS = [
     name: 'fleetSessionPause.pause',
     ...notShared('workspace'),
     params: FleetSessionPauseParams,
-    handler: async ({ sessionId, level }) => ({ pause: await pauseSession(sessionId, level) })
+    handler: async ({ sessionId, level }, { runtime }) => ({
+      pause: await pauseSession(sessionId, level, findChatWorkers(runtime, sessionId))
+    })
   }),
   defineMethod({
     name: 'fleetSessionPause.resume',

@@ -29,7 +29,7 @@ export const states = defineFixture({
         onResume={noop}
       />
       <SessionPauseBarView
-        pause={{ sessionId: 's', level: 'freeze', since }}
+        pause={{ sessionId: 's', level: 'freeze', since, workers: 3 }}
         minutes={12}
         onFreeze={noop}
         onResume={noop}

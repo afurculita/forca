@@ -41273,11 +41273,14 @@
       "markFrozen": "Frozen",
       "markPaused": "Paused",
       "pauseButton": "Pause: let running commands finish, start nothing new",
+      "pausedByParent": "Paused with the chat that started it.",
       "pausedFor": "Paused {{minutes}} min",
       "pausedNow": "Paused",
       "resume": "Resume",
       "resumeButton": "Resume",
-      "resumeHint": "Sending a message resumes it too."
+      "resumeHint": "Sending a message resumes it too.",
+      "withWorker": "{{level}} with 1 worker",
+      "withWorkers": "{{level}} with {{count}} workers"
     }
   },
   "projectSetup": {

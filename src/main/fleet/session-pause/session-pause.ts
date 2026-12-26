@@ -10,9 +10,17 @@ import type {
 } from '../../../shared/fleet/session-pause/session-pause-types'
 import { listAgentProcessRoots } from '../../memory/agent-process-registry'
 import { writeFileAtomic } from '../trackers/atomic-write'
+import { signalPosixPtyProcessGroups } from '../../pty/process-retirement/posix-pty-process-groups'
 import { freezeProcessTree, thawProcessTree } from './process-tree-freeze'
+import type { ChatWorkers } from './session-pause-workers'
 
-type Entry = SessionPauseState & { rootPid?: number; frozenPids?: number[] }
+type Entry = SessionPauseState & {
+  rootPid?: number
+  frozenPids?: number[]
+  /** Worker chats this pause covers, and the PTY roots of worker terminals it froze. */
+  workerSessions?: string[]
+  workerPids?: number[]
+}
 
 const entries = new Map<string, Entry>()
 /** How a held wait ended: resumed, closed (the chat is stopping) or aborted by its caller. */
@@ -61,8 +69,9 @@ function serialized<T>(task: () => Promise<T>): Promise<T> {
 }
 
 function publicState(entry: Entry): SessionPauseState {
-  const { rootPid: _root, frozenPids: _pids, ...state } = entry
-  return state
+  const { rootPid: _root, frozenPids: _pids, workerSessions, workerPids, ...state } = entry
+  const workers = (workerSessions?.length ?? 0) + (workerPids?.length ?? 0)
+  return workers > 0 ? { ...state, workers } : state
 }
 
 function ownRoot(sessionId: string): number | SessionFreezeRefusal {
@@ -109,52 +118,114 @@ export function waitWhileSessionHeld(
   })
 }
 
-/** Hold, or freeze; freezing a held chat keeps its first pause time. */
+async function pauseOne(sessionId: string, level: SessionPauseLevel, by?: string): Promise<Entry> {
+  const entry: Entry = entries.get(sessionId) ?? {
+    sessionId,
+    level: 'hold',
+    since: Date.now(),
+    ...(by ? { pausedBy: by } : {})
+  }
+  if (level === 'freeze' && entry.level !== 'freeze') {
+    const root = ownRoot(sessionId)
+    if (typeof root === 'number') {
+      entry.frozenPids = await freezeProcessTree(root)
+      entry.rootPid = root
+      entry.level = 'freeze'
+      delete entry.freezeRefused
+    } else {
+      entry.freezeRefused = root
+    }
+  }
+  entries.set(sessionId, entry)
+  return entry
+}
+
+/** Signals a worker terminal's process groups; false when they could not be proven. */
+async function signalTerminal(pid: number, signal: 'SIGSTOP' | 'SIGCONT'): Promise<boolean> {
+  let proven = true
+  const fallback = (): void => {
+    proven = false
+  }
+  await signalPosixPtyProcessGroups(pid, signal, fallback).catch(fallback)
+  return proven
+}
+
+/** Pauses the chat's workers with it: worker chats at the same level (unless paused on their own),
+ * worker terminals only when frozen, as a terminal agent has no step to hold at. */
+async function pauseWorkers(entry: Entry, level: SessionPauseLevel, workers: ChatWorkers) {
+  const sessions = new Set(entry.workerSessions)
+  for (const worker of workers.sessions) {
+    const own = entries.get(worker)
+    if (!own || own.pausedBy === entry.sessionId) {
+      await pauseOne(worker, level, entry.sessionId)
+      sessions.add(worker)
+    }
+  }
+  const pids = new Set(entry.workerPids)
+  if (level === 'freeze' && process.platform !== 'win32') {
+    for (const pid of workers.terminalPids) {
+      if (!pids.has(pid) && (await signalTerminal(pid, 'SIGSTOP'))) {
+        pids.add(pid)
+      }
+    }
+  }
+  entry.workerSessions = [...sessions]
+  entry.workerPids = [...pids]
+}
+
+/** Hold, or freeze; freezing a held chat keeps its first pause time. `workers` are the chat's
+ * Orca workers, paused with it. */
 export function pauseSession(
   sessionId: string,
-  level: SessionPauseLevel
+  level: SessionPauseLevel,
+  workers: ChatWorkers = { sessions: [], terminalPids: [] }
 ): Promise<SessionPauseState> {
   return serialized(async () => {
     load()
-    const entry: Entry = entries.get(sessionId) ?? { sessionId, level: 'hold', since: Date.now() }
-    if (level === 'freeze' && entry.level !== 'freeze') {
-      const root = ownRoot(sessionId)
-      if (typeof root === 'number') {
-        entry.frozenPids = await freezeProcessTree(root)
-        entry.rootPid = root
-        entry.level = 'freeze'
-        delete entry.freezeRefused
-      } else {
-        entry.freezeRefused = root
-      }
-    }
-    entries.set(sessionId, entry)
+    const entry = await pauseOne(sessionId, level)
+    await pauseWorkers(entry, level, workers)
     await save()
     return publicState(entry)
   })
 }
 
-/** Thaws a frozen chat and lets held tool calls and turns go on. False when it was not paused. */
+async function resumeOne(sessionId: string, end: 'resumed' | 'closed'): Promise<boolean> {
+  const entry = entries.get(sessionId)
+  if (!entry) {
+    return false
+  }
+  if (entry.level === 'freeze' && entry.rootPid !== undefined) {
+    await thawProcessTree(entry.rootPid, entry.frozenPids ?? [])
+  }
+  entries.delete(sessionId)
+  for (const wake of waiters.get(sessionId) ?? []) {
+    wake(end)
+  }
+  waiters.delete(sessionId)
+  for (const worker of entry.workerSessions ?? []) {
+    if (entries.get(worker)?.pausedBy === sessionId) {
+      await resumeOne(worker, 'resumed')
+    }
+  }
+  for (const pid of entry.workerPids ?? []) {
+    await signalTerminal(pid, 'SIGCONT')
+  }
+  return true
+}
+
+/** Thaws a frozen chat and its workers, and lets held tool calls and turns go on. False when it
+ * was not paused. */
 export function resumeSession(
   sessionId: string,
   end: 'resumed' | 'closed' = 'resumed'
 ): Promise<boolean> {
   return serialized(async () => {
     load()
-    const entry = entries.get(sessionId)
-    if (!entry) {
-      return false
+    const resumed = await resumeOne(sessionId, end)
+    if (resumed) {
+      await save()
     }
-    if (entry.level === 'freeze' && entry.rootPid !== undefined) {
-      await thawProcessTree(entry.rootPid, entry.frozenPids ?? [])
-    }
-    entries.delete(sessionId)
-    await save()
-    for (const wake of waiters.get(sessionId) ?? []) {
-      wake(end)
-    }
-    waiters.delete(sessionId)
-    return true
+    return resumed
   })
 }
 

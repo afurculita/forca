@@ -52,16 +52,28 @@ export function SessionPauseBarView({
   const t = useTranslate()
   const refusalText = useFreezeRefusalText()
   const frozen = pause.level === 'freeze'
-  const label = frozen
+  const level = frozen
     ? t('fleet.sessionPause.frozenFor', 'Frozen {{minutes}} min', { minutes })
     : minutes > 0
       ? t('fleet.sessionPause.pausedFor', 'Paused {{minutes}} min', { minutes })
       : t('fleet.sessionPause.pausedNow', 'Paused')
-  const detail = frozen
-    ? t('fleet.sessionPause.frozenDetail', 'Everything it runs is stopped where it was.')
-    : pause.freezeRefused
-      ? refusalText(pause.freezeRefused)
-      : t('fleet.sessionPause.heldDetail', 'Running commands finish, then it waits.')
+  const workers = pause.workers ?? 0
+  const label =
+    workers === 0
+      ? level
+      : workers === 1
+        ? t('fleet.sessionPause.withWorker', '{{level}} with 1 worker', { level })
+        : t('fleet.sessionPause.withWorkers', '{{level}} with {{count}} workers', {
+            level,
+            count: workers
+          })
+  const detail = pause.pausedBy
+    ? t('fleet.sessionPause.pausedByParent', 'Paused with the chat that started it.')
+    : frozen
+      ? t('fleet.sessionPause.frozenDetail', 'Everything it runs is stopped where it was.')
+      : pause.freezeRefused
+        ? refusalText(pause.freezeRefused)
+        : t('fleet.sessionPause.heldDetail', 'Running commands finish, then it waits.')
   const Icon = frozen ? Snowflake : Pause
   return (
     <div
