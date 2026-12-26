@@ -7,7 +7,7 @@ import {
   sendCommandBoxMessage,
   takeCommandBoxLaunch
 } from './command-box-composer-store'
-import type { NativeChatComposerHandle } from '@/components/native-chat/composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 
 const key = (
   name: string,

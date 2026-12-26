@@ -2,7 +2,7 @@ import { PenTool } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { TabBarCreateRowItem } from '@/components/tab-bar/create-menu/tab-bar-create-row-item'
-import type { NativeChatVisualOwner } from '@/components/native-chat/media/visuals/native-chat-visual-owner'
+import type { NativeChatVisualOwner } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import { newDesignInActiveWorkspace, openChatVisualAsDesign } from './design-entry-actions'
 
 /** The + menu's "New Design" row; it travels with New Markdown, like other file types. */

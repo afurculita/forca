@@ -77,7 +77,7 @@ vi.mock('@/lib/agent-session/open/activate-ai-vault-structured-session', () => (
 vi.mock('@/lib/agent-session/open/bot-link-item-target', () => ({
   targetBotLinkItem: m.targetItem
 }))
-vi.mock('@/hooks/ipc-events/bot-deep-link-open', () => ({ openBotLink: m.openBotLink }))
+vi.mock('@/app-shell/ipc-events/bot-deep-link-open', () => ({ openBotLink: m.openBotLink }))
 vi.mock('@/fleet/trackers/fleet-trackers-client', () => ({
   fleetTrackersClient: () => ({ config: m.config, get: m.getTask })
 }))

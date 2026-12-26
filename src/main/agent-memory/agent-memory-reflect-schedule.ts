@@ -6,7 +6,7 @@
 import * as z from 'zod'
 import { join } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
-import { tidyUpSlot } from '../../shared/bots/bot-tidy-up'
+import { tidyUpSlot } from '../../shared/bots/soul-memory/bot-tidy-up'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { systemBackgroundRunPower } from '../bots/automations/bot-background-run-power'
 import type { Repo } from '../../shared/repository/repo-types'

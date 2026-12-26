@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { cn } from '@/lib/class-names'
 import type { TabRequestSummary } from '../../../../../shared/fleet/tab-requests'
 import { closeTabRequests, useRecordedRequests, useTabRequestsOpen } from './tab-requests-store'

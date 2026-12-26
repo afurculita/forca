@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { basename, join, relative, isAbsolute } from 'node:path'
 import type { Repo } from '../../shared/repository/repo-types'
 import { getRepoIdFromWorktreeId } from '../../shared/worktree/id'
-import { connectorStateFolder } from '../bots/profile-state-root'
+import { connectorStateFolder } from '../bots/core/profile-state-root'
 import { noteAgentMemoryRepo } from './agent-memory-repo-memory'
 
 export type AgentMemoryScope =

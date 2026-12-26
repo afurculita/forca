@@ -2,13 +2,12 @@
 // restart), Orca sends it once more the next time the bot's page opens, so a new bot never sits silent.
 import type { AgentJournalSnapshot } from '#shared/agent-session/journal/agent-session-journal-types'
 import { BOT_CREATED_KICKOFF } from '#shared/bot-created-kickoff'
-import { botFirstKickoff } from '#shared/bots/create/bot-import'
 import { agentSessionSendBodyFingerprint } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isUnansweredStructuredAgentSessionDispatch } from '#shared/agent-session/requests/structured-agent-session-unanswered-dispatch'
 import type { Bot } from '#shared/bot-types'
 import { botMessageBody } from '../runs/bot-run-message-body'
 // Forca fork: first-bot welcome (fleet/SEAMS.md).
-import { forcaBotFirstKickoff as botFirstKickoff } from '../fleet/bots/bot-first-kickoff'
+import { forcaBotFirstKickoff as botFirstKickoff } from '../../fleet/bots/bot-first-kickoff'
 
 export function botKickoffFingerprint(sessionId: string, kickoff = BOT_CREATED_KICKOFF): string {
   return agentSessionSendBodyFingerprint(sessionId, {

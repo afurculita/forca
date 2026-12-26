@@ -6,7 +6,7 @@ import type { NativeChatSubagentEntry } from '../../../../shared/native-chat/nat
 
 const rpc = vi.hoisted(() => ({ call: vi.fn(), open: vi.fn() }))
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: rpc.call }))
-vi.mock('@/components/native-chat/subagents/native-chat-open-subagent', () => ({
+vi.mock('@/lib/agent-session/navigation/native-chat-open-subagent', () => ({
   openNativeChatSubagent: rpc.open
 }))
 

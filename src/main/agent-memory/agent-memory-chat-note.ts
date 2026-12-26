@@ -1,7 +1,7 @@
 // The note a chat shows when it changed the shared memory: what changed, with Undo.
 import { parseBotMemoryFacts } from '../../shared/bot-memory-lines'
 import type { AgentMemoryHistoryRow } from '../../shared/agent-memory/agent-memory-history-rows'
-import { botMemoryUpdatedNoteBody } from '../../shared/bots/bot-memory-updated-note'
+import { botMemoryUpdatedNoteBody } from '../../shared/bots/soul-memory/bot-memory-updated-note'
 import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 

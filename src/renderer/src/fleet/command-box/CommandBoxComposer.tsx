@@ -9,21 +9,19 @@ import { MessageSquare, SquareTerminal, X } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { isMacPlatform } from '@/components/native-chat/pane/routing/native-chat-shortcut'
+import { isMacPlatform } from '@/lib/keyboard/native-chat-shortcut'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { NativeChatComposer } from '@/components/native-chat/composer/NativeChatComposer'
-import type {
-  NativeChatComposerHandle,
-  NativeChatComposerRoom
-} from '@/components/native-chat/composer/native-chat-composer-types'
+import type { NativeChatComposerRoom } from '@/components/native-chat/composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
-import { nativeChatLaunchPromptDraftScopeKey } from '@/components/native-chat/drafts/native-chat-launch-draft-source'
+import { nativeChatLaunchPromptDraftScopeKey } from '@/store/native-chat/drafts/native-chat-launch-draft-source'
 import {
   readNativeChatComposerDraft,
   subscribeToNativeChatComposerDraft,
   updateNativeChatComposerDraft
-} from '@/components/native-chat/drafts/native-chat-composer-draft-store'
+} from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { formatNativeChatFileReference } from '../../../../shared/native-chat/input/composer/agent-image-paste'
 import type { SessionOptionsSurface } from '../../../../shared/native-chat/input/native-chat-session-options'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'

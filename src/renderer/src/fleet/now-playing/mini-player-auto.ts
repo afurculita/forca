@@ -5,7 +5,7 @@
 import {
   browserGuestActivity,
   onBrowserGuestActivity
-} from '@/components/browser-pane/host-guest/browser-guest-activity'
+} from '@/lib/browser/guest/browser-guest-activity'
 import { onWindowActiveChange, readWindowActive } from '@/lib/window-activity/use-window-active'
 import { closeMiniPlayer, openMiniPlayer, useMiniPlayer } from './mini-player-actions'
 import { miniAutoStep, type MiniAutoStep } from './mini-player-auto-model'

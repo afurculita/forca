@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import type { SettingsHostScope } from '@/components/settings/host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { SearchableSetting } from '@/components/settings/section-layout/SearchableSetting'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import {

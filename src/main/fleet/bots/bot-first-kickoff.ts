@@ -1,4 +1,4 @@
-import { botFirstKickoff } from '../../../shared/bots/bot-import'
+import { botFirstKickoff } from '../../../shared/bots/create/bot-import'
 import { firstBotKickoff } from '../../../shared/fleet/first-bot/first-bot-kickoff'
 
 /**

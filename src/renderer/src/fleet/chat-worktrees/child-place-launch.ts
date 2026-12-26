@@ -49,34 +49,14 @@ async function createRepoChild(repoId: string, title: string | null): Promise<st
   try {
     const created = await useAppStore
       .getState()
-      .createWorktree(
+      .createWorktree({
         repoId,
         name,
-        undefined,
-        confirmed.setupDecision,
-        undefined,
-        'terminal_context_menu',
-        title ?? undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        pickApprovedSetupHashes(confirmed)
-      )
+        setupDecision: confirmed.setupDecision,
+        telemetrySource: 'terminal_context_menu',
+        displayName: title ?? undefined,
+        options: pickApprovedSetupHashes(confirmed)
+      })
     markMadeChild(created.worktree.id)
     return created.worktree.id
   } catch (error) {

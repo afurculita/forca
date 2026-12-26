@@ -4,8 +4,8 @@ import {
   moveTabToGroup,
   moveTabToNewPaneColumn
 } from '@/components/tab-bar/pane-actions/tab-move-to-pane-column'
-import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
-import { requestNativeChatComposerFocus } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
+import { focusTerminalTabSurface } from '@/lib/pane-manager/pane-focus/focus-terminal-tab-surface'
+import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import type { AppState } from '@/store/types'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { isPaneHiddenByScreen } from '../chat-rooms/screen-state'

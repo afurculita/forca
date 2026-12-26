@@ -15,7 +15,7 @@ import {
   reflectPrompt
 } from '../../shared/agent-memory/agent-memory-reflect-prompt'
 import type { Repo } from '../../shared/repository/repo-types'
-import { checkTidyUpOps, memorySnapshot, memorySnapshotText } from '../bots/bot-memory-ops'
+import { checkTidyUpOps, memorySnapshot, memorySnapshotText } from '../bots/soul-memory/bot-memory-ops'
 import { agentMemoryFile } from './agent-memory-history'
 import { agentMemoryCheckouts, repoForFolder } from './agent-memory-other-import-run'
 import { type ReflectChat, recentReflectChats } from './agent-memory-reflect-chats'

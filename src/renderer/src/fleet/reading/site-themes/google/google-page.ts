@@ -2,7 +2,7 @@
 // LOCAL-397): open a result in a background tab, peek at it in a split beside the results (the
 // same split is reused while you move), keep or close the peek, and remember hidden sites.
 import { useAppStore } from '@/store/index'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import { useGoogleHiddenSites } from './google-hidden-sites'
 import { readGoogleMessage } from './google-script'

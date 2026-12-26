@@ -10,7 +10,7 @@ import {
   SEATBELT_DENIAL_PREDICATE,
   seatbeltDenialText
 } from '../../../shared/fleet/agent-sandbox/seatbelt-denials'
-import { writeInChat } from '../../bots/bot-chat-status-line'
+import { writeInChat } from '../../bots/chats/bot-chat-status-line'
 import { loadAgentSandboxSettings, onAgentSandboxSettingsChange } from './agent-sandbox-store'
 import { installAgentNetworkBlocks } from './agent-network-blocks'
 

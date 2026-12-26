@@ -91,7 +91,7 @@ async function check(
   }
   // A page in a background tab keeps drawing and running through the reload, so it settles and
   // can be photographed like one in view.
-  const release = browserManager.holdPaintForCapture(guest.id)
+  const release = browserManager.paintHolds.holdPaintForCapture(guest.id)
   try {
     await reloadAndWait(guest)
     await sleep(SETTLE_MS)

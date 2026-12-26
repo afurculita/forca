@@ -1,7 +1,7 @@
 // Forca fork: frame grabs in video notes (fleet/plans/youtube.md, step 6). The player's area of the
 // page is captured, scaled down to a small JPEG and kept on this machine next to its note. Capped,
 // so pictures never fill local storage: the oldest frames go first.
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { runInVideoPage } from './video-actions'
 
 const FRAMES_KEY = 'forca.video.frames.v1'

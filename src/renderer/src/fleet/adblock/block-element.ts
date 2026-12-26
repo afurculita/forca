@@ -1,7 +1,7 @@
 // Forca fork: "Block an element" (fleet/plans/adblock.md, step 5). Runs the picker in a page and
 // saves the pick as `site##selector` in My filters, where Settings lists it with Show again.
 import { translate } from '@/i18n/i18n'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { withAdblockHideRule } from '../../../../shared/fleet/adblock/adblock-filters'
 import { adblockHostOf } from '../../../../shared/fleet/adblock/adblock-types'
 import { updateAdblock, useAdblock } from './adblock-store'

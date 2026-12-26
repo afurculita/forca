@@ -1,4 +1,4 @@
-import type { BotMemoryHistoryView } from '../bots/bot-memory-history'
+import type { BotMemoryHistoryView } from '../bots/soul-memory/bot-memory-history'
 import type { AgentMemoryInboxEntry } from './agent-memory-inbox'
 import type { AgentMemoryKnowledgeNote } from './agent-memory-knowledge'
 import type { AgentMemoryTopic } from './agent-memory-topics'

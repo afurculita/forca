@@ -12,7 +12,7 @@
 //
 // A click on a result works the same way with ⌥ (new room) or ⇧ (background) held.
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { isMacPlatform } from '@/components/native-chat/pane/routing/native-chat-shortcut'
+import { isMacPlatform } from '@/lib/keyboard/native-chat-shortcut'
 import {
   dismissStartBox,
   noteStartBoxPick,

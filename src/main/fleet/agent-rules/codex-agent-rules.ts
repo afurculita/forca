@@ -7,7 +7,7 @@ import {
   codexFileChangeAgentRuleRequest
 } from '../../../shared/fleet/agent-rules/agent-rules-normalize'
 import type { AgentRuleMatch } from '../../../shared/fleet/agent-rules/agent-rules-types'
-import { unwrapShell } from '../../bots/bot-look-around-shell-syntax'
+import { unwrapShell } from '../../bots/look-around/bot-look-around-shell-syntax'
 import { agentRuleAnswerNow, noteAgentRuleInChat } from './agent-rules-answer'
 
 const COMMAND_APPROVAL = 'item/commandExecution/requestApproval'

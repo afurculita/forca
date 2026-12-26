@@ -23,7 +23,7 @@ const CAPTURE_RETRY_MS = 250
  * way the agent's screenshots do); its first frame can take a moment, so an empty one is retried.
  */
 async function capture(guest: WebContents): Promise<NativeImage | null> {
-  const release = browserManager.holdPaintForCapture(guest.id)
+  const release = browserManager.paintHolds.holdPaintForCapture(guest.id)
   try {
     for (let attempt = 0; attempt < CAPTURE_TRIES && !guest.isDestroyed(); attempt += 1) {
       const image = await guest.capturePage(undefined, { stayHidden: true })

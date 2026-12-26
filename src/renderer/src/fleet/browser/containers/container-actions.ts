@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type {
   ForcaContainerLook,

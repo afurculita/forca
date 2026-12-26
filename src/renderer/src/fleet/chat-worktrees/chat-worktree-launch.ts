@@ -142,34 +142,15 @@ export async function createChatWorktree(
   const name = childWorktreeName(title ? slugifyForWorkspaceName(title) : '', suffix)
   const displayName = title ?? translate('fleet.chatWorktrees.newChild', 'New child')
   try {
-    const created = await store.createWorktree(
-      source.repoId,
+    const created = await store.createWorktree({
+      repoId: source.repoId,
       name,
-      source.branch,
-      confirmed.setupDecision,
-      undefined,
-      'terminal_context_menu',
+      baseBranch: source.branch,
+      setupDecision: confirmed.setupDecision,
+      telemetrySource: 'terminal_context_menu',
       displayName,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      { executionHostId: source.hostId, ...pickApprovedSetupHashes(confirmed) }
-    )
+      options: { executionHostId: source.hostId, ...pickApprovedSetupHashes(confirmed) }
+    })
     const childId = created.worktree.id
     markMadeChild(childId)
     // The sidebar nests it under the workspace it came from; a failed nesting still leaves a usable worktree.

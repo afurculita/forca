@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
+import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import type { NewTabAgentMenuRow } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import { startBoxAgents, startBoxCurrentAgent } from './start-box-agents'
 

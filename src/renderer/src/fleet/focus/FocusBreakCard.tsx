@@ -2,7 +2,7 @@
 // shows what the held agent notices were, each a link to its chat, and how to go on.
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
-import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
+import { activateWorktreeAgentPane } from '@/lib/agent-session/open/use-worktree-agent-activation'
 import { useTranslate } from '@/i18n/use-translate'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import {

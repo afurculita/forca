@@ -1,7 +1,7 @@
 // Forca fork: while the person types in a page's address bar, open the connections for the
 // address Enter would go to (fleet/plans/essential-sites.md, step 2, LOCAL-396).
 import { useEffect } from 'react'
-import { registeredWebContentsIds } from '@/components/browser-pane/host-guest/webview-registry'
+import { registeredWebContentsIds } from '@/lib/browser/guest/webview-registry'
 
 /** A short pause in typing first, so every keystroke does not open a new site. */
 const TYPING_PAUSE_MS = 120

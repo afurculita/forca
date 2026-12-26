@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { useBrowserAgentDrivesAnyPage } from '@/components/browser-pane/agent-cursor/browser-agent-activity-state'
+import { useBrowserAgentDrivesAnyPage } from '@/lib/browser/agent-activity/browser-agent-activity-state'
 import { ProfileDot, useProfileName } from './ProfileDot'
 import {
   applyWorkspaceProfile,

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingArticle } from './reading-article'
 import { followReadingLink, leaveReading, registerReadingView } from './reading-actions'

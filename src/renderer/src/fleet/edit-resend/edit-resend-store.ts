@@ -5,7 +5,7 @@
 // A message with images goes back to the composer instead, edited, so the person presses Enter.
 import { useSyncExternalStore } from 'react'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { returnMessageToComposer } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-hand-back'
+import { returnMessageToComposer } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-hand-back'
 
 /** An edit on its way: rewinding, then `ready` to send once the chat accepts sends again. */
 export type EditResendEntry = {

@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { join, sep } from 'node:path'
 import { botMemoryLineKind } from '../../shared/bot-memory-line-kinds'
 import { parseBotMemoryFacts } from '../../shared/bot-memory-lines'
-import type { Bot } from '../../shared/bots/bot-record-schemas'
+import type { Bot } from '../../shared/bots/core/bot-record-schemas'
 import {
   addedMemoriesFacts,
   codexMemoryFacts,
@@ -15,7 +15,7 @@ import {
 } from '../../shared/agent-memory/other-agent-memory-import'
 import type { Repo } from '../../shared/repository/repo-types'
 import { getRepoIdFromWorktreeId, splitWorktreeId } from '../../shared/worktree/id'
-import { botHomeFolder } from '../bots/bot-home'
+import { botHomeFolder } from '../bots/workspaces/bot-home'
 import { type ClaudeImportOutcome, importClaudeAutoMemory } from './agent-memory-claude-import-run'
 import {
   agentMemoryRoot,

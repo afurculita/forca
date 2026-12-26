@@ -2,7 +2,7 @@
 // loading), and reloads open pages whose block began or ended (fleet/plans/focus-tools.md, step 2).
 // No polling: it runs when the session or the rules change, and at the next moment a block ends.
 import { create } from 'zustand'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { useAppStore } from '@/store'
 import { focusEndsAt } from '../../../../shared/fleet/focus/focus-session'
 import {

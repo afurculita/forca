@@ -5,7 +5,6 @@ import * as z from 'zod'
 import { BOT_CREATED_KICKOFF } from '../../bot-created-kickoff'
 import { type BotSharedFrom, botShareKickoff } from '../sharing/bot-shared-from'
 import { botTemplate, botTemplateKickoff } from './bot-templates'
-import { firstBotKickoff } from '../../fleet/first-bot/first-bot-kickoff'
 import { getRuntimePathBasename } from '../../file-access/cross-platform-path'
 
 export const BOT_IMPORT_APPS = ['openclaw', 'hermes', 'openbot', 'export'] as const

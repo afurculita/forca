@@ -4,7 +4,7 @@
 // each new video is a page load.
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { VideoHiddenReply } from '../../../../shared/fleet/video/video-playlist'

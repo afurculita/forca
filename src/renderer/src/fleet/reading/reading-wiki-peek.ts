@@ -2,7 +2,7 @@
 // The page asks its own wiki for the linked article's first lines, so the request goes where the
 // page already talks to, with the page's own cookies and container. Wikipedia answers the REST
 // summary API; other MediaWiki sites answer the Action API. Replies are checked and cached.
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { keepPeek, keptPeek } from './wiki-kept'
 import { isRecord, line, str, webLink } from './reading-sanitize'
 

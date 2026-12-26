@@ -1,4 +1,4 @@
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { useAppStore } from '@/store'
 import { isBlankBrowserUrl } from '../../../../shared/browser/browser-blank-page'
 import { focusBlockForUrl } from '../../../../shared/fleet/focus/focus-sites'

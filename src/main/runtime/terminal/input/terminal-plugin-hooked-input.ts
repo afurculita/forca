@@ -57,7 +57,7 @@ export class PluginHookedTerminalInput {
     options: RuntimeTerminalWriteOptions
   ): Promise<RuntimeTerminalSend> {
     // Forca fork: a terminal shared with every room is read-only to agents unless the person allows it.
-    assertSharedTerminalWritable(this.resolveLiveLeafForHandle(handle)?.ptyId, options.inputSource)
+    assertSharedTerminalWritable(this.host.getPtyId(handle), options.inputSource)
     // Forca fork: a terminal handed to a chat agent asks the person before each agent send.
     const fleetHold = fleetTerminalSendHold(handle, action, options)
     if (fleetHold) {
@@ -85,7 +85,7 @@ export class PluginHookedTerminalInput {
     options: RuntimeAgentPromptWriteOptions
   ): Promise<RuntimeTerminalSend> {
     // Forca fork: same read-only rule and approval as sendTerminal.
-    assertSharedTerminalWritable(this.resolveLiveLeafForHandle(handle)?.ptyId, options.inputSource)
+    assertSharedTerminalWritable(this.host.getPtyId(handle), options.inputSource)
     const fleetHold = fleetTerminalSendHold(handle, { text: prompt, enter: true }, options)
     if (fleetHold) {
       await fleetHold

@@ -1,7 +1,7 @@
 import type { AppState } from '@/store/types'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { WorktreeCardPrDisplay } from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
+import type { WorktreeCardPrDisplay } from '@/lib/workspace/references/worktree-card-pr-display'
 import { getWorktreeReviewCacheKeys } from '@/components/sidebar/workspace-card/review/worktree-card-pr-derivation'
 import { resolveWorktreeCardReview } from '@/components/sidebar/workspace-card/review/worktree-card-review-resolution'
 import {

@@ -10,7 +10,7 @@ import {
   parseAgentNetworkBlock
 } from '../../../shared/fleet/agent-sandbox/agent-network-blocks'
 import { AGENT_SANDBOX_DENIAL_ID_PREFIX } from '../../../shared/fleet/agent-sandbox/seatbelt-denials'
-import { writeInChat } from '../../bots/bot-chat-status-line'
+import { writeInChat } from '../../bots/chats/bot-chat-status-line'
 import { agentNetworkBlocksDir } from './agent-network-answers'
 
 /** A watch that fails is tried again after this, doubling each time it fails again. */

@@ -1,7 +1,7 @@
 // Forca fork: Settings > Integrations section for Asana, Local and Custom trackers.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
-import type { SettingsHostScope } from '@/components/settings/host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import type { TrackerStatus } from '../../../../../shared/fleet/trackers/tracker-types'
 import {
   errorText,

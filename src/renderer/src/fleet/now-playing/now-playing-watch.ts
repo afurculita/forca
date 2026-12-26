@@ -5,7 +5,7 @@
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import {
   findPageHome,
   nextEntry,

@@ -4,7 +4,7 @@
 // itself, from where it already talks to, and hands it back as a data: address. Every field from
 // the page is checked here.
 import { useEffect, useState } from 'react'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { isRecord, line, webLink } from './reading-sanitize'
 
 /** The article's place: where it is, how close the map looks, and the server that draws it. */

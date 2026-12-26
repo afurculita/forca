@@ -5,8 +5,8 @@ import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-ent
 import {
   discardPersistentWebview,
   webviewRegistry
-} from '@/components/browser-pane/host-guest/webview-registry'
-import { browserGuestActivity } from '@/components/browser-pane/host-guest/browser-guest-activity'
+} from '@/lib/browser/guest/webview-registry'
+import { browserGuestActivity } from '@/lib/browser/guest/browser-guest-activity'
 import { browserPageVetoesGuestEviction } from '@/components/browser-pane/host-guest/retention/browser-guest-eviction-veto'
 import { tabAgentState } from '../chat-rooms/chat-room-status'
 import { useChatRooms } from '../chat-rooms/chat-room-store'

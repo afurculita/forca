@@ -1,6 +1,6 @@
 // What an agent seam does with a rule's answer: the reason an agent reads when a rule blocks a
 // call, and the line the chat shows when a rule answers instead of the person.
-import { writeInChat } from '../../bots/bot-chat-status-line'
+import { writeInChat } from '../../bots/chats/bot-chat-status-line'
 import type {
   AgentRuleMatch,
   AgentRuleRequest

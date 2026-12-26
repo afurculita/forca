@@ -26,7 +26,7 @@ import {
 import { ensureAgentNetworkProxy } from '../../../../fleet/agent-sandbox/agent-network-keeper'
 import { agentNetworkSessionCwd } from '../../../../fleet/agent-sandbox/agent-network-sessions'
 import { mainCheckoutFolder } from '../../../../fleet/agent-rules/agent-rules-for-cwd'
-import { noteInChat } from '../../../../bots/bot-chat-status-line'
+import { noteInChat } from '../../../../bots/chats/bot-chat-status-line'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { defineMethod, InvalidArgumentError, notShared, type RpcContext } from '../../core'

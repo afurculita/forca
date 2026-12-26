@@ -8,7 +8,7 @@ vi.mock('./agent-rules-store', () => {
   })
   return { loadAgentRulesConfig: async () => config, agentRulesConfigNow: () => config }
 })
-vi.mock('../../bots/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
+vi.mock('../../bots/chats/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
 
 const command = (text: string, extra: Record<string, unknown> = {}) => ({
   method: 'item/commandExecution/requestApproval',

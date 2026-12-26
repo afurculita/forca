@@ -3,7 +3,7 @@
 // fails quietly: the panel shows what it could read, with no error walls and no retry buttons.
 import { useAppStore } from '@/store/index'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import type {
   VideoLine,
   VideoSummary,

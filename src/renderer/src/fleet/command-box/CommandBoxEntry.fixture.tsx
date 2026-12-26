@@ -9,8 +9,8 @@ import type { AppState } from '@/store/types'
 import { useCommandBoxFlag } from './command-box-flag'
 import { SidebarStartBox } from '../start-box/SidebarStartBox'
 import { useStartBox } from '../start-box/start-box-store'
-import { nativeChatLaunchPromptDraftScopeKey } from '@/components/native-chat/drafts/native-chat-launch-draft-source'
-import { updateNativeChatComposerDraft } from '@/components/native-chat/drafts/native-chat-composer-draft-store'
+import { nativeChatLaunchPromptDraftScopeKey } from '@/store/native-chat/drafts/native-chat-launch-draft-source'
+import { updateNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 
 // Forca fork (fleet/plans/command-box.md, step 2): the "+" entry with the command box on, one
 // sigil typed per fixture.

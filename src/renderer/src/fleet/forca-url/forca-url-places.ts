@@ -79,7 +79,7 @@ export async function openBotUrl(link: BotDeepLink): Promise<NavigateOutcome> {
     return openChatUrl(link.sessionId, link.itemId ?? null)
   }
   // Links arrive rarely; the opener stays out of the boot graph until one does.
-  const { openBotLink } = await import('@/hooks/ipc-events/bot-deep-link-open')
+  const { openBotLink } = await import('@/app-shell/ipc-events/bot-deep-link-open')
   if (link.botItem !== undefined) {
     openBotLink({ kind: 'bot-item', botId: link.botId, botItem: link.botItem })
   } else {

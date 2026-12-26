@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { Minus, TvMinimalPlay } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
+import { acquireWebviewsDragPassthrough } from '@/lib/browser/guest/webview-drag-passthrough'
 import { chapterAt } from '../../../../shared/fleet/video/video-time'
 import { useVideoLayout } from './video-layout'
 import { useVideo, type VideoSession } from './video-store'

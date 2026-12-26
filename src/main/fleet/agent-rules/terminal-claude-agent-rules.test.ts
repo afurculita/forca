@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { normalizeAgentRulesConfig } from '../../../shared/fleet/agent-rules/agent-rules-config'
-import { CLAUDE_PERMISSION_REQUEST_DECISION } from '../../agent-hooks/server/claude-permission-hook-hold'
+import { CLAUDE_PERMISSION_REQUEST_DECISION } from '../../agent-hooks/server/claude/claude-permission-hook-hold'
 import {
   AGENT_TOOL_DECISION_HEADER,
   CLAUDE_PRE_TOOL_USE_DECISION

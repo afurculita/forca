@@ -1,6 +1,6 @@
 // Forca fork (fleet/plans/start-box-results.md): which panes draw the Start box's own sidebar list.
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotGroup } from '../../../../shared/bots/bot-group'
+import type { BotGroup } from '../../../../shared/bots/groups/bot-group'
 import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/floating-workspace-worktree'
 
 /**

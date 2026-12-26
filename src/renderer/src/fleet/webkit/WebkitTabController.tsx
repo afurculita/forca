@@ -9,7 +9,7 @@ import { registerBrowserClientPagePositionSync } from '@/components/browser-pane
 import {
   isWebviewDragPassthroughActive,
   registerWebviewDragPassthroughSurface
-} from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
+} from '@/lib/browser/guest/webview-drag-passthrough'
 import { opensInWebkit } from '../../../../shared/fleet/webkit/webkit-tabs'
 import { setWebkitTab, useWebkitTabs } from './webkit-tab-store'
 import {

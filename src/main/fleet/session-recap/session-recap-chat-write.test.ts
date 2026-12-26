@@ -6,7 +6,7 @@ const config = vi.hoisted(() => ({ model: 'haiku' as string }))
 vi.mock('./session-recap-store', () => ({
   readSessionRecapConfig: async () => ({ model: config.model, awayMinutes: 30 })
 }))
-vi.mock('../../bots/bot-chat-status-line', () => ({ writeInChat: vi.fn() }))
+vi.mock('../../bots/chats/bot-chat-status-line', () => ({ writeInChat: vi.fn() }))
 
 const { catchUpIntoChat } = await import('./session-recap-chat-write')
 

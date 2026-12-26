@@ -1,7 +1,7 @@
 // Forca fork (fleet/plans/start-box-results.md, step 4): which agents the agent chip offers, and
 // which one it shows. Pure, so it is tested without the stores.
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
+import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import { listAgentMenuRows } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 

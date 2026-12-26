@@ -3,7 +3,7 @@
 // page's webview is looked up when the browser pages change, not while rendering (React Compiler
 // would keep the first answer), so a webview made late, or again after a discard, gets the theme.
 import { useAppStore } from '@/store/index'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 
 export type SiteThemeParts = {
   css: string

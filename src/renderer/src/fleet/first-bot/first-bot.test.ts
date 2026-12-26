@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BotAgentMenuModel } from '../../../../shared/bots/bot-agent-choices'
+import type { BotAgentMenuModel } from '../../../../shared/bots/settings/bot-agent-choices'
 import { firstBotAgentRows, pickFreeOpenCodeModel } from './first-bot-brains'
 import {
   EMPTY_FIRST_BOT_DRAFT,

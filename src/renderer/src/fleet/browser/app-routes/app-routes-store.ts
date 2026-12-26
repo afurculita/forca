@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import type { FleetAppRoute } from '../../../../../shared/fleet/app-routes'
 
 // Forca fork (LOCAL-269): the route waiting for its values (`/posts/[id]` asks for `id`), and

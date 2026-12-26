@@ -12,8 +12,8 @@ import {
 } from '@/components/native-chat/pane/ownership/native-chat-view-memory'
 import { useNativeChatRewind } from '@/components/native-chat/messages/actions/use-native-chat-rewind'
 import type { StructuredAgentSessionWriteOutcome } from '@/components/native-chat/session/structured/writes/use-structured-agent-session-mutate'
-import { readNativeChatComposerDraft } from '@/components/native-chat/drafts/native-chat-composer-draft-store'
-import { clearNativeChatComposerDraftsForTests } from '@/components/native-chat/drafts/native-chat-draft-reset'
+import { readNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
+import { clearNativeChatComposerDraftsForTests } from '@/store/native-chat/drafts/native-chat-draft-reset'
 import { resetEditResendForTests } from './edit-resend-store'
 import { useEditResendSender } from './use-edit-resend-sender'
 

@@ -9,7 +9,7 @@ vi.mock('./agent-rules-store', () => {
   })
   return { loadAgentRulesConfig: async () => config, agentRulesConfigNow: () => config }
 })
-vi.mock('../../bots/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
+vi.mock('../../bots/chats/bot-chat-status-line', () => ({ writeInChat: () => undefined }))
 
 const ALL_OPTIONS: RequestPermissionRequest['options'] = [
   { optionId: 'always', name: 'Always allow', kind: 'allow_always' },

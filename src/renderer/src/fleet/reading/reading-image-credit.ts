@@ -4,7 +4,7 @@
 // the page already talks to. The reply is plain text by the time it leaves the page, and is
 // checked and cached here.
 import { useEffect, useState } from 'react'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { isRecord, line, webLink } from './reading-sanitize'
 
 export type ImageCredit = { author: string; license: string; licenseUrl: string }

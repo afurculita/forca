@@ -1,6 +1,6 @@
 // Forca fork: the seam in bot-template-create.ts keeps the first-bot screen's id on the bot.
 import { describe, expect, it } from 'vitest'
-import { botTemplateCreation } from '../bots/bot-template-create'
+import { botTemplateCreation } from '../bots/create/bot-template-create'
 
 const deps = {} as Parameters<typeof botTemplateCreation>[0]
 

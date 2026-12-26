@@ -3,7 +3,7 @@
 import React from 'react'
 import { FilePlus, FileText, Globe, TerminalSquare } from 'lucide-react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
+import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import type { TabBarCreateRowItem } from '@/components/tab-bar/create-menu/tab-bar-create-row-item'
 import { StartBoxAgentChip } from './StartBoxAgentChip'
 import { StartBoxKindChips } from './StartBoxKindChips'

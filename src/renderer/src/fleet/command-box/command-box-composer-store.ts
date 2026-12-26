@@ -2,7 +2,7 @@
 // the text; this store tells the list what it holds, and hands a picked "Ask" row the input's
 // finished message (pills, skills and pasted files resolved) to launch with.
 import { create } from 'zustand'
-import type { NativeChatComposerHandle } from '@/components/native-chat/composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 
 type CommandBoxComposerState = {
   /** The chat input is on screen in the Start box, in place of the plain search field. */

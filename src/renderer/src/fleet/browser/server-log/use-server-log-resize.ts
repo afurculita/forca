@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
+import { acquireWebviewsDragPassthrough } from '@/lib/browser/guest/webview-drag-passthrough'
 import { SERVER_LOG_MIN_HEIGHT, setServerLogHeight } from './server-log-state'
 
 // Forca fork (LOCAL-264): drag the server log's top edge to make it taller or shorter.

@@ -4,7 +4,7 @@
 // adds. Behind a setting, since every video is a page load. Kept between runs by playlist and
 // language, and shown by itself next time.
 import { create } from 'zustand'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   VIDEO_PLAYLIST_SCRIPT,

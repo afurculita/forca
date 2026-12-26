@@ -7,7 +7,7 @@ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { homedir } from 'node:os'
 import { copyFile, mkdir, readdir, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { connectorStateFolder } from '../../bots/profile-state-root'
+import { connectorStateFolder } from '../../bots/core/profile-state-root'
 import { writeFileAtomic } from '../trackers/atomic-write'
 import type {
   CallMeta,

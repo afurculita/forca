@@ -4,7 +4,7 @@
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import { usePageShell } from './use-page-shell'
 import { useVideoCards } from './video-hover-card'

@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import {
   registeredWebContentsIds,
   webviewRegistry
-} from '@/components/browser-pane/host-guest/webview-registry'
+} from '@/lib/browser/guest/webview-registry'
 import { adblockHostOf } from '../../../../shared/fleet/adblock/adblock-types'
 import {
   adblockOffSiteForPage,

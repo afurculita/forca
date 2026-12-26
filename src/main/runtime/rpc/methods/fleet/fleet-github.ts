@@ -8,7 +8,7 @@ import {
   FleetGitHubSectionParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-github-params'
 import { getRepoRoutingConnectionId } from '../../../../../shared/execution-host/execution-host'
-import { readGitHubRepoPathUnlessWslStopped } from '../../../../ipc/source-control/github-repo-routing'
+import { readGitHubRepoPathUnlessWslStopped } from '../../../../github/repositories/github-repo-routing'
 import {
   cancelRepoRun,
   getRepoSection,

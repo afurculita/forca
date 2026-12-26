@@ -2,7 +2,7 @@
 // and 3): the blocked card over each pane of this workspace whose page a rule blocks (main already
 // stopped the page), or the calm search box over a calm site's feed. The toolbar stays usable.
 import { useLayoutEffect, useState } from 'react'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { focusBlockForUrl, focusLockedAt } from '../../../../shared/fleet/focus/focus-sites'

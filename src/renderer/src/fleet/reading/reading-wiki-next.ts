@@ -1,7 +1,7 @@
 // Forca fork: "Read next" for a wiki article (fleet/plans/wikipedia.md, step 5). Like link peeks,
 // the page asks its own wiki: a `morelike:` search for articles like this one. Each result then
 // gets the same summary a link peek shows. Free: no model.
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { isRecord, line, webLink } from './reading-sanitize'
 import { peekWikiArticle, type WikiPeek } from './reading-wiki-peek'
 

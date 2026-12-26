@@ -5,7 +5,7 @@ import { History } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuLabel } from '@/components/ui/dropdown-menu'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { getCatalogEntry } from '@/components/agent/launch-menu/use-tab-agent-menu-launch'
-import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
+import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   agentMenuRowSupportsChat,

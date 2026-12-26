@@ -4,7 +4,7 @@ import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboar
 import {
   dashboardRowBucketProjection,
   readAgentRowTurnRecords
-} from '@/components/dashboard/rows/dashboard-row-bucket'
+} from '@/store/slices/agent-status/projection/dashboard-row-bucket'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'

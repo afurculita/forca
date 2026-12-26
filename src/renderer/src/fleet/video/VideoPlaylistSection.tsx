@@ -2,7 +2,7 @@
 // when the video plays from a playlist and the setting is on; one click sums up the whole list.
 import { useEffect, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import type { GuestPlaylist } from '../../../../shared/fleet/video/video-guest-scripts'
 import {
   readPlaylist,

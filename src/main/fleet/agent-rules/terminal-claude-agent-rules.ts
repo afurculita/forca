@@ -6,7 +6,7 @@ import type { AgentHookSource } from '../../../shared/agent-hook-listener/transp
 import { parseAgentHookJson } from '../../../shared/agent-hook-listener/request-body'
 import { agentRulesConfigEmpty } from '../../../shared/fleet/agent-rules/agent-rules-config'
 import { claudeAgentRuleRequest } from '../../../shared/fleet/agent-rules/agent-rules-normalize'
-import { CLAUDE_PERMISSION_REQUEST_DECISION } from '../../agent-hooks/server/claude-permission-hook-hold'
+import { CLAUDE_PERMISSION_REQUEST_DECISION } from '../../agent-hooks/server/claude/claude-permission-hook-hold'
 import {
   AGENT_TOOL_DECISION_HEADER,
   CLAUDE_PRE_TOOL_USE_DECISION

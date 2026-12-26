@@ -5,7 +5,7 @@ import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { NativeChatRewindSurface } from '@/components/native-chat/messages/actions/use-native-chat-rewind-host'
-import { nativeChatReplyQuoteOf } from '@/components/native-chat/composer/reply/native-chat-reply-quote'
+import { nativeChatReplyQuoteOf } from '@/store/native-chat/replies/native-chat-reply-quote'
 import { setEditingMessage, useEditingMessage } from './edit-resend-store'
 
 /** Offered where rewind is, on the person's own text: not a reply (its quote is hidden), not a send in flight. */

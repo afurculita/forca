@@ -25,7 +25,7 @@ import {
 } from '@/components/app-rail/AppRailButton'
 
 const RailBotsSection = lazyWithPreload(() =>
-  import('@/components/bots/SidebarBotsSection').then((module) => ({
+  import('@/components/bots/sidebar/SidebarBotsSection').then((module) => ({
     default: module.SidebarBotsSection
   }))
 )

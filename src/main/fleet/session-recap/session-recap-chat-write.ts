@@ -3,7 +3,7 @@
 // like Claude Code's own recap, a return with nothing written (summaries off, or a Claude chat
 // whose cache went cold) shows nothing. A recap you asked for says why instead; a failure is
 // reported to the recap bar.
-import { writeInChat } from '../../bots/bot-chat-status-line'
+import { writeInChat } from '../../bots/chats/bot-chat-status-line'
 import {
   SESSION_RECAP_CHAT_ID_PREFIX,
   SESSION_RECAP_CHAT_PRESENTATION,

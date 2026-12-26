@@ -3,7 +3,7 @@
 // fails quietly: a page that cannot be read just keeps showing itself.
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { toReadingArticle, type ReadingArticle } from './reading-article'
 import { failedAddressOf, keepWikiCopy, keptWikiCopy } from './wiki-kept'
 import { EXTRACT_SCRIPT, READERABLE_SCRIPT, scrollPageScript } from './reading-guest-scripts'

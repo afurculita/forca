@@ -5,7 +5,7 @@
 // (a narrow window, theater mode), the tools dock beside the page instead; in full screen they hide.
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { runInVideoPage } from './video-actions'
 

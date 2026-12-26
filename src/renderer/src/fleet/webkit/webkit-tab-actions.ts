@@ -2,7 +2,7 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { mayMoveToWebkit, webkitRuleSite } from '../../../../shared/fleet/webkit/webkit-tabs'
 import {
   isWebkitPage,

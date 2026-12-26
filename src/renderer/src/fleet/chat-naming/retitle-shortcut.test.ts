@@ -4,7 +4,7 @@ import { keybindingMatchesAction } from '../../../../shared/keybindings/matching
 import {
   createAppCommandHandlers,
   type AppShortcutState
-} from '@/lib/app-commands/app-command-handlers'
+} from '@/app-shell/app-commands/app-command-handlers'
 import { activeChatToRetitle, retitleChat } from './retitle-chat'
 
 vi.mock('./retitle-chat', () => ({

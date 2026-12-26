@@ -8,7 +8,7 @@ import {
   AGENT_MEMORY_UNSORTED_TOPIC,
   splitAgentMemoryTopic
 } from '../../shared/agent-memory/agent-memory-topics'
-import { connectorStateFolder } from '../bots/profile-state-root'
+import { connectorStateFolder } from '../bots/core/profile-state-root'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import { agentMemoryFile } from './agent-memory-history'
 import { youScope } from './agent-memory-scopes'

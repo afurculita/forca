@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bug, Copy, Gamepad2, Shuffle, Wand2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import type { BrowserLoadError } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { describeBrowserLoadFailure } from '../../../../../shared/browser/navigation/browser-load-failure'
 import { DevServerDownCard } from '../dev-badge/DevServerDownCard'

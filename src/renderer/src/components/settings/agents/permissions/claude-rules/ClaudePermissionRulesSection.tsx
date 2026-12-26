@@ -21,7 +21,7 @@ import {
   CLAUDE_PERMISSION_LISTS,
   type ClaudePermissionRulesFile
 } from '../../../../../../../shared/claude/permission-rules/claude-permission-rules'
-import type { SettingsHostScope } from '../../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '../../../../../runtime/hosts/selection/settings-host-scope'
 import { SearchableSetting } from '../../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../../section-layout/SettingsGroup'
 import { SettingsSegmentedControl } from '../../../form-controls/SettingsFormControls'

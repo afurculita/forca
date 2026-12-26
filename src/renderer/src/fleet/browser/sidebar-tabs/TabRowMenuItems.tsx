@@ -33,7 +33,7 @@ import {
   revealInFileManager
 } from '@/lib/files/os-open/reveal-in-file-manager'
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { reloadBrowserPageWebview } from '@/components/browser-pane/navigate/browser-reload-action'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { RoomMoveMenuItems } from '../../chat-rooms/RoomMoveMenuItems'
