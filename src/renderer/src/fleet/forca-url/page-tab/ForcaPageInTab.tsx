@@ -92,7 +92,12 @@ function PageBody({ page, pageId }: { page: ForcaTabPage; pageId: string }): Rea
       return <FocusPageInTab pageId={pageId} tab={page.tab} />
     case 'page': {
       const Page = SIMPLE_PAGES[page.page]
-      return <Page />
+      // Why: these pages expect the full-window column parent; in the row cover Automations' <main> got 0 width.
+      return (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <Page />
+        </div>
+      )
     }
   }
 }
