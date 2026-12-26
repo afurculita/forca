@@ -4,7 +4,7 @@ export type SessionPauseLevel = 'hold' | 'freeze'
 
 /** Why a chat could be held but not frozen: no freeze on this OS, or no process of its own here
  * (a remote or WSL agent, or a Codex server shared with other chats). */
-export type SessionFreezeRefusal = 'unsupported-platform' | 'no-own-process'
+export type SessionFreezeRefusal = 'freeze-failed' | 'no-own-process'
 
 export type SessionPauseState = {
   sessionId: string

@@ -20,6 +20,8 @@ type Entry = SessionPauseState & {
   /** Worker chats this pause covers, and the PTY roots of worker terminals it froze. */
   workerSessions?: string[]
   workerPids?: number[]
+  /** Windows only: the processes suspended under those terminals, each resumed once. */
+  workerTreePids?: number[]
 }
 
 const entries = new Map<string, Entry>()
@@ -69,15 +71,19 @@ function serialized<T>(task: () => Promise<T>): Promise<T> {
 }
 
 function publicState(entry: Entry): SessionPauseState {
-  const { rootPid: _root, frozenPids: _pids, workerSessions, workerPids, ...state } = entry
+  const {
+    rootPid: _root,
+    frozenPids: _pids,
+    workerTreePids: _tree,
+    workerSessions,
+    workerPids,
+    ...state
+  } = entry
   const workers = (workerSessions?.length ?? 0) + (workerPids?.length ?? 0)
   return workers > 0 ? { ...state, workers } : state
 }
 
 function ownRoot(sessionId: string): number | SessionFreezeRefusal {
-  if (process.platform === 'win32') {
-    return 'unsupported-platform'
-  }
   const root = listAgentProcessRoots().find((entry) => entry.agentSessionId === sessionId)
   return root?.pid ?? 'no-own-process'
 }
@@ -128,10 +134,16 @@ async function pauseOne(sessionId: string, level: SessionPauseLevel, by?: string
   if (level === 'freeze' && entry.level !== 'freeze') {
     const root = ownRoot(sessionId)
     if (typeof root === 'number') {
-      entry.frozenPids = await freezeProcessTree(root)
-      entry.rootPid = root
-      entry.level = 'freeze'
-      delete entry.freezeRefused
+      const frozen = await freezeProcessTree(root).catch(() => [])
+      if (frozen.length > 0) {
+        entry.frozenPids = frozen
+        entry.rootPid = root
+        entry.level = 'freeze'
+        delete entry.freezeRefused
+      } else {
+        // Windows may block the suspend step (a locked-down PowerShell); claiming frozen would lie.
+        entry.freezeRefused = 'freeze-failed'
+      }
     } else {
       entry.freezeRefused = root
     }
@@ -162,15 +174,25 @@ async function pauseWorkers(entry: Entry, level: SessionPauseLevel, workers: Cha
     }
   }
   const pids = new Set(entry.workerPids)
-  if (level === 'freeze' && process.platform !== 'win32') {
-    for (const pid of workers.terminalPids) {
-      if (!pids.has(pid) && (await signalTerminal(pid, 'SIGSTOP'))) {
+  const tree = [...(entry.workerTreePids ?? [])]
+  if (level === 'freeze') {
+    for (const pid of workers.terminalPids.filter((terminal) => !pids.has(terminal))) {
+      if (process.platform === 'win32') {
+        const frozen = await freezeProcessTree(pid).catch(() => [])
+        if (frozen.length > 0) {
+          pids.add(pid)
+          tree.push(...frozen)
+        }
+      } else if (await signalTerminal(pid, 'SIGSTOP')) {
         pids.add(pid)
       }
     }
   }
   entry.workerSessions = [...sessions]
   entry.workerPids = [...pids]
+  if (tree.length > 0) {
+    entry.workerTreePids = tree
+  }
 }
 
 /** Hold, or freeze; freezing a held chat keeps its first pause time. `workers` are the chat's
@@ -207,8 +229,12 @@ async function resumeOne(sessionId: string, end: 'resumed' | 'closed'): Promise<
       await resumeOne(worker, 'resumed')
     }
   }
-  for (const pid of entry.workerPids ?? []) {
-    await signalTerminal(pid, 'SIGCONT')
+  if (process.platform === 'win32') {
+    await thawProcessTree(0, entry.workerTreePids ?? [])
+  } else {
+    for (const pid of entry.workerPids ?? []) {
+      await signalTerminal(pid, 'SIGCONT')
+    }
   }
   return true
 }

@@ -2,12 +2,24 @@
 // The provider launcher and its owner-pipe watcher stay running: they reap and back stop the group.
 import { basename } from 'node:path'
 import { runProcess } from '@orca/process-host'
+import { readWindowsProcessIdentityTableFresh } from '../../windows/windows-process-table'
+import { setWindowsProcessesSuspended } from './windows-process-suspend'
 
 type ProcessRow = { pid: number; ppid: number; pgid: number; command: string }
 
 const KEEP_RUNNING = new Set(['orca-provider-exec'])
 
 async function readProcessRows(): Promise<ProcessRow[]> {
+  if (process.platform === 'win32') {
+    // Windows has no process groups; pgid 0 matches no tree member.
+    const rows = await readWindowsProcessIdentityTableFresh()
+    return rows.map((row) => ({
+      pid: row.pid,
+      ppid: row.ppid,
+      pgid: 0,
+      command: row.name.replace(/\.exe$/i, '')
+    }))
+  }
   const result = await runProcess({
     program: 'ps',
     args: ['-A', '-o', 'pid=,ppid=,pgid=,comm='],
@@ -74,14 +86,20 @@ function signal(pid: number, name: 'SIGSTOP' | 'SIGCONT'): boolean {
   }
 }
 
+async function signalAll(pids: readonly number[], stop: boolean): Promise<number[]> {
+  if (process.platform === 'win32') {
+    return setWindowsProcessesSuspended(pids, stop)
+  }
+  return pids.filter((pid) => signal(pid, stop ? 'SIGSTOP' : 'SIGCONT'))
+}
+
 /** Stops the agent first so it cannot react to its children stopping; a second pass catches forks. */
 export async function freezeProcessTree(rootPid: number): Promise<number[]> {
   const frozen = new Set<number>()
   for (let pass = 0; pass < 2; pass++) {
-    for (const pid of processTreeOf(rootPid, await readProcessRows())) {
-      if (!frozen.has(pid) && signal(pid, 'SIGSTOP')) {
-        frozen.add(pid)
-      }
+    const fresh = processTreeOf(rootPid, await readProcessRows()).filter((pid) => !frozen.has(pid))
+    for (const pid of await signalAll(fresh, true)) {
+      frozen.add(pid)
     }
   }
   return [...frozen]
@@ -89,6 +107,11 @@ export async function freezeProcessTree(rootPid: number): Promise<number[]> {
 
 /** Resumes children before the agent, so its first look sees them running. */
 export async function thawProcessTree(rootPid: number, frozen: readonly number[]): Promise<void> {
+  // A Windows resume undoes one suspend, so only the processes this pause suspended get one.
+  if (process.platform === 'win32') {
+    await signalAll(frozen.toReversed(), false)
+    return
+  }
   const tree = processTreeOf(rootPid, await readProcessRows().catch(() => []))
   const all = [...new Set([...frozen, ...tree])]
   const order = tree.toReversed()
@@ -97,7 +120,5 @@ export async function thawProcessTree(rootPid: number, frozen: readonly number[]
       order.unshift(pid)
     }
   }
-  for (const pid of order) {
-    signal(pid, 'SIGCONT')
-  }
+  await signalAll(order, false)
 }

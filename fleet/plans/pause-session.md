@@ -121,8 +121,10 @@ SIGSTOP on the whole tree for 3 and 10 minutes. Scripts and logs: `~/.cache/forc
   `agentSession.cancel` in `src/main/runtime/rpc/methods/structured-sessions/`. The host freezes
   its own processes. The renderer and mobile call them the same way for local and remote chats.
 - **Mobile:** the same two methods; a Pause/Resume button in the mobile chat.
-- **Windows:** Hold works from the start. No freeze exists yet: phase 5 adds `NtSuspendProcess`
-  on the chat's job object. Until then Windows shows Hold only.
+- **Windows:** Hold works from the start. Freeze (phase 5) calls `NtSuspendProcess` on each process
+  of the chat's tree, through a short PowerShell step, since Windows has no SIGSTOP. Upstream has
+  no chat view on Windows hosts yet, so today this only matters once chats come to Windows; a
+  Windows user's chats on a Mac or Linux host freeze on that host.
 - **Folder workspaces:** nothing git-specific; works the same.
 
 ## Workers
@@ -154,8 +156,20 @@ shell and its jobs). Resume thaws them all. A worker can still be resumed on its
    resumes); the bar shows no count of running commands (the host does not report one yet).
    Left for follow-ups: the mobile button, Pause in the sidebar row menu, the mark in the Work
    section, and the sidebar mark for chats whose pane was never opened since launch.
-4. **Workers.** Pause and resume follow the chat's workers and their terminals.
-5. **Windows.** Freeze through the chat's job object; show the button on Windows.
+4. **Workers.** Done 2026-12-27 (41126155a3). Pause and resume follow the chat's workers
+   (`session-pause-workers.ts` walks live dispatches down 6 levels, plus their bound terminals).
+   A worker chat paused with its parent shows "Paused with the chat that started it", and can
+   still be resumed on its own. Worker terminals are frozen only on Freeze, through
+   `signalPosixPtyProcessGroups`. The bar says "Frozen with 1 worker". Tested live with a real
+   Claude chat and one Haiku worker: freeze stopped the worker's loop, resume restarted it, hold
+   covered the worker too. Not tested: workers in a terminal (TUI) agent.
+5. **Windows.** Done 2026-12-27. No job object needed: `windows-process-suspend.ts` suspends
+   each process of the tree with `NtSuspendProcess` (a PowerShell `Add-Type` step, run hidden),
+   parents first, and resumes the same processes children first. Only processes this pause
+   suspended are resumed, because a Windows resume undoes one suspend. If nothing could be
+   suspended (a locked-down PowerShell, say), the chat stays on Hold and the bar says "Freeze did
+   not work here, so it only holds", instead of claiming it froze. Worker terminals freeze the
+   same way. Not run on Windows: this Parallels edition has no `prlctl exec`.
 
 ## Not now
 

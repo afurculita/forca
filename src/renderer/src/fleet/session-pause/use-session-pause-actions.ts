@@ -19,8 +19,8 @@ export type SessionPauseActions = {
 export function useFreezeRefusalText(): (reason: SessionFreezeRefusal) => string {
   const t = useTranslate()
   return (reason) =>
-    reason === 'unsupported-platform'
-      ? t('fleet.sessionPause.freezeUnsupported', 'Freeze is not available on Windows yet.')
+    reason === 'freeze-failed'
+      ? t('fleet.sessionPause.freezeFailed', 'Freeze did not work here, so it only holds.')
       : t('fleet.sessionPause.freezeShared', 'It can only hold: its agent process is shared.')
 }
 
