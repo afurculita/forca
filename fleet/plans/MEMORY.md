@@ -2,6 +2,7 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-27 Lesson: when signing PR commits with 'git rebase --exec ... -S' before a force-push, gate the push with && on the rebase's exit code AND a zero-unsigned check, never on set -e. On 2026-12-27 1Password failed mid-rebase, the rebase stopped at commit 1, and a force-push sent that 1-commit unsigned HEAD to PR 68033 (restored from the old sha). · from: Claude Chat "Fix PR comments"
 - 2026-12-26 Lesson: In Forca, Agent tool worktrees (isolation worktree) start from upstream Orca's default branch, not fork main; tell helpers to fast-forward onto main first. pnpm tc:* and pnpm test refuse a symlinked node_modules, so helpers call the typecheck and run-vitest scripts directly. · from: Claude Chat "Forca Tasks: Two Roadmap Layouts"
 - 2026-12-26 Decided: Tasks is a fixed, non-removable tab in each workspace's sidebar (fleet-tasks tab kind, one per workspace, scoped to its project), never a full page; Roadmap ships both Board and List layouts with a switch (fleet/plans/tasks-redesign.md) · from: Claude Chat "Forca Tasks: Two Roadmap Layouts"
 - 2026-12-26 Lesson: Daily sync: the Forca Live kickstart restart kills the chat's own background shells (an e2e run died at test 48). Start e2e and other long runs detached with perl setsid before the kickstart. · from: Claude Chat "Daily Forca sync and Live restart"
