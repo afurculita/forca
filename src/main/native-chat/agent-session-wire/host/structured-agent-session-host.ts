@@ -28,6 +28,7 @@ import { createStructuredAgentSessionWorkspaceSleeper } from '../termination/str
 import { assessUpdateChats } from '../termination/structured-agent-session-update'
 import { rewindCheckpointsAsMovedChat } from '../../checkpoints/rewind-checkpoint-moved-chat'
 import { createStructuredAgentSessionRewindCheckpoints as createCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
+import { isSessionPaused } from '../../../fleet/session-pause/session-pause'
 
 import {
   stopForMove,
@@ -160,7 +161,8 @@ export class StructuredAgentSessionHost {
       serialize: (sessionId, task) => this.serialize(sessionId, task),
       open: (id) => this.conversationDelivery.open(id, { signal: this.lifetime.signal }),
       // In-flight starts count as execution before a child is indexed.
-      deliveryActive: (id) => this.runtimeState.hasDeliveryWork(id),
+      // Forca fork: a paused chat counts as busy, so the idle sweep never stops it.
+      deliveryActive: (id) => this.runtimeState.hasDeliveryWork(id) || isSessionPaused(id),
       closeStatus: usageLimit.closeStatus(() => this.usageLimitContinue, this.tabs),
       childWorkOpen: this.clientDelivery.childWorkOpen,
       viewed: (sessionId) => this.clientDelivery.subscribers.subscriberCount(sessionId) > 0

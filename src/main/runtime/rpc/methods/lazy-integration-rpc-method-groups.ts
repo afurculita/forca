@@ -126,6 +126,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
     ['fleetSessionRecap.'],
     async () => (await import('./fleet/fleet-session-recap')).FLEET_SESSION_RECAP_METHODS
   ),
+  // Forca fork: pause and resume a chat.
+  prefixRpcMethodGroup(
+    ['fleetSessionPause.'],
+    async () => (await import('./fleet/fleet-session-pause')).FLEET_SESSION_PAUSE_METHODS
+  ),
   // Forca fork: "Find icons" for projects.
   prefixRpcMethodGroup(
     ['fleetIcons.'],

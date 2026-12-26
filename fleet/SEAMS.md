@@ -746,6 +746,25 @@ chip would list, the chip is hidden. Code: `src/renderer/src/fleet/command-cards
 | `src/main/runtime/rpc/callers/teammate-method-classes.json`                                  | `fleetCommandOutput.tail` under `refused`, after `fleetSubagentSummary.summarize`                                                                                                                                | Re-add the entry.                                                                                                                                                                             |
 | Generated: `src/shared/rpc-contract/rpc-params-catalog.generated.ts`, `locales/en.json`      | Made by `pnpm run generate:rpc-params-catalog` and `pnpm run sync:localization-catalog`                                                                                                                          | Regenerate.                                                                                                                                                                                   |
 
+## Pause a chat: hold and freeze (fleet/plans/pause-session.md)
+
+Hold makes a chat's next tool call (Claude, subagents included) or next turn (Codex) wait until
+Resume. Freeze also SIGSTOPs the agent's whole process tree, except the provider launcher and its
+watcher. The state lives in `~/.orca/fleet-session-pause.json`, so a frozen chat can be resumed
+after a restart. Code: `src/main/fleet/session-pause/`, `src/shared/fleet/session-pause/`,
+`src/shared/rpc-contract/fleet/fleet-session-pause-params.ts`,
+`src/main/runtime/rpc/methods/fleet/fleet-session-pause.ts`; the Claude gate sits in our
+`src/main/fleet/agent-rules/claude-agent-rules.ts`.
+
+| Upstream file                                                                                 | Our change                                                                                                                | On conflict                                                                           |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `src/main/codex/structured/turns/codex-structured-turn-start.ts`                              | `waitWhileSessionHeld` import; one `await` line at the top of `dispatchCodexTurn`'s body, before `peekMcpAppModelContext` | Re-add the line before the turn starts.                                               |
+| `src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts`               | `isSessionPaused` import; the lifetime's `deliveryActive` also answers true for a paused chat                             | Re-add the `\|\| isSessionPaused(id)`; without it the idle sweep stops a paused chat. |
+| `src/main/native-chat/agent-session-wire/termination/structured-agent-session-child-close.ts` | `resumeSessionBeforeClose` import; one `await` line at the top of `joinStructuredAgentSessionChildClose`                  | Re-add it; without it a frozen agent is killed without a clean shutdown.              |
+| `lazy-integration-rpc-method-groups.ts`                                                       | a lazy group for `fleetSessionPause.` before the `fleetIcons.` one                                                        | Re-add the group, then run `pnpm run generate:rpc-params-catalog`.                    |
+| `src/main/runtime/rpc/callers/teammate-method-classes.json`                                   | `fleetSessionPause.get`, `.pause`, `.resume` under `refused`                                                              | Re-add them.                                                                          |
+| Generated: `src/shared/rpc-contract/rpc-params-catalog.generated.ts`                          | Made by `pnpm run generate:rpc-params-catalog`                                                                            | Regenerate.                                                                           |
+
 ## Quick prompt for a new chat (fleet/plans/spaces-rooms.md, "Quick prompt")
 
 | Upstream file                                                                                   | Our change                                                                                                                       | On conflict                                                                                                    |

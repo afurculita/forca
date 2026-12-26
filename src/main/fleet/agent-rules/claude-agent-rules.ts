@@ -13,6 +13,10 @@ import {
   agentRuleDenyReason,
   noteAgentRuleInChat
 } from './agent-rules-answer'
+import {
+  claudePauseGate,
+  CLAUDE_PAUSE_HOOK_TIMEOUT_S
+} from '../session-pause/session-pause-claude-gate'
 
 type ClaudeHooks = ClaudeAgentSdkOptions['hooks']
 
@@ -29,9 +33,13 @@ function rememberFolder(sessionId: string, cwd: string): void {
 }
 
 function denyHook(sessionId: string, launchCwd: string | null): HookCallback {
-  return async (input) => {
+  return async (input, _toolUseId, { signal }) => {
     if (input.hook_event_name !== 'PreToolUse') {
       return {}
+    }
+    const paused = await claudePauseGate(sessionId, signal)
+    if (paused) {
+      return paused
     }
     const cwd = input.cwd || launchCwd
     if (cwd) {
@@ -70,7 +78,10 @@ export function withClaudeAgentRulesHook(
   return {
     hooks: {
       ...hooks,
-      PreToolUse: [...(hooks?.PreToolUse ?? []), { hooks: [denyHook(sessionId, cwd)] }]
+      PreToolUse: [
+        ...(hooks?.PreToolUse ?? []),
+        { hooks: [denyHook(sessionId, cwd)], timeout: CLAUDE_PAUSE_HOOK_TIMEOUT_S }
+      ]
     }
   }
 }

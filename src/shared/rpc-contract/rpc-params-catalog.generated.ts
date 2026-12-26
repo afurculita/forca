@@ -657,6 +657,10 @@ import {
   FleetReadingSimplerParams
 } from './fleet/fleet-reading-params'
 import {
+  FleetSessionPauseIdParams,
+  FleetSessionPauseParams
+} from './fleet/fleet-session-pause-params'
+import {
   FleetSessionRecapCatchUpParams,
   FleetSessionRecapConfigParams,
   FleetSessionRecapFactsParams,
@@ -2208,6 +2212,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetReading.plan': FleetReadingPlanParams,
   'fleetReading.quiz': FleetReadingQuizParams,
   'fleetReading.simpler': FleetReadingSimplerParams,
+  'fleetSessionPause.get': FleetSessionPauseIdParams,
+  'fleetSessionPause.pause': FleetSessionPauseParams,
+  'fleetSessionPause.resume': FleetSessionPauseIdParams,
   'fleetSessionRecap.catchUp': FleetSessionRecapCatchUpParams,
   'fleetSessionRecap.config': null,
   'fleetSessionRecap.get': FleetSessionRecapIdParams,

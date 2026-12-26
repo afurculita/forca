@@ -23,6 +23,7 @@ import { isCodexAppServerUnsupportedError } from '../../app-server/codex-app-ser
 import { readCodexTurnId } from '../../app-server/codex-structured-thread-facts'
 import { codexStopTarget } from './codex-structured-turn-open-wait'
 import { codexDispatchRejection } from './codex-structured-turn-end-settlement'
+import { waitWhileSessionHeld } from '../../../fleet/session-pause/session-pause'
 
 type TargetedTurnInput = CodexTurnInput & { liveTurnId?: string }
 
@@ -269,6 +270,7 @@ export async function dispatchCodexTurn(
     answeredAt = session.dispatchEchoes.tick()
   }
   // Taken only once the write may have reached Codex; a send admitted again carries it then.
+  await waitWhileSessionHeld(input.sessionId, input.signal) // Forca fork: a held chat's next turn waits.
   const context = peekMcpAppModelContext(input.sessionId)
   try {
     answer = await startCodexTurn(session, {

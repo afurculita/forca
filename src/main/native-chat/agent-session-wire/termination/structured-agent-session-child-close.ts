@@ -13,6 +13,7 @@ import { stopAgentSessionProviderRoot } from './structured-agent-session-provide
 import { releaseStoredStructuredAgentSessionOwnerAfterExit } from '../host/structured-agent-session-lease-release'
 import { isSurfaceReleasableAgentSessionRecord } from '../../../runtime/agent-session/ownership/agent-session-surface-release-transition'
 import type { StructuredAgentSessionAttachLock } from '../acquisition/structured-agent-session-attach-lock'
+import { resumeSessionBeforeClose } from '../../../fleet/session-pause/session-pause'
 
 /** A writer without exit or delivered-kill evidence remains unverifiable. */
 type StructuredAgentSessionChildCloseVerdict = 'exited' | 'unverifiable'
@@ -23,6 +24,7 @@ export async function joinStructuredAgentSessionChildClose(
   child: StructuredAgentSessionProviderChild,
   observeClose?: AgentSessionCloseObserver
 ): Promise<StructuredAgentSessionChildCloseVerdict> {
+  await resumeSessionBeforeClose(sessionId) // Forca fork: a frozen agent cannot shut down cleanly.
   // Capture startup state before provider release loses that evidence.
   const unanswered = child.phase === 'starting'
   let observedOutcomeLost = Boolean(child.outcomeLost)
