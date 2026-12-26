@@ -1,5 +1,6 @@
 import type { NativeChatLaunchToolbar } from '../native-chat-composer-types'
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
+import { useForcaSessionPauseControl } from '@/fleet/session-pause/use-forca-session-pause-control'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
 import { ArrowUp, CircleStop, CornerDownRight, ListEnd, Loader2, Save, Square } from 'lucide-react'
@@ -126,6 +127,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const saveReason =
     editSession && sendDisabled && saveReasonId ? editSession.saveBlockedReason : undefined
   const room = useContext(NativeChatRoomContext)
+  const forcaPause = useForcaSessionPauseControl(isWorking)
   const roomReplies = room?.replies
   const mode = useNativeChatPlanMode({
     surface: sessionOptionsSurface,
@@ -371,7 +373,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             )
           }
         ]
-      : [])
+      : []),
+    ...forcaPause
   ]
   const toolbar = (
     <NativeChatComposerToolbar

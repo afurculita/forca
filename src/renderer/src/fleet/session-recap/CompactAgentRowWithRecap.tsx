@@ -21,6 +21,8 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { useChatTask } from '../trackers/sidebar/chat-task-index'
+import { ChatPauseMark } from '../session-pause/ChatPauseMark'
+import { useSessionPause } from '../session-pause/session-pause-client'
 import { ChatTaskKey } from '../trackers/sidebar/ChatTaskKey'
 import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
 import { ChatArchiveMenuItem } from '../sidebar-menus/ChatArchiveMenuItem'
@@ -140,20 +142,25 @@ export function CompactAgentRow(
   const ownRow = agent.rowSource !== 'subagent' && !agent.childRow
   const sessionId = ownRow ? chatPaneKeySessionId(agent.paneKey) : null
   const task = useChatTask(sessionId)
+  const paused = useSessionPause(sessionId) !== null
   // A chat's own row shows what its room holds instead of the agent's last words.
   const upstream = ownRow ? (
     <UpstreamCompactAgentRow {...props} hideStatusText extras={<RoomRowGlance agent={agent} />} />
   ) : (
     <UpstreamCompactAgentRow {...props} />
   )
-  const row = task ? (
-    <div className="flex min-w-0 items-center gap-1">
-      <div className="min-w-0 flex-1">{upstream}</div>
-      <ChatTaskKey sessionId={sessionId} onClick={() => openFleetTaskPage(task.ref)} />
-    </div>
-  ) : (
-    upstream
-  )
+  const row =
+    task || paused ? (
+      <div className="flex min-w-0 items-center gap-1">
+        <div className="min-w-0 flex-1">{upstream}</div>
+        <ChatPauseMark sessionId={sessionId} />
+        {task ? (
+          <ChatTaskKey sessionId={sessionId} onClick={() => openFleetTaskPage(task.ref)} />
+        ) : null}
+      </div>
+    ) : (
+      upstream
+    )
   return (
     <ForcaSessionRecapPeek agent={agent}>
       {ownRow ? (

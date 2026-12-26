@@ -1,9 +1,9 @@
 import { QueuedMessagesBlockedReason } from './queue/NativeChatQueuedMessageRowTools'
+/* eslint-disable max-lines -- Forca fork: its seam lines (recap, tasks, pause) push this past 400 */
 import { useContext } from 'react'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
 import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
@@ -68,6 +68,7 @@ import { dispatchWasWithdrawn } from '../../../../shared/agent-session/requests/
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 // Forca fork: session recap strip (session-recap.md) and task cards (tasks-in-chat.md).
 import { ForcaSessionRecapStrip } from '@/fleet/session-recap/ForcaSessionRecapStrip'
+import { ForcaPausableUsageLimitActionsProvider } from '@/fleet/session-pause/ForcaSessionPauseScope'
 import { useFleetTaskRows } from '@/fleet/chat-session-hooks'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
@@ -370,7 +371,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   </NativeChatContextClearFade>
                 </NativeChatWorkerChipHost>
               </NativeChatDockTranscript>
-              <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
+            <ForcaPausableUsageLimitActionsProvider {...usageProviderProps}>
                 {subagents.dock}
                 <ForcaSessionRecapStrip {...{ controller, transport, prompt }} pane={props} />
                 <NativeChatPairedServerAskStack {...pairedAsks} />
@@ -437,7 +438,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   notices={notices}
                   messages={session.messages}
                 />
-              </NativeChatUsageLimitActionsProvider>
+            </ForcaPausableUsageLimitActionsProvider>
             </NativeChatSubagentSheetLayer>
             {handOff.dialog}
             <NativeChatRewindDialogHost controller={controller.rewind.dialogController} />

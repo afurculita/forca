@@ -3,6 +3,7 @@ import {
   parseAgentSessionInteractionCommand,
   type AgentSessionInteractionCommand
 } from '#shared/agent-session/options/permissions/agent-session-interaction-mode'
+import { resumePausedChatOnSend } from '@/fleet/session-pause/session-pause-client'
 import {
   isStructuredAgentSessionHostCommand,
   type StructuredAgentSessionCommandOutcome
@@ -115,6 +116,7 @@ export async function dispatchNativeChatStructuredComposerText(
   }
   // Forca fork: a `#KEY` picked in the composer puts the task's brief in front (tasks-redesign.md).
   prompt = withForcaTaskContext(transport.sessionId, prompt)
+  resumePausedChatOnSend(transport.sessionId)
   // The composer still owns its draft until admission, so refusal must precede the handoff.
   const body = structuredAgentSessionSendBody(
     prompt,

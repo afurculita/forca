@@ -41260,6 +41260,24 @@
       "command": "Make a follow-up of this chat's task",
       "commandHint": "<title>",
       "needTitle": "Type the task’s title after /task."
+    },
+    "sessionPause": {
+      "failed": "Could not change the pause",
+      "freezeButton": "Freeze: stop everything this chat runs, right now",
+      "freezeNow": "Freeze now",
+      "freezeShared": "It can only hold: its agent process is shared.",
+      "freezeUnsupported": "Freeze is not available on Windows yet.",
+      "frozenDetail": "Everything it runs is stopped where it was.",
+      "frozenFor": "Frozen {{minutes}} min",
+      "heldDetail": "Running commands finish, then it waits.",
+      "markFrozen": "Frozen",
+      "markPaused": "Paused",
+      "pauseButton": "Pause: let running commands finish, start nothing new",
+      "pausedFor": "Paused {{minutes}} min",
+      "pausedNow": "Paused",
+      "resume": "Resume",
+      "resumeButton": "Resume",
+      "resumeHint": "Sending a message resumes it too."
     }
   },
   "projectSetup": {

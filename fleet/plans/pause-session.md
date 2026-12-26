@@ -146,8 +146,14 @@ shell and its jobs). Resume thaws them all. A worker can still be resumed on its
    hold let the running loop finish and kept the next command waiting until resume; closing a
    frozen chat thawed and shut it down cleanly. Not tested: Codex, the idle sweep, a Forca restart
    while frozen, the daemon's own idle stop for detached agents.
-3. **UI.** Pause button, paused bar, sidebar mark, Resume and send, mobile button, all calling
-   `fleetSessionPause.*`.
+3. **UI.** Done 2026-12-27. Built: the Pause button beside Stop (Pause, then Freeze, then
+   Resume), the paused bar under the recap strip (`Paused 4 min`, `Frozen 12 min`, the reason when
+   Freeze is refused, Freeze now, Resume), a pause mark on the sidebar row, and a sent message
+   resumes the chat (commands like `/model` do not). Code in `src/renderer/src/fleet/session-pause/`.
+   Changed from the design: the send button keeps its Send label (Resume's tooltip says a message
+   resumes); the bar shows no count of running commands (the host does not report one yet).
+   Left for follow-ups: the mobile button, Pause in the sidebar row menu, the mark in the Work
+   section, and the sidebar mark for chats whose pane was never opened since launch.
 4. **Workers.** Pause and resume follow the chat's workers and their terminals.
 5. **Windows.** Freeze through the chat's job object; show the button on Windows.
 

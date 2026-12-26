@@ -1,4 +1,4 @@
-// Forca fork: the seam's one call in the chat pane. It reads what the recap needs from the
+// Forca fork: the seam's one call in the chat pane, with the paused bar under the recap. It reads what the recap needs from the
 // pane's controller, so the upstream file passes only what it already holds.
 import type React from 'react'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -6,6 +6,7 @@ import type { NativeChatMessage } from '../../../../shared/native-chat/native-ch
 import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
 import type { NativeChatTurnActivity } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
 import { SessionRecapStrip } from './SessionRecapStrip'
+import { ForcaSessionPauseBar } from '../session-pause/ForcaSessionPauseBar'
 import type { SessionRecapSideChat } from './use-ask-agent-recap'
 
 const TITLE_MAX = 80
@@ -46,19 +47,22 @@ export function ForcaSessionRecapStrip({
   transport: { sideChat?: SessionRecapSideChat }
 }): React.JSX.Element | null {
   return (
-    <SessionRecapStrip
-      target={pane.target}
-      sessionId={pane.sessionId}
-      messages={controller.messages}
-      roster={controller.subagentRoster}
-      working={controller.isWorking}
-      now={controller.turnActivity?.text ?? null}
-      partial={controller.hasOlder === true}
-      waitingOnUser={prompt !== null && prompt !== undefined}
-      visible={pane.isVisible}
-      title={recapTitle(controller.messages)}
-      agent={pane.agent}
-      sideChat={transport.sideChat}
-    />
+    <>
+      <SessionRecapStrip
+        target={pane.target}
+        sessionId={pane.sessionId}
+        messages={controller.messages}
+        roster={controller.subagentRoster}
+        working={controller.isWorking}
+        now={controller.turnActivity?.text ?? null}
+        partial={controller.hasOlder === true}
+        waitingOnUser={prompt !== null && prompt !== undefined}
+        visible={pane.isVisible}
+        title={recapTitle(controller.messages)}
+        agent={pane.agent}
+        sideChat={transport.sideChat}
+      />
+      <ForcaSessionPauseBar />
+    </>
   )
 }
