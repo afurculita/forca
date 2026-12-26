@@ -1,0 +1,517 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Forca Tasks redesign: mockups</title>
+<style>
+body{margin:0;background:var(--background,#0a0a0a);color:var(--foreground,#f0f0f0);font:13px/1.45 var(--font-sans,-apple-system,system-ui,sans-serif)}
+nav.pick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+nav.pick button{background:var(--secondary,#262626);color:var(--secondary-foreground,#f0f0f0);border:1px solid var(--border,#333);border-radius:var(--radius,8px);padding:5px 10px;cursor:pointer;font:inherit}
+nav.pick button:hover{background:var(--accent,#404040);color:var(--accent-foreground,#fff)}
+nav.pick button.on{border-color:var(--ring,#888);box-shadow:inset 0 0 0 1px var(--ring,#888)}
+.cap{color:var(--muted-foreground,#acacac);font-size:12.5px;margin:0 0 10px;max-width:880px}
+.cap b{color:var(--foreground,#f0f0f0)}
+.v{display:none}.v.on{display:block}
+
+/* app mock, fixed dark palette from main.css .dark */
+.mock{--bg:#0e0e0e;--card:#171717;--card2:#1f1f1f;--hov:#232323;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--fg:#f0f0f0;--mut:#acacac;--dim:#6e6e6e;--grn:#86efac;--amb:#eab308;--blu:#60a5fa;--vio:#a78bfa;--red:#f87171;
+ background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;overflow:hidden;font:12.5px/1.45 -apple-system,system-ui,sans-serif;min-height:520px}
+.mock *{box-sizing:border-box}
+.hd{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.proj{display:flex;gap:7px;align-items:center;font-weight:600;padding:3px 8px 3px 4px;border-radius:6px;cursor:pointer}
+.proj:hover{background:var(--hov)}
+.av{width:18px;height:18px;border-radius:5px;background:#2b2b2b;border:1px solid var(--line2);display:grid;place-items:center;font-size:10px;font-weight:700}
+.chev{color:var(--dim);font-size:10px}
+.ptabs{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px}
+.ptabs span{padding:3px 10px;border-radius:6px;color:var(--mut);cursor:pointer;white-space:nowrap}
+.ptabs span:hover{color:var(--fg)}
+.ptabs span.on{background:#2a2a2a;color:var(--fg)}
+.ptabs .n{color:var(--amb);margin-left:4px;font-size:11px}
+.sp{flex:1}
+.srch{display:flex;gap:6px;align-items:center;color:var(--dim);border:1px solid var(--line);border-radius:7px;padding:3px 8px;width:170px}
+.k{font:10.5px ui-monospace,Menlo,monospace;color:var(--mut);border:1px solid var(--line2);border-radius:4px;padding:0 4px}
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--fg);border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+.btn:hover{background:#2a2a2a}
+.btn.pri{background:var(--fg);color:#111;border-color:var(--fg)}
+.btn.q{background:transparent;border-color:transparent;color:var(--mut)}.btn.q:hover{color:var(--fg);background:var(--hov)}
+.sum{display:flex;gap:14px;padding:7px 16px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;flex-wrap:wrap}
+.sum b{color:var(--fg);font-weight:600}
+.sum .am b{color:var(--amb)}
+.page{padding:14px 16px 18px}
+.sec{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.sec:first-child{margin-top:0}
+.sec .c{color:var(--dim);font-weight:500}
+.sec .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+.row{display:flex;gap:9px;align-items:center;padding:6px 8px;border-radius:6px;white-space:nowrap;cursor:pointer;min-width:0}
+.row:hover{background:var(--hov)}
+.row .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .m{color:var(--dim);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.row .r{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--dim);font-size:11.5px;flex:none}
+.key{font:11px ui-monospace,Menlo,monospace;color:var(--dim);flex:none;width:54px}
+.s{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--dim);flex:none;display:inline-block}
+.s.back{border-style:dotted}
+.s.prog{border-color:var(--blu);background:conic-gradient(var(--blu) 0 50%,transparent 0)}
+.s.rev{border-color:var(--vio);background:conic-gradient(var(--vio) 0 75%,transparent 0)}
+.s.done{border-color:var(--grn);background:var(--grn)}
+.s.wont{border-color:var(--dim);background:linear-gradient(45deg,transparent 45%,var(--dim) 45% 55%,transparent 55%)}
+.kd{width:16px;height:16px;flex:none;display:inline-grid;place-items:center;font-size:10px;border-radius:4px;color:var(--mut)}
+.kd.dec{color:var(--amb)}.kd.chk{color:var(--grn)}.kd.fol{color:var(--mut)}
+.pill{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:0 8px;font-size:11px;color:var(--mut);white-space:nowrap;height:19px}
+.pill.am{border-color:#5a4a1a;color:#f2cf6b;background:#2a230f}
+.pill.bl{border-color:#24405f;color:#9ec5fb;background:#122033}
+.pill.gr{border-color:#24502f;color:#a7f3c0;background:#11261a}
+.pill.vi{border-color:#3d3466;color:#c9b8ff;background:#1c1830}
+.pill.dr{border-style:dashed}
+.ag{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-size:9px;font-weight:700;flex:none}
+.ag.cl{background:#3a2418;color:#f0a37a}.ag.cx{background:#1b2a3a;color:#8cc0ff}.ag.me{background:#2b2b2b;color:#ddd;border-radius:50%}
+.live{width:7px;height:7px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 #86efac88;animation:p 1.6s infinite;flex:none}
+@keyframes p{70%{box-shadow:0 0 0 6px #86efac00}100%{box-shadow:0 0 0 0 #86efac00}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px}
+.need{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-left:2px solid var(--amb)}
+.need+.need{border-top:1px solid var(--line)}
+.need .bd{flex:1;min-width:0}
+.need .tt{font-weight:500}
+.need .mt{color:var(--dim);font-size:11.5px;margin-top:1px}
+.need .act{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.opt{border:1px solid var(--line2);background:var(--card2);border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.opt:hover{border-color:#555}
+.opt .k{border:0;padding:0;color:var(--dim)}
+.opt.rec{border-color:#5a4a1a}
+.opt.rec:after{content:"recommended";font-size:10px;color:#c9a64a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.work{padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.work .top{display:flex;gap:7px;align-items:center;min-width:0}
+.work .top .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work .now{color:var(--mut);font-size:12px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.work .ft{display:flex;gap:10px;color:var(--dim);font-size:11.5px;align-items:center}
+.work .ft .btn{margin-left:auto}
+.bar{height:4px;background:#2a2a2a;border-radius:3px;overflow:hidden;flex:none;display:flex;gap:2px}
+.segs{display:flex;gap:3px;flex:none}
+.segs i{width:14px;height:5px;border-radius:2px;background:#2d2d2d;display:block}
+.segs i.d{background:var(--grn)}.segs i.p{background:var(--blu)}.segs i.r{background:var(--vio)}
+.more{color:var(--dim);font-size:11.5px;padding:4px 8px;cursor:pointer}.more:hover{color:var(--fg)}
+/* roadmap A */
+.rm{display:grid;grid-template-columns:128px repeat(3,1fr) 90px;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.rm>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px;min-width:0}
+.rm .ch{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;background:var(--card);padding:6px 8px}
+.rm .ch span{color:var(--dim);font-weight:500;margin-left:4px}
+.rm .ft2{font-weight:600;font-size:12px;padding:9px 8px;background:#121212}
+.rm .ft2 small{display:block;color:var(--dim);font-weight:400;font-size:11px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 8px;margin-bottom:6px;cursor:pointer}
+.pc:hover{border-color:var(--line2);background:#1b1b1b}
+.pc .t{font-weight:500;font-size:12px;margin-bottom:5px;line-height:1.3}
+.pc .b{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:11px;flex-wrap:wrap}
+.pc.draft{border-style:dashed}
+.donecol{color:var(--dim);font-size:11.5px;display:flex;flex-direction:column;gap:3px}
+.donecol span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* roadmap B */
+.feat{margin-bottom:10px}
+.fh{display:flex;gap:8px;align-items:center;padding:6px 8px;font-weight:600}
+.fh .m{color:var(--dim);font-weight:400;font-size:11.5px}
+.pr{display:grid;grid-template-columns:240px 1fr 120px;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer}
+.pr:hover{background:var(--hov)}
+.steps{display:flex;align-items:center;min-width:0;overflow:hidden}
+.stp{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:11px;white-space:nowrap;padding:1px 7px;border-radius:999px}
+.stp.d{color:#8a8a8a}.stp.c{color:#cfe2ff;background:#122033;border:1px solid #24405f}
+.cn{height:1px;width:12px;background:#333;flex:none}
+/* list */
+.tb{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.fchip{border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:11.5px;color:var(--mut);cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.fchip.on{color:var(--fg);background:#232323}
+.gh{display:flex;gap:9px;align-items:center;padding:8px 8px 4px;font-weight:600;font-size:12px;border-top:1px solid var(--line);margin-top:4px}
+.gh .m{color:var(--dim);font-weight:400;font-size:11.5px}
+.gh .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ic{color:var(--dim);font-size:11px;display:inline-flex;gap:3px;align-items:center}
+/* decisions */
+.dl{display:flex;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer}
+.dl:hover{background:var(--hov)}
+.dl .q{font-weight:500}
+.dl .a{margin-top:3px;display:flex;gap:6px;align-items:flex-start;color:#d8d8d8}
+.dl .a:before{content:"→";color:var(--grn);flex:none}
+.dl .mt{color:var(--dim);font-size:11.5px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.day{font-size:11px;color:var(--dim);padding:10px 10px 2px;text-transform:uppercase;letter-spacing:.05em}
+/* activity */
+.ev{display:grid;grid-template-columns:46px 18px 1fr;gap:8px;padding:6px 8px;align-items:start;border-radius:6px}
+.ev:hover{background:var(--hov)}
+.ev .tm{color:var(--dim);font-size:11px;padding-top:1px;font-variant-numeric:tabular-nums}
+.ev .ico{font-size:11px;color:var(--mut);text-align:center;padding-top:1px}
+.ev .tx .m{color:var(--dim);font-size:11.5px}
+.quote{margin-top:5px;padding:7px 10px;border-radius:6px;background:#141c26;border:1px solid #22344a;color:#cfdcec;font-size:12px}
+.quote b{color:#9ec5fb;font-weight:600}
+.cm{font:11px ui-monospace,Menlo,monospace;color:var(--mut)}
+.cmts{margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.cmts div{display:flex;gap:8px;font-size:12px;color:#cfcfcf}
+.add{color:var(--grn);font:11px ui-monospace,Menlo,monospace}.del{color:var(--red);font:11px ui-monospace,Menlo,monospace}
+/* detail pages */
+.crumb{color:var(--dim);font-size:11.5px;display:flex;gap:6px;align-items:center}
+.crumb span{cursor:pointer}.crumb span:hover{color:var(--fg)}
+.h1{font-size:18px;font-weight:600;margin:4px 0 6px;letter-spacing:-.01em}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:11.5px}
+.meta a{color:var(--mut);text-decoration:none;border-bottom:1px dotted #555;cursor:pointer}
+.cols{display:grid;grid-template-columns:1fr 250px;gap:16px;margin-top:14px}
+.rail{display:flex;flex-direction:column;gap:12px}
+.rb .rh{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;margin-bottom:5px;display:flex}
+.rb .rh span{margin-left:auto;color:var(--dim);font-weight:500}
+.fact{display:grid;grid-template-columns:78px 1fr;gap:6px;padding:3px 0;font-size:12px}
+.fact .l{color:var(--dim)}
+.mini{display:flex;gap:7px;align-items:center;padding:4px 6px;border-radius:5px;font-size:12px;white-space:nowrap;overflow:hidden;cursor:pointer}
+.mini:hover{background:var(--hov)}
+.mini .t{overflow:hidden;text-overflow:ellipsis}
+.mini .r{margin-left:auto;color:var(--dim);font-size:11px}
+.ph{display:grid;grid-template-columns:22px 1fr;gap:10px;position:relative}
+.ph .dotc{display:flex;flex-direction:column;align-items:center}
+.ph .dotc .ln{flex:1;width:1px;background:#2c2c2c;margin:3px 0}
+.ph .bdy{padding-bottom:14px;min-width:0}
+.ph .pt{display:flex;gap:8px;align-items:center;font-weight:500}
+.ph .pt .r{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--dim);font-size:11.5px;font-weight:400}
+.ph .ps{color:var(--dim);font-size:11.5px;margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+.ho{margin-top:6px;padding:8px 10px;border-radius:7px;background:var(--card);border:1px solid var(--line);font-size:12px;color:#d6d6d6;display:grid;grid-template-columns:62px 1fr;gap:3px 8px}
+.ho .l{color:var(--dim)}
+.ho .l.w{color:#d9b44a}
+.summary{padding:11px 13px}
+.summary .sh{display:flex;gap:8px;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;margin-bottom:6px}
+.summary .sh .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;color:var(--dim)}
+.tl{margin-top:6px}
+.te{display:grid;grid-template-columns:22px 1fr auto;gap:9px;padding:6px 0;position:relative}
+.te:before{content:"";position:absolute;left:10.5px;top:24px;bottom:-6px;width:1px;background:#262626}
+.te:last-child:before{display:none}
+.te .i{width:22px;height:22px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);display:grid;place-items:center;font-size:10px;color:var(--mut);z-index:1}
+.te .i.am{border-color:#5a4a1a;color:var(--amb)}.te .i.gr{border-color:#24502f;color:var(--grn)}.te .i.bl{border-color:#24405f;color:var(--blu)}
+.te .x{min-width:0;padding-top:2px}
+.te .x .m{color:var(--dim);font-size:11.5px}
+.te .w{color:var(--dim);font-size:11px;padding-top:3px;white-space:nowrap}
+.chatcard{margin-top:5px;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:7px 9px;display:flex;flex-direction:column;gap:3px}
+.chatcard .top{display:flex;gap:7px;align-items:center}
+.chatcard .st{color:var(--mut);font-size:11.5px}
+.tlfil{display:flex;gap:4px;margin-left:auto}
+.tlfil span{font-size:11px;color:var(--dim);padding:1px 7px;border-radius:5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400}
+.tlfil span.on{background:#262626;color:var(--fg)}
+.pop{position:absolute;z-index:5;background:#1c1c1c;border:1px solid var(--line2);border-radius:9px;box-shadow:0 14px 40px #000c;padding:5px;width:230px}
+
+/* workspace frame: Tasks is a tab in the current workspace */
+.mock{display:flex;align-items:stretch}
+.wsside{width:176px;flex:none;background:#121212;border-right:1px solid var(--line);padding:8px 6px;font-size:12px}
+.wsside .ws{display:flex;gap:7px;align-items:center;padding:4px 6px 8px;font-weight:600}
+.wsside .ws small{color:var(--dim);font-weight:400;margin-left:auto}
+.wsside .sct{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:8px 6px 3px}
+.wsside .it{display:flex;gap:7px;align-items:center;padding:4px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;color:#cfcfcf;cursor:pointer}
+.wsside .it:hover{background:var(--hov)}
+.wsside .it.cur{background:#262626;color:var(--fg)}
+.wsside .it .t{overflow:hidden;text-overflow:ellipsis}
+.wsside .it .r{margin-left:auto;color:var(--dim);font-size:11px}
+.wsside .it .r.am{color:var(--amb)}
+.wsside .gl{width:14px;text-align:center;color:var(--dim);flex:none;font-size:11px}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column}
+.phead{height:26px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);color:var(--mut);font-size:11.5px;box-shadow:inset 0 -1px 0 #3b82f655}
+.phead .nav{color:var(--dim);letter-spacing:2px}
+.phead .r{margin-left:auto;color:var(--dim);display:flex;gap:10px}
+.ttl{font-weight:600;display:flex;gap:6px;align-items:center}
+.ttl small{color:var(--dim);font-weight:400}
+</style></head><body>
+
+<nav class="pick" id="pick">
+ <button data-v="now" class="on">1 · Now</button>
+ <button data-v="rma">2 · Roadmap A (board)</button>
+ <button data-v="rmb">3 · Roadmap B (list)</button>
+ <button data-v="tasks">4 · Tasks</button>
+ <button data-v="dec">5 · Decisions</button>
+ <button data-v="act">6 · Activity</button>
+ <button data-v="plan">7 · Plan page</button>
+ <button data-v="task">8 · Task page</button>
+</nav>
+
+<!-- 1 NOW -->
+<div class="v on" id="v-now">
+<p class="cap"><b>Now</b> is where the Tasks tab opens. It answers three questions, top to bottom: what is waiting on me, what is running right now, and what comes next. Tasks opens as a tab inside the current workspace (left: the workspace sidebar, where Tasks is a row under Tabs with its "needs you" count). The tab shows the project of that workspace; each project keeps its own filters and URL. Task and plan pages open inside the same tab, with back and forward.</p>
+<div class="mock">
+ <div class="hd" data-tab="now"></div>
+ <div class="sum"><span class="am"><b>3</b> need you</span><span><b>2</b> working</span><span><b>11</b> in review</span><span><b>59</b> to do</span><span><b>128</b> backlog</span><span><b>14</b> done this week</span></div>
+ <div class="page">
+  <div class="sec">Needs you <span class="c">3</span><span class="r"><span class="k">1</span>–<span class="k">3</span> answer the top one</span></div>
+  <div class="card">
+   <div class="need"><span class="kd dec">◆</span><div class="bd"><div class="tt">Where should a plan's log show?</div><div class="mt">FOR-544 · Tasks redesign phase 5 · asked by <span class="ag cl" style="display:inline-grid;width:13px;height:13px;font-size:8px">C</span> Claude in "Plan page build" · 12 min ago</div>
+    <div class="act"><span class="opt rec"><span class="k">1</span>In the plan page's right column</span><span class="opt"><span class="k">2</span>Under each phase</span><span class="opt"><span class="k">3</span>Both</span><span class="btn q">Open chat</span></div></div></div>
+   <div class="need"><span class="kd chk">✓</span><div class="bd"><div class="tt">Check: Netflix plays in the WebKit tab with sound</div><div class="mt">FOR-518 · Essential sites · 3 steps · needs a real Netflix account</div>
+    <div class="act"><span class="btn">Show steps</span><span class="btn">Passed</span><span class="btn">Failed…</span></div></div></div>
+   <div class="need"><span class="kd" style="color:var(--amb)">◎</span><div class="bd"><div class="tt">Approve plan: Many chats per room</div><div class="mt">5 phases · 2 decisions inside · drafted by Claude in "Room-only chats" · yesterday</div>
+    <div class="act"><span class="btn">Read plan</span><span class="btn pri">Approve</span><span class="btn">Send back…</span></div></div></div>
+  </div>
+
+  <div class="sec">Working now <span class="c">2</span></div>
+  <div class="grid2">
+   <div class="card work"><div class="top"><span class="live"></span><span class="ag cl">C</span><span class="t">Running workers show as rows</span><span class="key" style="margin-left:auto;width:auto">FOR-539</span></div>
+    <div class="now">Session recap · phase 4 of 5</div>
+    <div class="now" style="color:#d0d0d0">▸ Taking fixture screenshots of the worker strip</div>
+    <div class="ft"><span>23 min</span><span>2 commits</span><span>1 subagent</span><span class="btn">Open chat</span></div></div>
+   <div class="card work"><div class="top"><span class="live" style="background:var(--amb);animation:none"></span><span class="ag cx">X</span><span class="t">Upstream sync Dec 26</span><span class="key" style="margin-left:auto;width:auto">FOR-540</span></div>
+    <div class="now">Fleet sync · no plan</div>
+    <div class="now" style="color:#f2cf6b">▸ Waiting: machine load is 78, push waits for under 8</div>
+    <div class="ft"><span>2 h 10 min</span><span>2 commits</span><span>e2e 226/231</span><span class="btn">Open chat</span></div></div>
+  </div>
+
+  <div class="sec">In review <span class="c">11</span><span class="r">built, waiting for your look</span></div>
+  <div class="row"><span class="s rev"></span><span class="key">FOR-403</span><span class="t">Streaming sites open in a WebKit tab</span><span class="m">Essential sites</span><span class="r"><span class="ic">⎇ 6</span><span class="pill am">1 check</span><span>Dec 24</span></span></div>
+  <div class="row"><span class="s rev"></span><span class="key">FOR-514</span><span class="t">Every chat and room has a link</span><span class="m">More URLs</span><span class="r"><span class="ic">⎇ 4</span><span class="pill">PR #71 open</span><span>Dec 23</span></span></div>
+  <div class="row"><span class="s rev"></span><span class="key">FOR-489</span><span class="t">Calls phase 3: review screen for call notes</span><span class="m">Calls</span><span class="r"><span class="ic">⎇ 9</span><span>Dec 23</span></span></div>
+  <div class="more">Show 8 more</div>
+
+  <div class="sec">Up next <span class="c">one per active plan</span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-545</span><span class="t">Tasks redesign phase 2: Tasks tab in the workspace</span><span class="m">ready, phase 1 done</span><span class="r"><span class="btn">Start</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-521</span><span class="t">More URLs phase 3: links to a file at a line</span><span class="m">ready</span><span class="r"><span class="btn">Start</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-497</span><span class="t">Simple screens step 8: drop the old room map</span><span class="m">waits on FOR-496</span><span class="r"><span class="btn" style="opacity:.45">Start</span></span></div>
+ </div>
+</div>
+</div>
+
+<!-- 2 ROADMAP A -->
+<div class="v" id="v-rma">
+<p class="cap"><b>Roadmap A: board.</b> Rows are features (lasting parts of the product), columns are <b>Now / Next / Later</b>. Each card is a plan; its bar has one block per phase (green done, blue running, violet in review). Drag a card to change when it happens. Dashed cards are drafts waiting for your approval.</p>
+<div class="mock">
+ <div class="hd" data-tab="roadmap"></div>
+ <div class="page">
+  <div class="tb"><span class="fchip on">All features</span><span class="fchip">Has decisions</span><span class="fchip">Drafts</span><span class="sp"></span><span class="btn q">+ Feature</span><span class="btn">+ Plan</span></div>
+  <div class="rm">
+   <div class="ch">Feature</div><div class="ch">Now<span>4</span></div><div class="ch">Next<span>5</span></div><div class="ch">Later<span>7</span></div><div class="ch">Done<span>23</span></div>
+
+   <div class="ft2">Tasks &amp; planning<small>3 plans open</small></div>
+   <div><div class="pc"><div class="t">Tasks redesign</div><div class="b"><span class="segs"><i class="d"></i><i class="p"></i><i></i><i></i><i></i><i></i></span>1 of 6<span class="pill am">1 decision</span></div></div></div>
+   <div><div class="pc"><div class="t">Check steps with Pass / Fail</div><div class="b"><span class="segs"><i></i><i></i></span>0 of 2</div></div></div>
+   <div><div class="pc draft"><div class="t">Task files on their own branch</div><div class="b"><span class="pill dr">Draft</span></div></div></div>
+   <div class="donecol"><span>Task trackers</span><span>Projects in Tasks</span><span>Work tracking</span><span>+3</span></div>
+
+   <div class="ft2">Chats &amp; rooms<small>3 plans open</small></div>
+   <div><div class="pc"><div class="t">Simple screens</div><div class="b"><span class="segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="p"></i><i></i></span>7 of 8</div></div>
+        <div class="pc"><div class="t">Session recap</div><div class="b"><span class="segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="p"></i><i></i></span>3 of 5</div></div></div>
+   <div><div class="pc draft"><div class="t">Many chats per room</div><div class="b"><span class="pill dr">Draft</span><span class="pill am">2 decisions</span></div></div></div>
+   <div></div>
+   <div class="donecol"><span>Room tree</span><span>Chat worktrees</span><span>+4</span></div>
+
+   <div class="ft2">Browser<small>4 plans open</small></div>
+   <div><div class="pc"><div class="t">More URLs</div><div class="b"><span class="segs"><i class="d"></i><i class="r"></i><i></i><i></i></span>1 of 4</div></div></div>
+   <div><div class="pc"><div class="t">Essential sites: streaming</div><div class="b"><span class="segs"><i class="d"></i><i class="d"></i><i class="r"></i></span>2 of 3<span class="pill am">1 check</span></div></div>
+        <div class="pc"><div class="t">GitHub in the right sidebar</div><div class="b"><span class="segs"><i></i><i></i><i></i></span>0 of 3</div></div></div>
+   <div><div class="pc"><div class="t">Presentation mode</div><div class="b"><span class="segs"><i></i><i></i></span>0 of 2</div></div><div class="pc"><div class="t">Wikipedia tools</div><div class="b"><span class="segs"><i></i><i></i><i></i></span>0 of 3</div></div></div>
+   <div class="donecol"><span>Ad blocker</span><span>Site themes</span><span>+5</span></div>
+
+   <div class="ft2">Calls<small>1 plan open</small></div>
+   <div><div class="pc"><div class="t">Calls from Krisp</div><div class="b"><span class="segs"><i class="d"></i><i class="d"></i><i class="r"></i><i></i></span>2 of 4</div></div></div>
+   <div></div><div></div><div class="donecol"><span>—</span></div>
+
+   <div class="ft2" style="color:var(--mut)">No feature<small>ideas lists</small></div>
+   <div></div><div></div>
+   <div><div class="pc"><div class="t">Codex ideas</div><div class="b">14 tasks, no phases</div></div><div class="pc"><div class="t">Claude Code ideas</div><div class="b">22 tasks, no phases</div></div></div>
+   <div class="donecol"><span>—</span></div>
+  </div>
+ </div>
+</div>
+</div>
+
+<!-- 3 ROADMAP B -->
+<div class="v" id="v-rmb">
+<p class="cap"><b>Roadmap B: list.</b> Same data as A, one line per plan, with its phases spelled out as steps. Reads better when phases have meaning; takes more scrolling. Now / Next / Later shows as a small label on the right and the list sorts by it.</p>
+<div class="mock">
+ <div class="hd" data-tab="roadmap"></div>
+ <div class="page">
+  <div class="tb"><span class="fchip on">Open</span><span class="fchip">Done</span><span class="fchip">Drafts</span><span class="sp"></span><span class="btn">+ Plan</span></div>
+  <div class="feat"><div class="fh">Tasks &amp; planning <span class="m">3 open · 6 done</span></div>
+   <div class="pr"><span>Tasks redesign <span class="pill am" style="margin-left:6px">1 decision</span></span><div class="steps"><span class="stp d">✓ Data</span><span class="cn"></span><span class="stp c">● Tasks tab</span><span class="cn"></span><span class="stp">Now tab</span><span class="cn"></span><span class="stp">Task page</span><span class="cn"></span><span class="stp">Plan + roadmap</span><span class="cn"></span><span class="stp">Decisions</span></div><span style="text-align:right"><span class="pill bl">Now</span></span></div>
+   <div class="pr"><span>Check steps with Pass / Fail</span><div class="steps"><span class="stp">Steps</span><span class="cn"></span><span class="stp">Review queue</span></div><span style="text-align:right"><span class="pill">Next</span></span></div>
+   <div class="pr"><span style="color:var(--mut)">Task files on their own branch</span><div class="steps"><span class="stp" style="font-style:italic">not split into phases yet</span></div><span style="text-align:right"><span class="pill dr">Draft</span></span></div>
+  </div>
+  <div class="feat"><div class="fh">Chats &amp; rooms <span class="m">3 open · 6 done</span></div>
+   <div class="pr"><span>Simple screens</span><div class="steps"><span class="stp d">✓ 1–6</span><span class="cn"></span><span class="stp c">● Drop room map</span><span class="cn"></span><span class="stp">Tidy</span></div><span style="text-align:right"><span class="pill bl">Now</span></span></div>
+   <div class="pr"><span>Session recap</span><div class="steps"><span class="stp d">✓ 1–3</span><span class="cn"></span><span class="stp c">● Worker rows</span><span class="cn"></span><span class="stp">Recap on phone</span></div><span style="text-align:right"><span class="pill bl">Now</span></span></div>
+   <div class="pr"><span style="color:var(--mut)">Many chats per room</span><div class="steps"><span class="stp">Model</span><span class="cn"></span><span class="stp">Switcher</span><span class="cn"></span><span class="stp">Handoff</span><span class="cn"></span><span class="stp">…</span></div><span style="text-align:right"><span class="pill dr">Draft</span></span></div>
+  </div>
+  <div class="feat"><div class="fh">Browser <span class="m">4 open · 7 done</span></div>
+   <div class="pr"><span>More URLs</span><div class="steps"><span class="stp d">✓ Chat links</span><span class="cn"></span><span class="stp c" style="background:#1c1830;border-color:#3d3466;color:#c9b8ff">◐ Room links</span><span class="cn"></span><span class="stp">File at line</span><span class="cn"></span><span class="stp">Share</span></div><span style="text-align:right"><span class="pill bl">Now</span></span></div>
+   <div class="pr"><span>Essential sites: streaming</span><div class="steps"><span class="stp d">✓ Engine</span><span class="cn"></span><span class="stp d">✓ Pill</span><span class="cn"></span><span class="stp c" style="background:#1c1830;border-color:#3d3466;color:#c9b8ff">◐ Auto move</span></div><span style="text-align:right"><span class="pill">Next</span></span></div>
+  </div>
+ </div>
+</div>
+</div>
+
+<!-- 4 TASKS -->
+<div class="v" id="v-tasks">
+<p class="cap"><b>Tasks</b> is the full list, grouped by plan by default (or by status, feature or nothing). The kind shows as an icon (◆ decision, ✓ check, ↳ follow-up), never as a repeated word in the title. Backlog folds away. Board view stays one click away.</p>
+<div class="mock">
+ <div class="hd" data-tab="tasks"></div>
+ <div class="page">
+  <div class="tb"><span class="fchip on">Open</span><span class="fchip">Done</span><span class="fchip">All</span><span style="width:6px"></span><span class="fchip">Kind ▾</span><span class="fchip">Label ▾</span><span class="fchip">Group: Plan ▾</span><span class="sp"></span><span class="ptabs"><span class="on">List</span><span>Board</span></span><span class="btn">+ Task</span></div>
+  <div class="gh" style="border-top:0;margin-top:0">Tasks redesign <span class="m">Tasks &amp; planning</span><span class="r"><span class="segs"><i class="d"></i><i class="p"></i><i></i><i></i><i></i><i></i></span><span class="m">1 of 6</span></span></div>
+  <div class="row"><span class="s prog"></span><span class="key">FOR-545</span><span class="kd">2</span><span class="t">Tasks tab in the workspace</span><span class="r"><span class="ag cl">C</span><span class="ic">⎇ 3</span><span>now</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-544</span><span class="kd dec">◆</span><span class="t">Where should a plan's log show?</span><span class="r"><span class="pill am">needs you</span><span>12m</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-546</span><span class="kd">3</span><span class="t">Now tab</span><span class="r"><span class="m">waits on FOR-545</span><span>today</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-551</span><span class="kd fol">↳</span><span class="t">Comment times read as raw text</span><span class="r"><span class="m">from FOR-543</span><span>today</span></span></div>
+  <div class="gh">Simple screens <span class="m">Chats &amp; rooms</span><span class="r"><span class="segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="p"></i><i></i></span><span class="m">7 of 8</span></span></div>
+  <div class="row"><span class="s rev"></span><span class="key">FOR-496</span><span class="kd">7</span><span class="t">Drop the old room map</span><span class="r"><span class="ic">⎇ 5</span><span>Dec 25</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-541</span><span class="kd fol">↳</span><span class="t">Room "+ New terminal" no longer shows the new terminal</span><span class="r"><span class="m">from sync</span><span>today</span></span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-523</span><span class="kd chk">✓</span><span class="t">Two rooms side by side keep their sizes</span><span class="r"><span class="pill am">needs you</span><span>Dec 23</span></span></div>
+  <div class="gh">Claude Code ideas <span class="m">no feature · 22 open</span><span class="r"><span class="m">all Backlog</span></span></div>
+  <div class="more">▸ 22 in Backlog</div>
+  <div class="gh">No plan <span class="m">9 open</span></div>
+  <div class="row"><span class="s"></span><span class="key">FOR-540</span><span class="kd">·</span><span class="t">Push Dec 26 fork commits once load is low</span><span class="r"><span class="ag cx">X</span><span>today</span></span></div>
+  <div class="more">Show 8 more · ▸ 31 in Backlog</div>
+ </div>
+</div>
+</div>
+
+<!-- 5 DECISIONS -->
+<div class="v" id="v-dec">
+<p class="cap"><b>Decisions</b> is the project's decision log. It joins two sources: questions agents asked with <code>fleet-tasks ask</code> (and your answer), and "Decided" notes saved to memory from a chat linked to a task. Each one points back to its task, plan and chat. Search finds "why did we do X" in seconds.</p>
+<div class="mock">
+ <div class="hd" data-tab="decisions"></div>
+ <div class="page">
+  <div class="tb"><span class="fchip">Open <b style="color:var(--amb)">2</b></span><span class="fchip on">Answered</span><span class="fchip">From chats</span><span class="fchip">Plan ▾</span><span class="sp"></span><span class="srch" style="width:220px">⌕ Search decisions</span></div>
+  <div class="day">Dec 24</div>
+  <div class="dl"><span class="kd dec">◆</span><div><div class="q">How does the first move to a WebKit tab tell you?</div><div class="a">A small toast in the corner (1B)</div><div class="mt"><span>FOR-403 · Essential sites: streaming</span><span><span class="ag me" style="display:inline-grid;width:13px;height:13px;font-size:8px">A</span> you</span><span>asked by Claude in "Essential websites for Forca"</span></div></div></div>
+  <div class="dl"><span class="kd" style="color:var(--mut)">❝</span><div><div class="q">WebKit tabs carry a "Safari" pill in the address bar, with Open in Chromium</div><div class="mt"><span>FOR-403</span><span>saved to memory by Claude in "Essential websites for Forca"</span></div></div></div>
+  <div class="day">Dec 23</div>
+  <div class="dl"><span class="kd" style="color:var(--mut)">❝</span><div><div class="q">Calls come from Krisp and file import only; Zoom, Meet and Slack adapters are Won't do for now</div><div class="mt"><span>FOR-490 · Calls from Krisp</span><span>saved to memory by Claude in "Calls plan for Krisp"</span></div></div></div>
+  <div class="dl"><span class="kd dec">◆</span><div><div class="q">What does the plain top Start box do when a room is on screen?</div><div class="a">Always opens a new room; only a row's + adds to an existing one</div><div class="mt"><span>FOR-512 · Command box</span><span>you</span><span>asked by Codex in "Top bar opens new room"</span></div></div></div>
+  <div class="dl"><span class="kd" style="color:var(--mut)">❝</span><div><div class="q">Spaces mode: Forca draws its own sidebar from one switch in upstream's sidebar file</div><div class="mt"><span>FOR-515 · Space sidebar sections</span><span>saved to memory in "Forca daily sync and build"</span></div></div></div>
+  <div class="day">Dec 22</div>
+  <div class="dl"><span class="kd" style="color:var(--mut)">❝</span><div><div class="q">Recaps never rename chats; only the rename at the 3rd message stays</div><div class="mt"><span>FOR-505 · Session recap</span><span>saved in "Room tab close fix"</span><span class="cm">47134f0666</span></div></div></div>
+ </div>
+</div>
+</div>
+
+<!-- 6 ACTIVITY -->
+<div class="v" id="v-act">
+<p class="cap"><b>Activity</b> is the project's history, by day: phases finished (with their handoff note), commits, decisions answered, checks passed, tasks created and automatic tidy-ups (with Undo). It is the "what got done" view.</p>
+<div class="mock">
+ <div class="hd" data-tab="activity"></div>
+ <div class="page">
+  <div class="tb"><span class="fchip on">Everything</span><span class="fchip">Finished</span><span class="fchip">Commits</span><span class="fchip">Decisions</span><span class="fchip">By you</span><span class="sp"></span><span class="m" style="color:var(--dim)">Today: 2 phases done · 7 commits · 1 decision</span></div>
+  <div class="day" style="padding-left:8px">Today · Dec 26</div>
+  <div class="ev"><span class="tm">12:58</span><span class="ico" style="color:var(--grn)">✓</span><div class="tx">Phase finished: <b>Session recap phase 4</b> <span class="m">FOR-539 · Claude in "Running workers as rows"</span>
+   <div class="quote"><b>Shipped</b> worker rows above the recap strip. <b>Left</b> phone layout. <b>Watch</b> rows hide when the chat is narrow.</div></div></div>
+  <div class="ev"><span class="tm">12:51</span><span class="ico">⎇</span><div class="tx">3 commits to main <span class="m">FOR-539</span>
+   <div class="cmts"><div><span class="cm">057fec9</span>feat(fleet): running workers show as full-width rows <span class="add">+214</span><span class="del">−38</span></div><div><span class="cm">ce60995</span>docs(fleet): SEAMS rows follow upstream's file moves</div><div><span class="cm">05f05d2</span>fix(fleet): fork code follows upstream's moves</div></div></div></div>
+  <div class="ev"><span class="tm">10:12</span><span class="ico">↳</span><div class="tx">Follow-up made: <b>Room "+ New terminal" no longer shows the new terminal</b> <span class="m">FOR-541 · from the upstream sync</span></div></div>
+  <div class="ev"><span class="tm">07:40</span><span class="ico">↺</span><div class="tx">Tidy moved <b>FOR-500</b> back to To do <span class="m">no open chat for a day</span> <span class="btn q" style="padding:0 6px">Undo</span></div></div>
+  <div class="day" style="padding-left:8px">Yesterday · Dec 25</div>
+  <div class="ev"><span class="tm">21:04</span><span class="ico" style="color:var(--amb)">◆</span><div class="tx">You answered <b>How does the first WebKit move tell you?</b> → A toast in the corner <span class="m">FOR-403</span></div></div>
+  <div class="ev"><span class="tm">18:30</span><span class="ico" style="color:var(--grn)">✓</span><div class="tx">Check passed: <b>FairPlay video plays in a WebKit tab</b> <span class="m">FOR-519 · by you</span></div></div>
+  <div class="ev"><span class="tm">16:02</span><span class="ico">＋</span><div class="tx">6 tasks created for <b>Many chats per room</b> <span class="m">Claude in "Room-only chats" · plan drafted</span></div></div>
+ </div>
+</div>
+</div>
+
+<!-- 7 PLAN PAGE -->
+<div class="v" id="v-plan">
+<p class="cap"><b>Plan page.</b> Phases run top to bottom like a story. A done phase shows its handoff note (shipped, left, watch out). The running phase shows its live chat. The next one has Start. The right column holds everything the plan produced besides phases: decisions, checks, follow-ups and the plan log.</p>
+<div class="mock">
+ <div class="hd" data-tab="roadmap"></div>
+ <div class="page">
+  <div class="crumb"><span>Roadmap</span>›<span>Tasks &amp; planning</span>›</div>
+  <div class="h1">Tasks redesign</div>
+  <div class="meta"><span class="pill bl">Now</span><span class="pill gr">Approved Dec 26</span><a>fleet/plans/tasks-redesign.md</a><a>mockups</a><span>planned in <a>"Forca Tasks design"</a></span><span class="segs" style="margin-left:auto"><i class="d"></i><i class="p"></i><i></i><i></i><i></i><i></i></span><span>1 of 6 · 4 commits · 3 chats</span></div>
+  <div class="cols">
+   <div>
+    <div class="ph"><div class="dotc"><span class="s done"></span><span class="ln"></span></div><div class="bdy"><div class="pt">1 · Record what happens <span class="r"><span>FOR-543</span><span>Dec 26</span></span></div>
+     <div class="ps"><span>2 chats · 1 h 40 min</span><span>⎇ 4 commits</span><span>1 decision</span><span>1 follow-up</span></div>
+     <div class="ho"><span class="l">Shipped</span><span>Every status move, start, finish, ask and answer is now saved on the task, with who did it (you, or which agent and chat).</span><span class="l">Left</span><span>Old tasks have no history before today.</span><span class="l w">Watch</span><span>Task files grow; history is capped at 200 entries.</span></div></div></div>
+    <div class="ph"><div class="dotc"><span class="s prog"></span><span class="ln"></span></div><div class="bdy"><div class="pt">2 · Tasks tab in the workspace <span class="r"><span>FOR-545</span><span>now</span></span></div>
+     <div class="chatcard"><div class="top"><span class="live"></span><span class="ag cl">C</span><span>Project page build</span><span style="margin-left:auto;color:var(--dim);font-size:11px">23 min</span></div><div class="st">▸ Moving the List and Board filters into the project page</div></div></div></div>
+    <div class="ph"><div class="dotc"><span class="s"></span><span class="ln"></span></div><div class="bdy"><div class="pt">3 · Now tab <span class="r"><span>FOR-546</span><span class="btn" style="opacity:.45">Start</span></span></div><div class="ps"><span>waits on phase 2</span></div></div></div>
+    <div class="ph"><div class="dotc"><span class="s"></span><span class="ln"></span></div><div class="bdy"><div class="pt" style="color:var(--mut)">4 · Task page with its story <span class="r"><span>FOR-547</span></span></div></div></div>
+    <div class="ph"><div class="dotc"><span class="s"></span><span class="ln"></span></div><div class="bdy"><div class="pt" style="color:var(--mut)">5 · Plan page and Roadmap <span class="r"><span>FOR-548</span></span></div></div></div>
+    <div class="ph"><div class="dotc"><span class="s"></span></div><div class="bdy" style="padding-bottom:0"><div class="pt" style="color:var(--mut)">6 · Decisions and Activity <span class="r"><span>FOR-549</span></span></div></div></div>
+   </div>
+   <div class="rail">
+    <div class="rb"><div class="rh">Decisions <span>2</span></div>
+     <div class="mini"><span class="kd dec">◆</span><span class="t">Where should a plan's log show?</span><span class="r" style="color:var(--amb)">open</span></div>
+     <div class="mini"><span class="kd" style="color:var(--grn)">◆</span><span class="t">Roadmap layout → A board</span><span class="r">Dec 26</span></div></div>
+    <div class="rb"><div class="rh">Checks <span>1</span></div>
+     <div class="mini"><span class="kd chk">✓</span><span class="t">Old tasks still open after the change</span><span class="r">to do</span></div></div>
+    <div class="rb"><div class="rh">Follow-ups <span>1</span></div>
+     <div class="mini"><span class="kd fol">↳</span><span class="t">Comment times read as raw text</span><span class="r">FOR-551</span></div></div>
+    <div class="rb"><div class="rh">Plan log <span>3</span></div>
+     <div class="fact"><span class="l">Dec 26 12:10</span><span>Phase 1 done; history format fixed</span></div>
+     <div class="fact"><span class="l">Dec 26 11:02</span><span>Approved by you</span></div>
+     <div class="fact"><span class="l">Dec 26 10:30</span><span>Drafted by Claude</span></div></div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<!-- 8 TASK PAGE -->
+<div class="v" id="v-task">
+<p class="cap"><b>Task page.</b> The top card answers "where does this stand" (the handoff, or the live chat while it runs). Below it, the task's <b>story</b>: every chat, commit, decision, check, follow-up and status move in time order, each with who did it. The right column has the facts. One main action button, the rest in a menu.</p>
+<div class="mock">
+ <div class="hd" data-tab="tasks"></div>
+ <div class="page">
+  <div class="crumb"><span>Tasks redesign</span>›<span>phase 1</span>›<span style="font-family:ui-monospace,Menlo,monospace">FOR-543</span></div>
+  <div style="display:flex;align-items:center;gap:10px"><div class="h1">Record what happens on each task</div><span class="sp"></span><span class="btn">Open last chat</span><span class="btn q">⋯</span></div>
+  <div class="meta"><span class="pill gr"><span class="s done" style="width:9px;height:9px"></span>Done</span><span>Dec 26 · 09:20 → 12:10</span><span>2 chats · 1 h 40 min</span><span>⎇ 4 commits</span><span class="add">+612</span><span class="del">−88</span></div>
+  <div class="cols">
+   <div>
+    <div class="card summary"><div class="sh">Handoff <span class="r">by Claude · 12:10</span></div>
+     <div class="ho" style="margin:0;border:0;padding:0;background:transparent"><span class="l">Shipped</span><span>Every status move, start, finish, ask and answer is saved on the task with who did it.</span><span class="l">Left</span><span>Old tasks have no history before today.</span><span class="l w">Watch</span><span>History is capped at 200 entries per task.</span></div></div>
+    <div class="sec" style="margin-top:16px">Story <span class="tlfil"><span class="on">All</span><span>Chats</span><span>Commits</span><span>Decisions</span><span>Comments</span></span></div>
+    <div class="tl">
+     <div class="te"><span class="i">＋</span><div class="x">Created by <b>Claude</b> as phase 1 of Tasks redesign <div class="m">in "Forca Tasks design"</div></div><span class="w">09:02</span></div>
+     <div class="te"><span class="i bl">▶</span><div class="x">Started by you <div class="chatcard"><div class="top"><span class="ag cl">C</span><span>Tasks history store</span><span style="margin-left:auto;color:var(--dim);font-size:11px">1 h 05 min · closed</span></div><div class="st">Added the task history, wrote who did each step, moved the CLI verbs onto it.</div></div></div><span class="w">09:20</span></div>
+     <div class="te"><span class="i am">◆</span><div class="x">Asked: <b>Keep history in the task file or in a side file?</b> <div class="m">→ you chose <b>In the task file</b> (recommended) · 09:41</div></div><span class="w">09:34</span></div>
+     <div class="te"><span class="i">⎇</span><div class="x">2 commits <div class="cmts"><div><span class="cm">a91c2e0</span>feat(fleet): tasks keep a history of what happened <span class="add">+402</span><span class="del">−31</span></div><div><span class="cm">7b3f118</span>feat(fleet): history entries name the agent and chat</div></div></div><span class="w">10:18</span></div>
+     <div class="te"><span class="i">❝</span><div class="x">Decision saved to memory: <b>History is capped at 200 entries per task</b><div class="m">Claude</div></div><span class="w">10:22</span></div>
+     <div class="te"><span class="i">↳</span><div class="x">Follow-up made: <b>Comment times read as raw text</b> <span class="m">FOR-551</span></div><span class="w">10:30</span></div>
+     <div class="te"><span class="i bl">▶</span><div class="x">Second chat <div class="chatcard"><div class="top"><span class="ag cx">X</span><span>Review history store</span><span style="margin-left:auto;color:var(--dim);font-size:11px">35 min · closed</span></div><div class="st">Reviewed the change, fixed an old-file read, 2 commits.</div></div></div><span class="w">11:30</span></div>
+     <div class="te"><span class="i gr">✓</span><div class="x">Finished by <b>Codex</b> with a handoff · status Done</div><span class="w">12:10</span></div>
+    </div>
+    <div style="margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--dim)">Write a comment…</div>
+   </div>
+   <div class="rail">
+    <div class="rb"><div class="rh">Details</div>
+     <div class="fact"><span class="l">Status</span><span>Done</span></div>
+     <div class="fact"><span class="l">Plan</span><span>Tasks redesign · 1/6</span></div>
+     <div class="fact"><span class="l">Feature</span><span>Tasks &amp; planning</span></div>
+     <div class="fact"><span class="l">Next</span><span>FOR-545 Tasks tab</span></div>
+     <div class="fact"><span class="l">Labels</span><span><span class="pill">phase</span></span></div>
+     <div class="fact"><span class="l">Workspace</span><span>main</span></div>
+     <div class="fact"><span class="l">Created</span><span>Dec 26 09:02</span></div></div>
+    <div class="rb"><div class="rh">Chats <span>2</span></div>
+     <div class="mini"><span class="ag cl">C</span><span class="t">Tasks history store</span><span class="r">1 h 05</span></div>
+     <div class="mini"><span class="ag cx">X</span><span class="t">Review history store</span><span class="r">35 min</span></div></div>
+    <div class="rb"><div class="rh">Made from this <span>2</span></div>
+     <div class="mini"><span class="kd dec" style="color:var(--grn)">◆</span><span class="t">History in file or side file</span><span class="r">answered</span></div>
+     <div class="mini"><span class="kd fol">↳</span><span class="t">Comment times read as raw text</span><span class="r">to do</span></div></div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<script>
+const tabs=[['now','Now',3],['roadmap','Roadmap'],['tasks','Tasks'],['decisions','Decisions',2],['activity','Activity']];
+const go={now:'now',roadmap:'rma',tasks:'tasks',decisions:'dec',activity:'act'};
+document.querySelectorAll('.hd[data-tab]').forEach(h=>{
+ const cur=h.dataset.tab;
+ h.innerHTML='<span class="ttl">Tasks <small>forca</small></span>'+
+ '<span class="ptabs">'+tabs.map(([id,l,n])=>'<span data-go="'+go[id]+'" class="'+(id===cur?'on':'')+'">'+l+(n?'<span class="n">'+n+'</span>':'')+'</span>').join('')+'</span>'+
+ '<span class="sp"></span><span class="srch" style="width:130px">⌕ Search <span class="k" style="margin-left:auto">/</span></span><span class="btn">+ New</span>';
+});
+
+const crumbs={'v-plan':'Tasks › Tasks redesign','v-task':'Tasks › FOR-543'};
+document.querySelectorAll('.mock').forEach(m=>{
+ const v=m.closest('.v').id;
+ const pane=document.createElement('div');pane.className='pane';
+ pane.innerHTML='<div class="phead"><span class="nav">‹ ›</span><span>'+(crumbs[v]||'Tasks')+'</span><span class="r"><span>⇱ Split</span><span>⋯</span></span></div>';
+ while(m.firstChild)pane.appendChild(m.firstChild);
+ const side=document.createElement('div');side.className='wsside';
+ side.innerHTML='<div class="ws"><span class="av">F</span>forca<small>main</small></div>'+
+ '<div class="sct">Chats</div>'+
+ '<div class="it"><span class="live" style="margin:0 3.5px"></span><span class="t">Running workers as rows</span></div>'+
+ '<div class="it"><span class="gl">◌</span><span class="t">Upstream sync Dec 26</span></div>'+
+ '<div class="it"><span class="gl">◌</span><span class="t">Forca Tasks design</span></div>'+
+ '<div class="sct">Tabs</div>'+
+ '<div class="it cur"><span class="gl">☰</span><span class="t">Tasks</span><span class="r am">3</span></div>'+
+ '<div class="it"><span class="gl">◎</span><span class="t">localhost:5173</span></div>'+
+ '<div class="it"><span class="gl">▤</span><span class="t">tasks-redesign.md</span></div>'+
+ '<div class="it"><span class="gl">›_</span><span class="t">zsh</span></div>'+
+ '<div class="sct">Work</div>'+
+ '<div class="it"><span class="gl" style="color:var(--amb)">◆</span><span class="t">Roadmap layout?</span></div>';
+ m.appendChild(pane);m.prepend(side);
+});
+function show(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-go]');if(b)show(b.dataset.v||b.dataset.go);});
+</script>
+</body></html>
