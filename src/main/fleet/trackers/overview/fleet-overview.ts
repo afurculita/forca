@@ -18,7 +18,12 @@ import {
 } from '../goals/goal-store'
 import { featureGoalIds, type FleetGoal } from '../../../../shared/fleet/trackers/goal-types'
 import { workProgressText } from '../../../../shared/fleet/trackers/work-kinds'
-import { chatCurrentTask } from '../../../../shared/fleet/trackers/chat-goal-tasks'
+import {
+  chatCurrentTask,
+  chatLinkedTask,
+  phasePlace
+} from '../../../../shared/fleet/trackers/chat-goal-tasks'
+import { rememberChatTaskRepos } from '../chat-task-repos'
 
 // One project's whole task list; Local search reads the file once, so this is one read.
 const ALL = 100_000
@@ -38,6 +43,7 @@ export async function localProjects(
   listRepos: () => Repo[],
   only: string | null = null
 ): Promise<ProjectTasks[]> {
+  rememberChatTaskRepos(listRepos)
   const local = await trackerAdapter('local', listRepos)
   const projects: ProjectTasks[] = []
   for (const source of await local.sources()) {
@@ -149,8 +155,10 @@ export async function fleetChatWork(listRepos: () => Repo[], chatId: string): Pr
       latest.set(goalId, at > before ? at : before)
     }
   }
+  const linked = chatLinkedTask(tasks, chatId)
   return {
     current: chatCurrentTask(tasks, chatId),
+    bar: linked ? { task: linked, phase: phasePlace(linked, tasks) } : null,
     goals: goals
       .filter((goal) => latest.has(goal.id))
       .sort((a, b) => (latest.get(b.id) ?? '').localeCompare(latest.get(a.id) ?? ''))

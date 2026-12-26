@@ -11,6 +11,9 @@ export type TaskCommit = {
   date: string
   /** The branch holding it when it is not on the checked-out branch yet; null when it is. */
   branch: string | null
+  /** Lines added and removed (`git --numstat`); binary files count none. */
+  added: number
+  removed: number
 }
 
 export type TaskCommits = {
@@ -18,6 +21,9 @@ export type TaskCommits = {
   head: string | null
   /** Newest first: those on the checked-out branch, then those only on other branches. */
   commits: TaskCommit[]
+  /** Lines added and removed by all of `commits`. */
+  added: number
+  removed: number
   /** Why there is no list, such as a project on another computer. */
   note: string | null
 }
@@ -37,4 +43,31 @@ export function taskKeysIn(message: string): string[] {
     }
   }
   return [...keys]
+}
+
+const NUMSTAT = /^(\d+|-)\t(\d+|-)\t/
+
+/** Lines added and removed in `git log --numstat` output; binary files (`-`) count none. */
+export function numstatTotals(text: string): { added: number; removed: number } {
+  let added = 0
+  let removed = 0
+  for (const line of text.split('\n')) {
+    const match = NUMSTAT.exec(line)
+    if (match) {
+      added += match[1] === '-' ? 0 : Number(match[1])
+      removed += match[2] === '-' ? 0 : Number(match[2])
+    }
+  }
+  return { added, removed }
+}
+
+/** Totals over a list of commits. */
+export function commitTotals(commits: readonly Pick<TaskCommit, 'added' | 'removed'>[]): {
+  added: number
+  removed: number
+} {
+  return commits.reduce(
+    (sum, commit) => ({ added: sum.added + commit.added, removed: sum.removed + commit.removed }),
+    { added: 0, removed: 0 }
+  )
 }

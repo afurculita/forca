@@ -26,6 +26,7 @@ import type {
 import { errorText, fleetTrackersClient, type FleetTrackersClient } from '../fleet-trackers-client'
 import { readSelection } from '../task-page/use-fleet-task-browser'
 import { requestFleetTaskOpen } from '../task-page/fleet-task-open-request'
+import { openTaskInTasksTab } from '../tasks-tab/open-tasks-tab'
 import { openFleetTaskComposer } from '../task-page/fleet-task-composer'
 
 /** A task as Cmd-J holds it: `url` is its web page, or its forca-task link when it has none. */
@@ -218,6 +219,10 @@ export function openFleetCmdJTask(
   createWorkspace: boolean
 ): void {
   const state = useAppStore.getState()
+  // Forca fork (FOR-543): the task opens in its project's Tasks tab when a workspace can hold it.
+  if (!createWorkspace && openTaskInTasksTab(task.issue.ref, task.issue.key)) {
+    return
+  }
   if (!createWorkspace) {
     requestFleetTaskOpen(task.issue.ref)
     state.openTaskPage(

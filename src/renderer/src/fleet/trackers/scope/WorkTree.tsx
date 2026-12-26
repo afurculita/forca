@@ -42,7 +42,7 @@ function TreeRow({
   return (
     <li>
       <div
-        className="flex items-center gap-2 py-1.5 pr-3 hover:bg-accent/40"
+        className="flex items-center gap-2 py-1.5 pr-3 hover:bg-accent"
         style={{ paddingLeft: `${depth * 20 + 8}px` }}
       >
         {children.length ? (

@@ -26,6 +26,7 @@ import { useKeepLoaded } from '../keep-loaded/keep-loaded-store'
 import { leftOpenAge, leftOpenTabs, tabLastSeen } from './left-open'
 import { terminalOrTabTitle } from './open-tab-row-data'
 import { TAB_ROW_BUTTON } from './TabRowMenu'
+import { isTasksTabEntry } from '../../trackers/tasks-tab/tasks-tab-fixed'
 
 type Row = {
   worktreeId: string
@@ -100,8 +101,11 @@ export function LeftOpenReview({
             tab.contentType === 'agent-session' ||
             (tab.contentType === 'terminal' &&
               (chatTerminalIds.has(tab.entityId) || chatTerminalIds.has(tab.id))),
+          // The fixed Tasks tab (FOR-543) is never left open: it cannot close.
           kept:
-            tab.isPinned === true || (tab.contentType === 'browser' && kept[tab.entityId] === true)
+            tab.isPinned === true ||
+            (tab.contentType === 'browser' && kept[tab.entityId] === true) ||
+            isTasksTabEntry(pages, tab)
         }))
         for (const entry of leftOpenTabs(candidates, now)) {
           const { tab } = entry

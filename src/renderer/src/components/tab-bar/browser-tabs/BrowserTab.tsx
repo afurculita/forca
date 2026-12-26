@@ -48,6 +48,8 @@ import { formatBrowserTabUrlLabel, getBrowserTabLabel } from './browser-tab-labe
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { appStoreActions } from '@/store/actions'
 import { TabCloseGlyph } from '../strip/TabCloseGlyph'
+// Forca fork (FOR-543): the fixed Tasks tab has no close button.
+import { isTasksTabAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
 // Forca fork: profile dot on tabs that differ from their workspace.
 import { ProfileTabDot } from '@/fleet/browser/profiles/ProfileTabDot'
 // Forca fork: red error count on local pages (LOCAL-262).
@@ -246,6 +248,7 @@ export default function BrowserTab({
             : INACTIVE_TAB_CLOSE_BUTTON_CLASSES
         }`}
         data-tab-close-button="true"
+        hidden={isTasksTabAddress(tab.url)}
         {...keepFocusPressProps}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {

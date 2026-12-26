@@ -36,12 +36,12 @@ function PhaseRow({
   const t = useTranslate()
   const category = phase.status?.category
   return (
-    <div className="group/phase flex h-6 min-w-0 items-center rounded-md text-foreground/85 hover:bg-accent/60 hover:text-foreground">
+    <div className="group/phase flex h-6 min-w-0 items-center rounded-md text-foreground/85 hover:bg-accent hover:text-foreground">
       <button
         type="button"
         title={phase.title}
         onClick={() => openFleetTaskPage(phase.ref)}
-        className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 py-0.5 text-left text-[12px]"
+        className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 py-0.5 text-left text-xs"
       >
         <span className={cn('size-1.5 shrink-0 rounded-full', CATEGORY_DOT[category ?? 'todo'])} />
         <span
@@ -50,7 +50,7 @@ function PhaseRow({
           {phaseTitle(phase)}
         </span>
         {category === 'doing' ? (
-          <span className="shrink-0 text-[11px] text-muted-foreground">
+          <span className="shrink-0 text-2xs text-muted-foreground">
             {t('fleet.sidebarWork.now', 'now')}
           </span>
         ) : null}
@@ -64,7 +64,7 @@ function PhaseRow({
             'Open a new chat for this phase in a child workspace'
           )}
           onClick={() => onStart(phase.ref)}
-          className="me-1 flex shrink-0 items-center gap-0.5 rounded border border-border bg-background px-1.5 text-[10.5px] text-foreground hover:bg-muted"
+          className="me-1 flex shrink-0 items-center gap-0.5 rounded border border-border bg-background px-1.5 text-2xs text-foreground hover:bg-accent"
         >
           {t('fleet.sidebarWork.start', 'Start in a child')}
           <Play className="size-2.5" />
@@ -95,7 +95,7 @@ export function SidebarGoalRow({
   const extra = line.includes(' · ')
   return (
     <div className="py-0.5" data-forca-sidebar-goal={goal.id}>
-      <div className="flex h-7 min-w-0 items-center gap-1.5 rounded-md px-1.5 hover:bg-accent/60">
+      <div className="flex h-7 min-w-0 items-center gap-1.5 rounded-md px-1.5 hover:bg-accent">
         <button
           type="button"
           aria-expanded={expanded}
@@ -114,17 +114,17 @@ export function SidebarGoalRow({
           type="button"
           title={t('fleet.sidebarWork.openGoal', 'Open its page')}
           onClick={() => openFleetGoalPage(goal.id)}
-          className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left text-[12.5px] text-foreground/90 hover:text-foreground"
+          className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left text-[13px] text-foreground/90 hover:text-foreground"
         >
           <span className="min-w-0 flex-1 truncate font-medium">{goal.name}</span>
           {draft ? (
-            <span className="shrink-0 rounded bg-status-warning-background px-1 text-[10px] text-status-warning-text">
+            <span className="shrink-0 rounded bg-status-warning-background px-1 text-3xs text-status-warning-text">
               {goal.sentBack
                 ? t('fleet.goalApproval.sentBackChip', 'sent back')
                 : t('fleet.goalApproval.draftChip', 'draft')}
             </span>
           ) : null}
-          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
+          <span className="shrink-0 text-2xs tabular-nums text-muted-foreground/70">
             {progress.done}/{progress.total}
           </span>
         </button>
@@ -144,7 +144,7 @@ export function SidebarGoalRow({
           />
         </span>
         {extra ? (
-          <div className="truncate pt-1 text-[11px] text-muted-foreground/70">{line}</div>
+          <div className="truncate pt-1 text-2xs text-muted-foreground/70">{line}</div>
         ) : null}
         {draft ? (
           <div className="pt-1.5">

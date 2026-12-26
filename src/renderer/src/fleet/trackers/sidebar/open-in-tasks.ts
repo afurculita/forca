@@ -1,19 +1,33 @@
-// Forca fork: open a task or a goal's page on the fleet Tasks page from anywhere in the app.
+// Forca fork: open a task or a goal's page in the workspace's Tasks tab from anywhere in the app
+// (FOR-543); with no workspace to hold the tab, on the full-window Tasks page as before.
 import { useAppStore } from '@/store'
 import type { FleetTaskRef } from '../../../../../shared/fleet/trackers/tracker-types'
 import { requestFleetScopeOpen, requestFleetTaskOpen } from '../task-page/fleet-task-open-request'
+import { openPlanInTasksTab, openTaskInTasksTab, openTasksTab } from '../tasks-tab/open-tasks-tab'
 
-/** The Tasks page as it was last left (overview, list or board). */
-export function openFleetTasksPage(): void {
+function openFullPage(): void {
   useAppStore.getState().openTaskPage({ taskSource: 'fleet' }, { recordTasksInteraction: false })
 }
 
-export function openFleetTaskPage(ref: FleetTaskRef): void {
-  requestFleetTaskOpen(ref)
-  openFleetTasksPage()
+/** The Tasks tab as it was last left. */
+export function openFleetTasksPage(): void {
+  if (!openTasksTab()) {
+    openFullPage()
+  }
+}
+
+export function openFleetTaskPage(ref: FleetTaskRef, key?: string | null): void {
+  if (!openTaskInTasksTab(ref, key)) {
+    requestFleetTaskOpen(ref)
+    openFullPage()
+  }
 }
 
 export function openFleetGoalPage(goalId: string): void {
-  requestFleetScopeOpen({ kind: 'goal', id: goalId })
-  openFleetTasksPage()
+  void openPlanInTasksTab(goalId).then((opened) => {
+    if (!opened) {
+      requestFleetScopeOpen({ kind: 'goal', id: goalId })
+      openFullPage()
+    }
+  })
 }

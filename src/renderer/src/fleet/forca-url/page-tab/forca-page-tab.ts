@@ -107,13 +107,24 @@ export function newTabAddress(url: string): string {
   return isBlankBrowserUrl(url) ? FORCA_NEWTAB_URL : url
 }
 
+/** True for a Tasks tab's address: forca://tasks, or a task open in it. */
+export function isTasksTabAddress(url: string | null | undefined): boolean {
+  return Boolean(url) && forcaTabPageOf(url ?? '')?.kind === 'tasks'
+}
+
 /**
- * True when a blank address must not replace a Forca page tab's own: the blank webview under the
- * page reports `about:blank` or the blank data URL when it loads.
+ * True when an address must not replace a Forca page tab's own: the blank webview under the page
+ * reports `about:blank` or the blank data URL when it loads, and a Tasks tab never leaves Tasks
+ * (FOR-543: it is the workspace's fixed tab).
  */
 export function keepsForcaPageAddress(
   currentUrl: string | null | undefined,
   nextUrl: string
 ): boolean {
-  return Boolean(currentUrl && forcaTabPageOf(currentUrl)) && isBlankBrowserUrl(nextUrl)
+  if (!currentUrl || !forcaTabPageOf(currentUrl)) {
+    return false
+  }
+  return (
+    isBlankBrowserUrl(nextUrl) || (isTasksTabAddress(currentUrl) && !isTasksTabAddress(nextUrl))
+  )
 }

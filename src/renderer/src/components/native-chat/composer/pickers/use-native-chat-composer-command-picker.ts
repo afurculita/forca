@@ -20,6 +20,10 @@ import { useForcaRecapCommand } from '@/fleet/session-recap/use-forca-recap-comm
 import { useForcaModelCommand } from '@/fleet/command-box/use-forca-model-command'
 import { useForcaRenameCommand } from '@/fleet/chat-rename/use-forca-rename-command'
 import {
+  useForcaTaskCommand,
+  useForcaTaskHash
+} from '@/fleet/trackers/chat-task/use-forca-task-command'
+import {
   isCommandBoxSession as commandBoxOwnsModel,
   MODEL_COMMAND
 } from '@/fleet/command-box/command-box-model-command'
@@ -168,7 +172,17 @@ export function useNativeChatComposerCommandPicker(
     }),
     [resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
   )
-  const forcaRecap = useForcaRecapCommand(orcaBase, { structuredTransport, editor, setNotice })
+  const forcaOwn = mode === undefined ? structuredTransport : undefined
+  useForcaTaskHash({
+    sessionId: forcaOwn?.sessionId,
+    draft: pickerArgs.draft,
+    caret: pickerArgs.caret,
+    editor
+  })
+  const forcaRecap = useForcaTaskCommand(
+    useForcaRecapCommand(orcaBase, { structuredTransport, editor, setNotice }),
+    { structuredTransport: forcaOwn, editor, setNotice }
+  )
   const orcaCommands = useForcaModelCommand(
     useForcaRenameCommand(forcaRecap, {
       structuredTransport: forcaModel || mode !== undefined ? undefined : structuredTransport,

@@ -8,6 +8,7 @@ import { findPage } from '@/store/slices/browser/pages/browser-page-records'
 import type { BrowserPageConversionLeg } from '@/store/slices/browser/pages/browser-page-conversion'
 import type { BrowserPageDocLocation } from '#shared/browser/workspaces/browser-workspace-types'
 import { findWorkspaceShowingDoc } from './workspace-doc-tab-lookup'
+import { opensDocBesideTasksTab } from '@/fleet/trackers/tasks-tab/tasks-tab-stays'
 
 /**
  * The address bar's way into a workspace document: reuse before converting. A document already on
@@ -20,6 +21,10 @@ export function convertBrowserPageToWorkspaceDoc(
   docLocation: BrowserPageDocLocation,
   options?: { leg?: BrowserPageConversionLeg }
 ): 'activated-existing' | 'opened-in-owning-worktree' | 'converted' | 'failed' {
+  // Forca fork (FOR-543): the fixed Tasks tab stays Tasks; the document opens in a new tab.
+  if (opensDocBesideTasksTab(pageId, docLocation)) {
+    return 'opened-in-owning-worktree'
+  }
   const webRefusal = webClientDocPreviewRefusal()
   if (webRefusal) {
     toast.error(webRefusal.message)

@@ -16,6 +16,7 @@ import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-
 import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
 import { NativeChatReplyAction } from '../actions/NativeChatReplyAction'
+import { ForcaMakeTaskAction } from '@/fleet/trackers/chat-task/ForcaMakeTaskAction'
 import { NativeChatReplyQuoteChip } from '../../composer/reply/NativeChatReplyQuoteChip'
 import { nativeChatReplyQuoteOf } from '@/store/native-chat/replies/native-chat-reply-quote'
 import { NativeChatMessageTimestamp } from './NativeChatMessageTimestamp'
@@ -68,6 +69,7 @@ function UserMessageMeta({
       {markdown && replyable ? (
         <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
       ) : null}
+      {markdown && replyable ? <ForcaMakeTaskAction text={markdown} /> : null}
       <NativeChatMessageTimestamp timestamp={timestamp} focusable />
       {/* Forca fork: Edit before Rewind. Upstream passes rewind only when not sending. */}
       {rewind && forcaEdit.editResendOffered(rewind.surface, markdown, false) ? (

@@ -24,6 +24,43 @@ export function chatCurrentTask(
   )
 }
 
+const rank = (task: FleetTaskSummary): number =>
+  task.status?.category === 'doing' ? 0 : task.status?.category === 'done' ? 2 : 1
+
+/**
+ * The task a chat's task bar shows (fleet/plans/tasks-redesign.md, In a chat): of the tasks linked
+ * to the chat, never a decision or check, the one in progress first, then open ones, then done
+ * ones, the latest changed first in each.
+ */
+export function chatLinkedTask(
+  tasks: readonly FleetTaskSummary[],
+  chatId: string
+): FleetTaskSummary | null {
+  return (
+    tasks
+      .filter((task) => !isForUser(task) && (task.planning?.chats ?? []).includes(chatId))
+      .sort(
+        (a, b) => rank(a) - rank(b) || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')
+      )[0] ?? null
+  )
+}
+
+/** "Phase n of m" for a phase in its plan, oldest phase first; null for any other task. */
+export function phasePlace(
+  task: FleetTaskSummary,
+  tasks: readonly FleetTaskSummary[]
+): { n: number; of: number } | null {
+  const goalId = task.planning?.goalId
+  if (!goalId || workKind(task) !== 'phase') {
+    return null
+  }
+  const phases = tasks
+    .filter((other) => other.planning?.goalId === goalId && workKind(other) === 'phase')
+    .sort(byCreation)
+  const at = phases.findIndex((other) => other.key === task.key)
+  return at === -1 ? null : { n: at + 1, of: phases.length }
+}
+
 export type ChatGoalGroups = {
   /** Every phase, oldest first, done ones included. */
   phases: FleetTaskSummary[]

@@ -622,6 +622,11 @@ import {
   AgentSandboxSet
 } from './fleet/fleet-agent-rules-params'
 import {
+  FleetBotItemLinkTaskParams,
+  FleetBotTasksParams,
+  FleetSendToBotParams
+} from './fleet/fleet-bot-tasks-params'
+import {
   FleetCallIdParams,
   FleetCallsConfigParams,
   FleetCallsImportParams,
@@ -667,11 +672,18 @@ import {
 } from './fleet/fleet-tab-chat-params'
 import { FleetTabTitlesNameParams } from './fleet/fleet-tab-titles-params'
 import {
+  FleetTasksActivityParams,
+  FleetTasksChatFactsParams,
+  FleetTasksProjectParams,
+  FleetTasksSetHorizonParams
+} from './fleet/fleet-tasks-tab-params'
+import {
   FleetTrackerAdapterParams,
   FleetTrackerAddCommentParams,
   FleetTrackerAddGoalLogParams,
   FleetTrackerAsanaConnectParams,
   FleetTrackerChatWorkParams,
+  FleetTrackerCheckResultParams,
   FleetTrackerCreateParams,
   FleetTrackerCustomConfigParams,
   FleetTrackerDeleteParams,
@@ -2208,16 +2220,22 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTabChat.command': FleetTabChatCommandParams,
   'fleetTabChat.guardTerminal': FleetTabChatGuardTerminalParams,
   'fleetTabTitles.name': FleetTabTitlesNameParams,
+  'fleetTrackers.activity': FleetTasksActivityParams,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
   'fleetTrackers.addGoalLog': FleetTrackerAddGoalLogParams,
   'fleetTrackers.archivedWorkspaces': FleetTrackerWorkspaceIdsParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
   'fleetTrackers.asanaDisconnect': null,
+  'fleetTrackers.botItemLinkTask': FleetBotItemLinkTaskParams,
+  'fleetTrackers.botTasks': FleetBotTasksParams,
+  'fleetTrackers.chatFacts': FleetTasksChatFactsParams,
   'fleetTrackers.chatWork': FleetTrackerChatWorkParams,
+  'fleetTrackers.checkResult': FleetTrackerCheckResultParams,
   'fleetTrackers.comments': FleetTrackerTaskRefParams,
   'fleetTrackers.commits': FleetTrackerTaskRefParams,
   'fleetTrackers.config': null,
   'fleetTrackers.create': FleetTrackerCreateParams,
+  'fleetTrackers.decisions': FleetTasksProjectParams,
   'fleetTrackers.delete': FleetTrackerDeleteParams,
   'fleetTrackers.fields': FleetTrackerSourceParams,
   'fleetTrackers.get': FleetTrackerTaskRefParams,
@@ -2226,10 +2244,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.overview': null,
   'fleetTrackers.removeCustom': FleetTrackerRemoveCustomParams,
   'fleetTrackers.removeGoal': FleetTrackerGoalIdParams,
+  'fleetTrackers.roadmap': FleetTasksProjectParams,
   'fleetTrackers.saveCustom': FleetTrackerCustomConfigParams,
   'fleetTrackers.saveGoal': FleetTrackerSaveGoalParams,
   'fleetTrackers.scope': FleetTrackerScopeParams,
   'fleetTrackers.search': FleetTrackerSearchParams,
+  'fleetTrackers.sendToBot': FleetSendToBotParams,
+  'fleetTrackers.setGoalHorizon': FleetTasksSetHorizonParams,
   'fleetTrackers.setLocalPrefix': FleetTrackerLocalPrefixParams,
   'fleetTrackers.setLocalStore': FleetTrackerLocalStoreParams,
   'fleetTrackers.sources': FleetTrackerAdapterParams,

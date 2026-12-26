@@ -35,7 +35,10 @@ import { errorText, fleetTrackersClient, type FleetTrackersClient } from '../fle
 import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
 
 /** The handoff note on each finished task this one waits on. */
-async function handoffsFor(client: FleetTrackersClient, task: FleetTask): Promise<PhaseHandoff[]> {
+export async function handoffsFor(
+  client: FleetTrackersClient,
+  task: FleetTask
+): Promise<PhaseHandoff[]> {
   const before = (task.planning?.waitsOn ?? []).filter((wait) => wait.done)
   const notes = await Promise.all(
     before.map(async (wait): Promise<PhaseHandoff | null> => {
@@ -47,7 +50,7 @@ async function handoffsFor(client: FleetTrackersClient, task: FleetTask): Promis
 }
 
 /** Moves the task to In progress and links the chat, so the sidebar shows it at once. */
-async function markStarted(
+export async function markStarted(
   client: FleetTrackersClient,
   task: FleetTask,
   chatId: string

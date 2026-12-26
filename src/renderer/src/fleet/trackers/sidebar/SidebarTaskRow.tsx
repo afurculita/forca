@@ -30,7 +30,7 @@ function KindTag({ task }: { task: FleetTaskSummary }): React.JSX.Element | null
   return kind ? (
     <span
       className={cn(
-        'shrink-0 rounded px-1 py-px text-[10px] leading-[14px] font-medium',
+        'shrink-0 rounded px-1 py-px text-3xs leading-[14px] font-medium',
         KIND_TAG[kind]
       )}
     >
@@ -55,7 +55,7 @@ export function SidebarTaskRow({
         type="button"
         title={task.title}
         onClick={() => openFleetTaskPage(task.ref)}
-        className="flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-[12.5px] text-foreground/85 hover:bg-accent/60 hover:text-foreground"
+        className="flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-[13px] text-foreground/85 hover:bg-accent hover:text-foreground"
       >
         {badge ? (
           <KindTag task={task} />
@@ -68,7 +68,7 @@ export function SidebarTaskRow({
           />
         )}
         {badge ? null : (
-          <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground/70">
+          <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground/70">
             {task.key}
           </span>
         )}

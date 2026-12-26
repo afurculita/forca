@@ -28,6 +28,7 @@ import { imageReferencesToPromptMarkers } from '#shared/native-chat/transcript/i
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
 import type { StructuredAgentSessionSendRequest } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-send-slot'
+import { withForcaTaskContext } from '@/fleet/trackers/chat-task/chat-task-bridge'
 
 /** The prompt a structured send carries: image chips become `[Image #N]`, numbered by their
  *  attachment order in this message. */
@@ -97,7 +98,7 @@ export async function dispatchNativeChatStructuredComposerText(
   > & { interactionModeCommand?: string; onLaunchAbandoned?: () => void } = {},
   onPending?: () => void
 ): Promise<Omit<StructuredAgentSessionCommandOutcome, 'handled'> & { revealsTranscript: boolean }> {
-  const prompt = nativeChatStructuredPrompt(draftText, attachments)
+  let prompt = nativeChatStructuredPrompt(draftText, attachments)
   const { interactionModeCommand, ...sendIntent } = intent
   if (!interactionModeCommand) {
     const pickedModeSkill =
@@ -112,6 +113,8 @@ export async function dispatchNativeChatStructuredComposerText(
       return { ...command, revealsTranscript: false }
     }
   }
+  // Forca fork: a `#KEY` picked in the composer puts the task's brief in front (tasks-redesign.md).
+  prompt = withForcaTaskContext(transport.sessionId, prompt)
   // The composer still owns its draft until admission, so refusal must precede the handoff.
   const body = structuredAgentSessionSendBody(
     prompt,

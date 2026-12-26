@@ -1,11 +1,23 @@
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import type { TaskStatus } from '../../../../shared/fleet/trackers/tracker-types'
+import {
+  normalizeTaskActor,
+  normalizeTaskCheck,
+  normalizeTaskDecision,
+  normalizeTaskEvents,
+  type TaskActor,
+  type TaskCheck,
+  type TaskDecision,
+  type TaskEvent
+} from '../../../../shared/fleet/trackers/task-history'
 
 export type LocalComment = {
   id: string
   author: string
   body: string
   createdAt: string
+  /** Who wrote it; missing on comments from before it was recorded. */
+  actor?: TaskActor
 }
 
 export type LocalTask = {
@@ -32,6 +44,10 @@ export type LocalTask = {
   from: string | null
   /** Orca chat session ids that made or changed the task, latest first. */
   chats: string[]
+  /** What happened, oldest first (fleet/plans/tasks-redesign.md); empty on old tasks. */
+  history: TaskEvent[]
+  decision?: TaskDecision
+  check?: TaskCheck
 }
 
 /** A task keeps its latest chats only. */
@@ -93,13 +109,34 @@ export function normalizeLocalTask(value: unknown): LocalTask | null {
     waitsOn: taskLinks(raw.waitsOn),
     from: text(raw.from),
     chats: chatIds(raw.chats),
+    history: normalizeTaskEvents(raw.history),
+    ...structuredFields(raw.decision, raw.check),
     comments: comments.flatMap((entry) => {
       const c = jsonRecord(entry)
       const id = text(c?.id)
       const body = typeof c?.body === 'string' ? c.body : null
+      const actor = normalizeTaskActor(c?.actor)
       return c && id && body !== null
-        ? [{ id, author: text(c.author) ?? 'unknown', body, createdAt: text(c.createdAt) ?? epoch }]
+        ? [
+            {
+              id,
+              author: text(c.author) ?? 'unknown',
+              body,
+              createdAt: text(c.createdAt) ?? epoch,
+              ...(actor ? { actor } : {})
+            }
+          ]
         : []
     })
   }
+}
+
+/** The stored decision and check, left out when a task has none. */
+export function structuredFields(
+  decision: unknown,
+  check: unknown
+): Pick<LocalTask, 'decision' | 'check'> {
+  const d = normalizeTaskDecision(decision)
+  const c = normalizeTaskCheck(check)
+  return { ...(d ? { decision: d } : {}), ...(c ? { check: c } : {}) }
 }

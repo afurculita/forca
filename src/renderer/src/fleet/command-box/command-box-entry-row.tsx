@@ -33,7 +33,7 @@ import { flatComposerText, useCommandBoxComposer } from './command-box-composer-
 import { askAgentPresentation } from '../new-tab/ask-agent-rows'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { parseCommandBoxQuery, type CommandBoxQuery } from './command-box-query'
-import type { CommandBoxEntryOption } from './command-box-entry'
+import { taskPrompt, type CommandBoxEntryOption } from './command-box-entry'
 import { shortcutsForSpace } from './web-shortcuts'
 import { useWebShortcuts } from './web-shortcuts-store'
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
@@ -165,6 +165,15 @@ export function commandBoxPresentation(
         // Marks the row for ⌘Enter, which sends from the first "Ask" row.
         icon: <span data-command-box-ask="agent">{ask.icon}</span>,
         detail: flatComposerText(useCommandBoxComposer.getState().text.trim()),
+        showDetail: true
+      }
+    }
+    case 'task-chat': {
+      const ask = askAgentPresentation(row.option)
+      return {
+        ...ask,
+        icon: <span data-command-box-ask="agent">{ask.icon}</span>,
+        detail: taskPrompt(row.task),
         showDetail: true
       }
     }

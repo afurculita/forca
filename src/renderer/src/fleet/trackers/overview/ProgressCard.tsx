@@ -45,7 +45,7 @@ export function ProgressCard({
   return (
     <button
       type="button"
-      className="flex w-56 shrink-0 flex-col gap-1.5 rounded-md border border-border/60 p-2.5 text-left hover:bg-accent/50"
+      className="flex w-56 shrink-0 flex-col gap-1.5 rounded-md border border-border/60 p-2.5 text-left hover:bg-accent"
       onClick={onClick}
     >
       <span className="flex items-center gap-1.5 text-sm text-foreground">

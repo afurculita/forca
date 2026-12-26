@@ -102,6 +102,8 @@ export function saveGoal(
     // A feature is never a draft: only plans wait for approval.
     const approval =
       kind === 'feature' ? 'approved' : (input.approval ?? existing?.approval ?? 'approved')
+    const horizon = input.horizon !== undefined ? input.horizon : existing?.horizon
+    const order = input.order !== undefined ? input.order : existing?.order
     const saved: FleetGoal = {
       id: existing?.id ?? `g-${randomUUID().slice(0, 8)}`,
       name,
@@ -128,6 +130,9 @@ export function saveGoal(
             ? input.featureId
             : (existing?.featureId ?? null),
       log: existing?.log ?? [],
+      // Null clears; unset fields stay out of the goal so older files keep their text.
+      ...(horizon ? { horizon } : {}),
+      ...(order !== null && order !== undefined ? { order } : {}),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now
     }

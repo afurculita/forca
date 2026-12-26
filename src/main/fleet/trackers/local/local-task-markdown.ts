@@ -1,5 +1,15 @@
-import { chatIds, taskLinks, type LocalComment, type LocalTask } from './local-task-model'
+import {
+  chatIds,
+  structuredFields,
+  taskLinks,
+  type LocalComment,
+  type LocalTask
+} from './local-task-model'
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
+import {
+  normalizeTaskActor,
+  normalizeTaskEvents
+} from '../../../../shared/fleet/trackers/task-history'
 
 // Front matter values are JSON (a YAML subset), so agents and editors can read and write them.
 // Unquoted text is accepted on read so people can type `status: doing` by hand.
@@ -18,7 +28,10 @@ const FRONT_MATTER_KEYS = [
   'chats',
   'created',
   'updated',
-  'done_at'
+  'done_at',
+  'decision',
+  'check',
+  'history'
 ] as const
 
 const COMMENTS_MARKER = '<!-- orca:comments -->'
@@ -55,9 +68,14 @@ export function serializeLocalTaskMarkdown(task: LocalTask): string {
     chats: task.chats,
     created: task.createdAt,
     updated: task.updatedAt,
-    done_at: task.doneAt
+    done_at: task.doneAt,
+    decision: task.decision,
+    check: task.check,
+    history: task.history.length ? task.history : undefined
   }
-  return serializeNotesFile(values, task.description, task.comments)
+  // Fields a task does not have stay out of the file, so old task files keep their lines.
+  const present = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined))
+  return serializeNotesFile(present, task.description, task.comments)
 }
 
 /**
@@ -75,7 +93,12 @@ export function serializeNotesFile(
   if (notes.length > 0) {
     body += `\n${COMMENTS_MARKER}\n`
     for (const note of notes) {
-      const meta = safeJson({ id: note.id, author: note.author, at: note.createdAt })
+      const meta = safeJson({
+        id: note.id,
+        author: note.author,
+        at: note.createdAt,
+        ...(note.actor ? { actor: note.actor } : {})
+      })
       body += `\n${COMMENT_PREFIX}${meta}${COMMENT_SUFFIX}\n${escapeMarkers(note.body.replace(/\s+$/, ''))}\n`
     }
   }
@@ -169,7 +192,9 @@ export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalT
     blocked: asString(front.blocked),
     waitsOn: taskLinks(front.waits_on),
     from: asString(front.from),
-    chats: chatIds(front.chats)
+    chats: chatIds(front.chats),
+    history: normalizeTaskEvents(front.history),
+    ...structuredFields(front.decision, front.check)
   }
 }
 
@@ -190,11 +215,13 @@ function parseComments(text: string): LocalComment[] {
     if (!meta) {
       continue
     }
+    const actor = normalizeTaskActor(meta.actor)
     comments.push({
       id: asString(meta.id) ?? String(comments.length + 1),
       author: asString(meta.author) ?? 'unknown',
       createdAt: asString(meta.at) ?? new Date(0).toISOString(),
-      body: unescapeMarkers(part.slice(close + COMMENT_SUFFIX.length).replace(/^\n+|\s+$/g, ''))
+      body: unescapeMarkers(part.slice(close + COMMENT_SUFFIX.length).replace(/^\n+|\s+$/g, '')),
+      ...(actor ? { actor } : {})
     })
   }
   return comments

@@ -102,7 +102,7 @@ export function OverviewTaskRow({
         <div
           role="button"
           tabIndex={0}
-          className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-accent/40"
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-accent"
           onClick={onOpen}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {

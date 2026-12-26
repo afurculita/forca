@@ -44,7 +44,8 @@ function NowChip({
 
 /**
  * `inset` pads each line like the strip's own row; the hover card has its own padding. With a
- * `client` (the strip), a line opens the goal's tasks in place instead of leaving the chat.
+ * `client` (the strip), a line opens the goal's tasks in place instead of leaving the chat. In the
+ * strip the chat's task bar names the task, so the line keeps only the goal and its progress.
  */
 export function ChatWorkLines({
   goals,
@@ -93,19 +94,10 @@ export function ChatWorkLines({
                 className={cn('size-2 shrink-0 rounded-full', goalDot(goal), !inset && 'mt-1')}
               />
               {inset ? (
-                // The wide strip keeps the goal to one row.
+                // The wide strip keeps the goal to one row; the task bar names the task.
                 <>
-                  <span className="max-w-[30%] shrink-0 truncate font-medium">{goal.name}</span>
-                  {current ? <NowChip task={current} /> : null}
-                  <span
-                    className={cn(
-                      'min-w-0 truncate text-muted-foreground',
-                      current ? 'shrink-[2]' : 'flex-1'
-                    )}
-                  >
-                    {line}
-                  </span>
-                  {current ? <span className="flex-1" /> : null}
+                  <span className="max-w-[40%] shrink-0 truncate font-medium">{goal.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{line}</span>
                 </>
               ) : (
                 // The narrow hover card stacks name, task and line so none gets squeezed.

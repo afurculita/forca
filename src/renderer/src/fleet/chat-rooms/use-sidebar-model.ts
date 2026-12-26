@@ -30,6 +30,7 @@ import { useSplits } from './split-store'
 import { workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { useOnScreenTabIds } from './use-on-screen-tabs'
+import { isTasksTabEntry } from '../trackers/tasks-tab/tasks-tab-fixed'
 
 // Forca fork (fleet/plans/rooms-simplify.md, step 8): sidebarModel's input, read from the stores,
 // and one model per workspace shared by every sidebar row and by the keys.
@@ -127,7 +128,11 @@ function chatRows(state: AppState, worktreeId: string): SidebarChatInput[] {
 
 function modelInput(worktreeId: string, onScreen: ReadonlySet<string>): SidebarModelInput {
   const state = useAppStore.getState()
-  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  const pages = state.browserTabsByWorktree[worktreeId]
+  // The Tasks tab is the row pinned above Tabs (FOR-543), not one of the listed tabs.
+  const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
+    (tab) => !isTasksTabEntry(pages, tab)
+  )
   const rooms = useChatRooms.getState()
   const panes = rooms.panes[worktreeId]
   const screen = useScreens.getState().screens[worktreeId]

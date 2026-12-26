@@ -5,9 +5,11 @@ import { PaneTopBanner } from '../../terminal-pane/appearance/pane-top-banner/Pa
 import { workerAutoCloseBannerProps } from '../../terminal-pane/worker-lifetime/worker-auto-close-banner'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
 import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
+import { withForcaChatTaskBar } from '@/fleet/trackers/chat-task/ForcaChatTaskBar'
 
 /** A temporary orchestration worker chat's banner, as a terminal worker shows it, above the messages. */
-export function NativeChatWorkerAutoCloseBanner({
+export const NativeChatWorkerAutoCloseBanner = withForcaChatTaskBar(WorkerAutoCloseBanner)
+function WorkerAutoCloseBanner({
   pane: { sessionId, target: chatTarget, isVisible }
 }: {
   pane: Pick<NativeChatStructuredViewProps, 'sessionId' | 'target' | 'isVisible'>

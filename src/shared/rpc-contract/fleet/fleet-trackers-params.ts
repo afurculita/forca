@@ -2,7 +2,12 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTrackerAdapterId, type TrackerAdapterId } from '../../fleet/trackers/tracker-types'
-import { GOAL_APPROVALS, GOAL_COLORS, GOAL_KINDS } from '../../fleet/trackers/goal-types'
+import {
+  GOAL_APPROVALS,
+  GOAL_COLORS,
+  GOAL_HORIZONS,
+  GOAL_KINDS
+} from '../../fleet/trackers/goal-types'
 import { parseTaskTime } from '../../fleet/trackers/task-time'
 
 // Factories, not constants: each schema is built lazily, the first time a method parses params.
@@ -19,6 +24,17 @@ const isoTime = () =>
       'Use an ISO time like 2025-03-14T09:30:00.000Z'
     )
 const taskRef = () => z.object({ adapter: adapterId(), sourceId: id(), id: id() })
+/** Who makes a change. Forca's own automatic moves never come over the wire. */
+const actor = () =>
+  z.discriminatedUnion('type', [
+    z.object({ type: z.literal('person') }),
+    z.object({
+      type: z.literal('agent'),
+      agent: z.string().trim().min(1).max(64),
+      sessionId: id().optional()
+    })
+  ])
+const option = () => z.string().trim().min(1).max(2000)
 const taskPatch = () =>
   z.object({
     title: z.string().trim().min(1).max(1024).optional(),
@@ -33,7 +49,16 @@ const taskPatch = () =>
     waitsOn: z.array(taskRef()).max(20).optional(),
     cameFrom: taskRef().nullable().optional(),
     chatId: id().optional(),
-    doneAt: isoTime().nullable().optional()
+    unlinkChatId: id().optional(),
+    doneAt: isoTime().nullable().optional(),
+    actor: actor().optional(),
+    decision: z
+      .object({
+        options: z.array(option()).max(20),
+        recommended: z.number().int().min(0).max(19).optional()
+      })
+      .optional(),
+    check: z.object({ steps: z.array(option()).max(50) }).optional()
   })
 
 export const FleetTrackerAdapterParams = lazyZodSchema(() => z.object({ adapter: adapterId() }))
@@ -83,7 +108,18 @@ export const FleetTrackerAddCommentParams = lazyZodSchema(() =>
   z.object({
     ref: taskRef(),
     bodyMarkdown: z.string().trim().min(1).max(100_000),
-    at: isoTime().optional()
+    at: isoTime().optional(),
+    actor: actor().optional()
+  })
+)
+
+/** A Verify task's result (fleet/plans/tasks-redesign.md, Data changes 2). */
+export const FleetTrackerCheckResultParams = lazyZodSchema(() =>
+  z.object({
+    ref: taskRef(),
+    outcome: z.enum(['passed', 'failed']),
+    note: z.string().trim().max(20_000).optional(),
+    actor: actor().optional()
   })
 )
 
@@ -209,7 +245,9 @@ export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>
       sentBack: z.string().trim().min(1).max(20_000).nullable().optional(),
       kind: z.enum(GOAL_KINDS).optional(),
       projectId: id().nullable().optional(),
-      featureId: id().nullable().optional()
+      featureId: id().nullable().optional(),
+      horizon: z.enum(GOAL_HORIZONS).nullable().optional(),
+      order: z.number().finite().nullable().optional()
     })
   })
 )

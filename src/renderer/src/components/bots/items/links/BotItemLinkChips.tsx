@@ -38,6 +38,8 @@ import { useBotItemPrWorkspacesVisible } from './use-bot-item-live-pr'
 import { ItemAutomationChip } from './ItemAutomationChip'
 import { useBotItemOffline } from '../bot-item-offline-context'
 import { useChipsThatFit } from './use-bot-item-chips-that-fit'
+// Forca fork: a linked Forca task (fleet/SEAMS.md).
+import { BotItemTaskChip, isForcaTaskLink } from '@/fleet/trackers/bots/BotItemTaskLink'
 
 export function BotItemLinkChips({
   bot,
@@ -265,7 +267,7 @@ function Chip({
         />
       )
     case 'web':
-      return <WebChip row={row} />
+      return isForcaTaskLink(row.url) ? <BotItemTaskChip url={row.url} /> : <WebChip row={row} />
     case 'file':
       return <FileChip row={row} fileContext={fileContext} />
     case 'automation':

@@ -38,6 +38,7 @@ import { FLEET_TASK_VERB_HANDLERS } from './fleet-tasks-verbs'
 import {
   chatOf,
   chatTaskDefaults,
+  cliActor,
   sourceOrProject,
   taskOrChatTask,
   trackerOrLocal
@@ -186,7 +187,14 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     const createdAt = timeFlag(context, 'created')
     const response = await context.client.call<FleetTask>('fleetTrackers.create', {
       adapter,
-      task: { ...patch, ...chatOf(adapter), sourceId, title, ...(createdAt ? { createdAt } : {}) }
+      task: {
+        ...patch,
+        ...chatOf(adapter),
+        ...cliActor(),
+        sourceId,
+        title,
+        ...(createdAt ? { createdAt } : {})
+      }
     })
     await printTask(context, response)
   },
@@ -198,7 +206,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     }
     const response = await context.client.call<FleetTask>('fleetTrackers.update', {
       ref,
-      patch: { ...patch, ...chatOf(ref.adapter) }
+      patch: { ...patch, ...chatOf(ref.adapter), ...cliActor() }
     })
     await printTask(context, response)
   },
@@ -215,7 +223,8 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     const response = await context.client.call<TaskComment>('fleetTrackers.addComment', {
       ref,
       bodyMarkdown,
-      ...(at ? { at } : {})
+      ...(at ? { at } : {}),
+      ...cliActor()
     })
     printResult(response, context.json, (comment) => `Added comment ${comment.id}`)
   },
@@ -236,11 +245,12 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     }
     await context.client.call<TaskComment>('fleetTrackers.addComment', {
       ref,
-      bodyMarkdown: handoffComment(note)
+      bodyMarkdown: handoffComment(note),
+      ...cliActor()
     })
     const response = await context.client.call<FleetTask>('fleetTrackers.update', {
       ref,
-      patch: { statusId: done.id, ...chatOf(ref.adapter) }
+      patch: { statusId: done.id, ...chatOf(ref.adapter), ...cliActor() }
     })
     await printTask(context, response)
   },

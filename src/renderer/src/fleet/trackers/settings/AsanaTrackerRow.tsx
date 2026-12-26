@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, CheckCircle2, LoaderCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { TrackerStatus } from '../../../../../shared/fleet/trackers/tracker-types'
@@ -74,13 +74,13 @@ export function AsanaTrackerRow({
             className="h-8 flex-1"
           />
           <Button type="submit" size="sm" disabled={disabled || busy || token.trim().length < 8}>
-            {busy ? <LoaderCircle className="mr-1.5 size-3.5 animate-spin" /> : null}
+            {busy ? <Loader2 className="mr-1.5 size-3.5 animate-spin" /> : null}
             Connect
           </Button>
         </form>
       )}
       {!connected ? (
-        <p className="text-[11px] text-muted-foreground/70">
+        <p className="text-2xs text-muted-foreground/70">
           Make one in Asana: Settings → Apps → Developer apps → Personal access tokens. It is stored
           encrypted on this host.
         </p>

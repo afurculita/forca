@@ -33,6 +33,8 @@ import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/Nati
 import { cn } from '@/lib/class-names'
 import { BOT_ITEM_GUTTER } from './bot-item-gutter'
 import { useBotItemOffline } from './bot-item-offline-context'
+// Forca fork: Move to Tasks (fleet/SEAMS.md).
+import { MoveToTasksButton } from '@/fleet/trackers/bots/BotItemTaskLink'
 
 export function BotItemHeader({
   bot,
@@ -89,6 +91,7 @@ export function BotItemHeader({
               timestamp={item.createdAt}
               className="shrink-0 text-muted-foreground"
             />
+            <MoveToTasksButton bot={bot} item={item} disabled={deleted || offline} />
           </div>
           {snoozed && item.snoozedUntil !== null ? (
             <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">

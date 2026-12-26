@@ -11,6 +11,7 @@ import { liveTabTitle } from '../chat-rooms/chat-chips-model'
 import { useTabRunning } from '../chat-rooms/chat-room-status'
 import { KIND_ICONS } from '../chat-rooms/tab-kind-icons'
 import { closeChipTab } from '../chat-rooms/chat-chips-actions'
+import { isTasksTabEntry } from '../trackers/tasks-tab/tasks-tab-fixed'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { TabChatStripButton } from '../tab-chat/TabChatStripButton'
@@ -150,7 +151,7 @@ export function PaneHead({
         >
           <Ellipsis className="size-3.5" />
         </HeadButton>
-        {tab ? (
+        {tab && !isTasksTabEntry(pages, tab) ? (
           <HeadButton
             data-pane-head-close={tab.id}
             label={t('fleet.noTabStrip.close', 'Close (⌘W)')}

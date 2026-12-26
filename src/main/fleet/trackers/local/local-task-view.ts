@@ -10,6 +10,8 @@ import { taskKey } from '../../../../shared/fleet/trackers/task-keys'
 import { localStatusOf as statusOf } from './local-task-patch'
 import type { LocalTask } from './local-task-model'
 import { linkedTask, type WaitsLookup } from './local-task-links'
+import { historyOf } from './local-task-history'
+import { checkOf, decisionOf } from '../../../../shared/fleet/trackers/task-structured'
 
 export function author(): string {
   try {
@@ -51,8 +53,17 @@ export function toSummary(
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
     doneAt: task.doneAt,
-    planning: planningOf(task, waits)
+    planning: planningOf(task, waits),
+    history: historyOf(task),
+    ...structuredOf(task)
   }
+}
+
+/** The decision and check, stored or read from an old task's body and comments. */
+function structuredOf(task: LocalTask): Pick<FleetTaskSummary, 'decision' | 'check'> {
+  const decision = decisionOf(task)
+  const check = checkOf(task)
+  return { ...(decision ? { decision } : {}), ...(check ? { check } : {}) }
 }
 
 export function toTask(source: Keyed, task: LocalTask, waits: WaitsLookup): FleetTask {
@@ -64,6 +75,7 @@ export function toComment(comment: LocalTask['comments'][number]): TaskComment {
     id: comment.id,
     author: comment.author,
     bodyMarkdown: comment.body,
-    createdAt: comment.createdAt
+    createdAt: comment.createdAt,
+    ...(comment.actor ? { actor: comment.actor } : {})
   }
 }

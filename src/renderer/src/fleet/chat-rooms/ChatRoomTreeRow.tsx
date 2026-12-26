@@ -15,6 +15,7 @@ import { useTabRunning } from './chat-room-status'
 import { KIND_ICONS } from './tab-kind-icons'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useTabAsleep } from '../spaces/use-tab-asleep'
+import { useIsTasksTab } from '../trackers/tasks-tab/tasks-tab-fixed'
 import {
   TAB_ROW_BUTTON,
   TabRowMenu,
@@ -78,6 +79,7 @@ export function ChatRoomTreeRow({
   const t = useTranslate()
   const running = useTabRunning(tab)
   const asleep = useTabAsleep(tab)
+  const fixed = useIsTasksTab(tab.worktreeId, tab)
   const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
   const Icon = KIND_ICONS[tab.contentType]
   const sound = usePagesSound(tab.contentType === 'browser' ? [tab.entityId] : NO_PAGES)
@@ -173,15 +175,17 @@ export function ChatRoomTreeRow({
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}
-        <button
-          type="button"
-          data-chat-room-tree-close={tab.id}
-          aria-label={t('fleet.chatRooms.tree.close', 'Close')}
-          onClick={() => closeChipTab(tab.worktreeId, tab.id)}
-          className={TAB_ROW_BUTTON}
-        >
-          <X className="size-3.5" />
-        </button>
+        {fixed ? null : (
+          <button
+            type="button"
+            data-chat-room-tree-close={tab.id}
+            aria-label={t('fleet.chatRooms.tree.close', 'Close')}
+            onClick={() => closeChipTab(tab.worktreeId, tab.id)}
+            className={TAB_ROW_BUTTON}
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
         <TabRowMenu worktreeId={tab.worktreeId} tabId={tab.id} at={menuAt} onAtChange={setMenuAt} />
       </div>
     </div>

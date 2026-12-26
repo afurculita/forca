@@ -83,7 +83,7 @@ export function FleetTaskEventCard({ event }: { event: FleetTaskEvent }): React.
         <span className={cn('size-1.5 shrink-0 rounded-full', DOT[event.kind])} />
         <span className="shrink-0 text-xs text-muted-foreground">{verb(event.kind)}</span>
         {event.key ? (
-          <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{event.key}</span>
+          <span className="shrink-0 font-mono text-2xs text-muted-foreground">{event.key}</span>
         ) : null}
         <span className="min-w-0 flex-1 truncate font-medium">{event.title ?? ''}</span>
         {canOpen ? <Chevron className="size-4 shrink-0 text-muted-foreground" /> : null}
@@ -91,7 +91,7 @@ export function FleetTaskEventCard({ event }: { event: FleetTaskEvent }): React.
       {open ? (
         <div className="mt-1 flex flex-col gap-1">
           {event.note && !event.ref ? (
-            <div className="ms-5 text-[12px] text-foreground/90">
+            <div className="ms-5 text-xs text-foreground/90">
               <CommentMarkdownAsync content={event.note} />
             </div>
           ) : null}

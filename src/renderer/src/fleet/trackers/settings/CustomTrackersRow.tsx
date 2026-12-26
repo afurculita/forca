@@ -52,7 +52,7 @@ export function CustomTrackersRow({
           <div key={custom.id} className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-foreground">{custom.name}</p>
-              <p className="truncate font-mono text-[11px] text-muted-foreground">
+              <p className="truncate font-mono text-2xs text-muted-foreground">
                 {[custom.command, ...custom.args].join(' ')}
               </p>
               {status?.error ? (

@@ -106,7 +106,7 @@ export const work = defineFixture({
           </div>
           <button
             type="button"
-            className="me-1 h-5 shrink-0 rounded px-1.5 text-[11px] text-muted-foreground/80"
+            className="me-1 h-5 shrink-0 rounded px-1.5 text-2xs text-muted-foreground/80"
           >
             Answer
           </button>

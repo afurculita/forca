@@ -62,7 +62,7 @@ export function FleetTaskComments({
             data-forca-handoff={handoff ? '' : undefined}
             className={cn(
               'rounded-md border p-3 text-sm',
-              handoff ? 'border-primary/40 bg-primary/5' : 'border-border/50'
+              handoff ? 'border-border bg-muted/40' : 'border-border/50'
             )}
           >
             <p className="mb-1 text-xs text-muted-foreground">

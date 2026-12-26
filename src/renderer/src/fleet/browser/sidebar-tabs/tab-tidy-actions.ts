@@ -15,6 +15,7 @@ import { closeChipTab, relativeToWorkspace } from '../../chat-rooms/chat-chips-a
 import { whenBrowserStripTab } from '../../chat-rooms/workspace-tabs'
 import { tabLastSeen } from './left-open'
 import type { TidyCandidate } from './tab-tidy'
+import { isTasksTabEntry } from '../../trackers/tasks-tab/tasks-tab-fixed'
 
 function withoutHash(url: string): string {
   const at = url.indexOf('#')
@@ -36,29 +37,34 @@ export function tidyCandidates(
         ? (state.groupsByWorktree[worktreeId] ?? []).map((group) => group.activeTabId)
         : []
     )
-    return (state.unifiedTabsByWorktree[worktreeId] ?? [])
-      .filter((tab) => tab.contentType !== 'agent-session' && tab.contentType !== 'room')
-      .map((tab): TidyCandidate => {
-        const page =
-          tab.contentType === 'browser'
-            ? pages.find((candidate) => candidate.id === tab.entityId)
-            : undefined
-        return {
-          worktreeId,
-          tabId: tab.id,
-          contentType: tab.contentType,
-          address: page
-            ? withoutHash(page.url)
-            : tab.contentType === 'browser'
-              ? null
-              : tab.entityId,
-          lastSeen: tabLastSeen(tab),
-          shown: onScreen.has(tab.id),
-          kept:
-            tab.isPinned === true || (tab.contentType === 'browser' && kept[tab.entityId] === true),
-          owner: links[tab.id]?.chat ?? null
-        }
-      })
+    return (
+      (state.unifiedTabsByWorktree[worktreeId] ?? [])
+        .filter((tab) => tab.contentType !== 'agent-session' && tab.contentType !== 'room')
+        // The workspace's Tasks tab is fixed (FOR-543).
+        .filter((tab) => !isTasksTabEntry(pages, tab))
+        .map((tab): TidyCandidate => {
+          const page =
+            tab.contentType === 'browser'
+              ? pages.find((candidate) => candidate.id === tab.entityId)
+              : undefined
+          return {
+            worktreeId,
+            tabId: tab.id,
+            contentType: tab.contentType,
+            address: page
+              ? withoutHash(page.url)
+              : tab.contentType === 'browser'
+                ? null
+                : tab.entityId,
+            lastSeen: tabLastSeen(tab),
+            shown: onScreen.has(tab.id),
+            kept:
+              tab.isPinned === true ||
+              (tab.contentType === 'browser' && kept[tab.entityId] === true),
+            owner: links[tab.id]?.chat ?? null
+          }
+        })
+    )
   })
 }
 

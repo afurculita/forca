@@ -35,16 +35,21 @@ function projectWorkspace(repoId: string): string | null {
   return sorted[0]?.id ?? null
 }
 
-export function openProjectUrl(project: string): NavigateOutcome {
+/** Puts the project's workspace on screen, in its space; the workspace id, or null. */
+export function showProjectWorkspace(repoId: string): string | null {
   const state = useAppStore.getState()
-  const repo = repoOfProject(state.repos, project)
-  const worktreeId = repo ? projectWorkspace(repo.id) : null
+  const worktreeId = projectWorkspace(repoId)
   if (!worktreeId) {
-    return gone('project')
+    return null
   }
   const space = spaceOfWorktree(state, worktreeId)
   if (useSpaces.getState().on && space) {
     useSpaces.getState().enter(space, worktreeId, Date.now())
   }
-  return 'opened' in activateAndRevealWorktreeWithOutcome(worktreeId) ? OPENED : gone('project')
+  return 'opened' in activateAndRevealWorktreeWithOutcome(worktreeId) ? worktreeId : null
+}
+
+export function openProjectUrl(project: string): NavigateOutcome {
+  const repo = repoOfProject(useAppStore.getState().repos, project)
+  return repo && showProjectWorkspace(repo.id) ? OPENED : gone('project')
 }

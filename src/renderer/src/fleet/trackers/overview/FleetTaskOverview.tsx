@@ -1,6 +1,6 @@
 // Forca fork: the Tasks overview: goals, what needs you, what is blocked, in progress and next.
 import { useState } from 'react'
-import { ArrowUpRight, LoaderCircle } from 'lucide-react'
+import { ArrowUpRight, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -13,6 +13,7 @@ import type {
   FleetTaskRef,
   FleetTaskSummary
 } from '../../../../../shared/fleet/trackers/tracker-types'
+import { goalsOfProject } from '../../../../../shared/fleet/trackers/goal-types'
 import type { FleetScopeRef } from '../../../../../shared/fleet/trackers/overview-types'
 import type { OverviewFilter } from '../../../../../shared/fleet/trackers/overview-sections'
 import type { FleetTrackersClient } from '../fleet-trackers-client'
@@ -46,18 +47,24 @@ function matches(task: FleetTaskSummary, filter: OverviewFilter): boolean {
 export function FleetTaskOverview({
   client,
   onOpen,
-  onOpenScope
+  onOpenScope,
+  projectId
 }: {
   client: FleetTrackersClient
   onOpen: (ref: FleetTaskRef) => void
   onOpenScope: (scope: FleetScopeRef) => void
+  /** One project only, with no project picker: a workspace's Tasks tab (FOR-543). */
+  projectId?: string
 }): React.JSX.Element {
   const { overview, error, loading } = useFleetOverview(client)
-  const [filter, setFilter] = useState<OverviewFilter>({ goalId: null, projectId: null })
+  const [picked, setFilter] = useState<OverviewFilter>({ goalId: null, projectId: null })
+  const filter = projectId ? { ...picked, projectId } : picked
   const tasks = overview?.tasks ?? EMPTY
   const work = useTaskWork(tasks)
-  const goals = overview?.goals ?? []
-  const projects = overview?.projects ?? []
+  const goals = goalsOfProject(overview?.goals ?? [], projectId ?? null)
+  const projects = (overview?.projects ?? []).filter(
+    (project) => !projectId || project.id === projectId
+  )
   const openGoals = goals.filter((goal) => !goal.done)
   const goalTasks = (goalId: string) => tasks.filter((task) => task.planning?.goalId === goalId)
   const projectLabel = new Map(projects.map((p) => [p.id, p.label]))
@@ -96,23 +103,25 @@ export function FleetTaskOverview({
             Goal page
           </Button>
         ) : null}
-        <Select
-          value={filter.projectId ?? NONE}
-          onValueChange={(v) => setFilter({ ...filter, projectId: v === NONE ? null : v })}
-        >
-          <SelectTrigger size="sm" className="w-48" aria-label="Project filter">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>All projects</SelectItem>
-            {projects.map((project) => (
-              <SelectItem key={project.id} value={project.id}>
-                {project.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {filter.projectId ? (
+        {projectId ? null : (
+          <Select
+            value={filter.projectId ?? NONE}
+            onValueChange={(v) => setFilter({ ...filter, projectId: v === NONE ? null : v })}
+          >
+            <SelectTrigger size="sm" className="w-48" aria-label="Project filter">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>All projects</SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={project.id}>
+                  {project.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {filter.projectId && !projectId ? (
           <Button
             variant="ghost"
             size="sm"
@@ -124,7 +133,7 @@ export function FleetTaskOverview({
             Project page
           </Button>
         ) : null}
-        {loading ? <LoaderCircle className="size-4 animate-spin text-muted-foreground" /> : null}
+        {loading ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : null}
         {error ? <span className="text-xs text-destructive">{error}</span> : null}
       </div>
 
@@ -148,7 +157,7 @@ export function FleetTaskOverview({
                 <ProgressCard
                   key={project.id}
                   name={project.label}
-                  dotClass="bg-primary/60"
+                  dotClass="bg-muted-foreground"
                   progress={overview?.progress.projects[project.id]}
                   extra="project"
                   onClick={() => onOpenScope({ kind: 'project', id: project.id })}
@@ -160,7 +169,9 @@ export function FleetTaskOverview({
 
       {nothing ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          No Local tasks yet. Pick a project above and press New task.
+          {projectId
+            ? 'No Local tasks in this project yet. Press New to add one.'
+            : 'No Local tasks yet. Pick a project above and press New task.'}
         </p>
       ) : null}
 

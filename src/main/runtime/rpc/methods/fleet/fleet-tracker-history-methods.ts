@@ -28,7 +28,8 @@ export async function assertKeptFields(
     fields.cameFrom !== undefined
   const times =
     fields.doneAt !== undefined || fields.createdAt !== undefined || fields.at !== undefined
-  if (!planning && !times) {
+  const structured = fields.decision !== undefined || fields.check !== undefined
+  if (!planning && !times && !structured) {
     return
   }
   const described = await adapter.describe()
@@ -37,6 +38,9 @@ export async function assertKeptFields(
   }
   if (times && described.id !== 'local') {
     throw new TrackerUserError('Only Local tasks take a created, done or comment time.')
+  }
+  if (structured && described.id !== 'local') {
+    throw new TrackerUserError('Only Local tasks keep decision options and check steps.')
   }
 }
 

@@ -1,6 +1,7 @@
 // Forca fork: how a change lands on a Local task, shared by single edits and imports
 // (fleet/plans/task-trackers.md).
 import type { TaskPatch, TaskStatus } from '../../../../shared/fleet/trackers/tracker-types'
+import type { TaskActor } from '../../../../shared/fleet/trackers/task-history'
 import { TrackerUserError } from '../tracker-adapter'
 import {
   chatIds,
@@ -53,7 +54,8 @@ export function newLocalTask(id: number, title: string, createdAt: string): Loca
     blocked: null,
     waitsOn: [],
     from: null,
-    chats: []
+    chats: [],
+    history: []
   }
 }
 
@@ -109,6 +111,11 @@ export function applyLocalPatch(
     ...(patch.waitsOn !== undefined ? { waitsOn: waitsOnLinks(self, patch.waitsOn) } : {}),
     ...(patch.cameFrom !== undefined ? { from: fromLink(self, patch.cameFrom) } : {}),
     ...(patch.chatId ? { chats: chatIds([patch.chatId, ...task.chats]) } : {}),
+    ...(patch.unlinkChatId
+      ? { chats: task.chats.filter((chat) => chat !== patch.unlinkChatId) }
+      : {}),
+    ...(patch.decision ? { decision: { ...task.decision, ...patch.decision } } : {}),
+    ...(patch.check ? { check: { ...task.check, steps: patch.check.steps } } : {}),
     updatedAt: now
   }
 }
@@ -119,14 +126,15 @@ export function applyLocalPatch(
  */
 export function addLocalComment(
   task: LocalTask,
-  comment: { body: string; author: string; at?: string },
+  comment: { body: string; author: string; at?: string; actor?: TaskActor },
   now: string
 ): { task: LocalTask; comment: LocalComment } {
   const added: LocalComment = {
     id: `c${task.comments.length + 1}-${Date.now().toString(36)}`,
     author: comment.author,
     body: comment.body,
-    createdAt: comment.at ?? now
+    createdAt: comment.at ?? now,
+    ...(comment.actor ? { actor: comment.actor } : {})
   }
   // Stable sort: comments with the same time keep the order they were added in.
   const comments = [...task.comments, added].sort((a, b) => a.createdAt.localeCompare(b.createdAt))

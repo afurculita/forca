@@ -31,6 +31,7 @@ import {
 import { runtimeBotOwnerNotice } from '../../../../../bots/automations/bot-could-not-finish'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { RpcContext } from '../../../core'
+import { refFromFleetTaskUri } from '../../../../../../shared/fleet/trackers/fleet-task-status-match'
 import { itemsWriter, type BotItemWriter } from './items-caller'
 import { botItemsForClient } from './waiting-compat'
 
@@ -175,6 +176,10 @@ export function parseItemLink(ref: string): BotItemLinkInput {
       throw new BotItemError('invalid_argument', `${value}: a PR link is pr:<owner/repo#number>.`)
     }
     return { kind: 'pr', ref: body.trim() }
+  }
+  // Forca fork: a Forca task link is kept with the web links (fleet/SEAMS.md).
+  if (refFromFleetTaskUri(value)) {
+    return { kind: 'url', ref: value }
   }
   if (/^https?:\/\//i.test(value)) {
     const pr = botItemPrRefOfUrl(value)

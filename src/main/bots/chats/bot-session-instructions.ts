@@ -18,6 +18,8 @@ import {
 import { isOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
 import { isStructuredWorkerSession } from '../../runtime/orchestration/addressing/orchestration-party'
 import type { SessionPartyReader } from '../../runtime/orchestration/addressing/session-party-reader'
+// Forca fork: bots know Forca Tasks (fleet/SEAMS.md).
+import { withForcaTasksBlock } from '../../fleet/trackers/bots/bot-tasks-instructions'
 
 function startsFresh(record: BotSessionLaunch): boolean {
   return record.instructionsEachStart || record.providerHandleChain.length === 0
@@ -203,5 +205,5 @@ export async function botSessionInstructions(
     linkedSkills,
     linkedSkillsDelivered(record, neverLinked, linkedSkills)
   )
-  return linkedSkills ? `${preamble}\n\n${linkedSkills}` : preamble
+  return withForcaTasksBlock(linkedSkills ? `${preamble}\n\n${linkedSkills}` : preamble)
 }

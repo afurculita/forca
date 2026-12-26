@@ -14,7 +14,7 @@ import {
   pickCommandBoxModel,
   useCommandBoxModel
 } from './command-box-model-pick'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runCommandBoxOption, useCommandBoxEntry } from './command-box-entry-row'
 import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
 import { clearCommandBoxText, sendCommandBoxMessage } from './command-box-composer-store'
@@ -23,6 +23,7 @@ import { stripChatMention } from './command-box-target-model'
 import { forcaGoRows, startBoxText } from './command-box-go'
 import { goToTypedForcaAddress } from '../forca-url/go/typed-forca-address'
 import { closeStartBox } from '../start-box/start-box-store'
+import { startTaskChat } from '../trackers/chat-task/start-task-chat'
 
 export function useForcaEntryRows(
   rows: ActiveOption[],
@@ -34,7 +35,7 @@ export function useForcaEntryRows(
 ): ActiveOption[] {
   const commandBox = useCommandBoxEntry(query)
   const pick = useCommandBoxModel((state) => state.pick)
-  const defaultAgent = useAppStore((state) => state.settings?.defaultTuiAgent ?? null)
+  const defaultAgent = useAppStoreKey('settings', (settings) => settings?.defaultTuiAgent ?? null)
   // The chip's model menu reads the same entries the "Ask" rows were built from.
   useEffect(() => noteCommandBoxPickerEntries(agentPickerEntries), [agentPickerEntries])
   const go = forcaGoRows(startBoxText(query, commandBox?.query ?? null))
@@ -129,6 +130,9 @@ export function runForcaRow(
   }
   if (row.kind === 'ask') {
     return sendAsk(row.option, entry.onLaunchAgentOption, entry.onDidOpenEntry)
+  }
+  if (row.kind === 'task-chat') {
+    return startTaskChat(row, entry)
   }
   if (row.kind === 'send-chat' || row.kind === 'ask-room') {
     return sendCommandBoxMessage((prompt) =>

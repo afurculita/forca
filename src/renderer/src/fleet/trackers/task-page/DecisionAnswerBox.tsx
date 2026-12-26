@@ -57,14 +57,14 @@ export function DecisionAnswerBox({
             onClick={() => setAnswer(text)}
             className={cn(
               'flex items-start gap-1.5 rounded-md border px-2 py-1 text-left hover:bg-accent',
-              compact ? 'text-[11.5px]' : 'text-xs',
-              answer === text ? 'border-primary bg-accent' : 'border-border bg-background'
+              compact ? 'text-xs' : 'text-xs',
+              answer === text ? 'border-foreground/40 bg-accent' : 'border-border bg-background'
             )}
           >
             <span className="shrink-0 font-mono text-muted-foreground">{option.id}</span>
             <span className="min-w-0 flex-1">{option.text}</span>
             {choices.recommended === option.id ? (
-              <span className="shrink-0 rounded bg-primary/10 px-1 text-[10px] text-primary">
+              <span className="shrink-0 rounded bg-muted px-1 text-3xs text-muted-foreground">
                 {t('fleet.decision.recommended', 'recommended')}
               </span>
             ) : null}
@@ -80,7 +80,7 @@ export function DecisionAnswerBox({
             : t('fleet.decision.placeholder', 'Write your answer')
         }
         rows={compact ? 2 : 3}
-        className={compact ? 'min-h-0 text-[12px]' : 'text-sm'}
+        className={compact ? 'min-h-0 text-xs' : 'text-sm'}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
             event.preventDefault()

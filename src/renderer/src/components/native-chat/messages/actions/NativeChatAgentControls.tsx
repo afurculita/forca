@@ -5,6 +5,7 @@ import { cn } from '../../../../lib/class-names'
 import { useTranslate } from '../../../../i18n/use-translate'
 import { NativeChatCopyButton } from './NativeChatCopyButton'
 import { NativeChatReplyAction } from './NativeChatReplyAction'
+import { ForcaMakeTaskAction } from '@/fleet/trackers/chat-task/ForcaMakeTaskAction'
 import { NativeChatReplyBotContext } from '../../composer/reply/native-chat-reply-context'
 import { NativeChatMessageTimestamp } from '../rows/NativeChatMessageTimestamp'
 import { withoutNativeChatVisualDirectiveLines } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
@@ -58,6 +59,12 @@ export function NativeChatAgentControls({
             text: withoutNativeChatVisualDirectiveLines(markdown),
             ...replyBot
           }}
+          className={ROW_ACTION_TONE}
+        />
+      ) : null}
+      {messageId && markdown.length > 0 ? (
+        <ForcaMakeTaskAction
+          text={withoutNativeChatVisualDirectiveLines(markdown)}
           className={ROW_ACTION_TONE}
         />
       ) : null}

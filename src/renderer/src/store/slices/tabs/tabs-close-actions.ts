@@ -44,6 +44,7 @@ import {
   replaceRecordEntries,
   replaceTabBuckets
 } from '../../record-transitions/keyed-record-transitions'
+import { keepsTasksTab } from '@/fleet/trackers/tasks-tab/tasks-tab-keep-port'
 
 export function createTabsCloseActions(
   set: AppStoreSet,
@@ -57,6 +58,10 @@ export function createTabsCloseActions(
         return null
       }
       const { tab, worktreeId } = found
+      // Forca fork (FOR-543): a workspace's fixed Tasks tab stays.
+      if (tab.contentType === 'browser' && keepsTasksTab(tab.entityId, opts)) {
+        return null
+      }
       clearPendingFrameDrawnFollow(worktreeId)
       const retireEditor = opts?.editorRetirementHandled
         ? () => {}

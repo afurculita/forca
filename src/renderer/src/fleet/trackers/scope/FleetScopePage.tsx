@@ -1,7 +1,7 @@
 // Forca fork: one goal's or project's page: progress, counts by status, and its own overview,
 // list and board (fleet/plans/task-projects.md, phase 4).
 import { useState } from 'react'
-import { ArrowLeft, LoaderCircle, Plus } from 'lucide-react'
+import { ArrowLeft, Loader2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import type {
@@ -132,7 +132,7 @@ export function FleetScopePage({
         <span className="text-xs text-muted-foreground">
           {isProject ? 'Project' : noun === 'feature' ? 'Feature' : 'Plan'}
         </span>
-        {loading ? <LoaderCircle className="size-4 animate-spin text-muted-foreground" /> : null}
+        {loading ? <Loader2 className="size-4 animate-spin text-muted-foreground" /> : null}
         <span className="flex-1" />
         <FleetViewToggle view={view} onChange={setView} tree />
         {isProject ? (
@@ -156,7 +156,7 @@ export function FleetScopePage({
       )}
 
       <div className="max-w-xl space-y-1.5">
-        <ProgressBar progress={progress} barClass={goal ? goalDot(goal) : 'bg-primary/60'} />
+        <ProgressBar progress={progress} barClass={goal ? goalDot(goal) : 'bg-muted-foreground'} />
         <p className="text-xs text-muted-foreground">
           {progress.done} of {progress.total} done
           {goal?.targetDate ? ` · target ${goal.targetDate}` : ''}

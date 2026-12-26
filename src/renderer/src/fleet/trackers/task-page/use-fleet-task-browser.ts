@@ -36,12 +36,19 @@ export function readSelection(): Selection {
   return { adapter: null, sourceId: null }
 }
 
-/** Tracker, source, filters and the task list for the fleet Tasks page. */
-export function useFleetTaskBrowser(target: RuntimeClientTarget) {
+/**
+ * Tracker, source, filters and the task list for the fleet Tasks page. `fixed`: one source only,
+ * as a workspace's Tasks tab shows its project's (FOR-543); it is not saved as the page's choice.
+ */
+export function useFleetTaskBrowser(
+  target: RuntimeClientTarget,
+  fixed?: { adapter: TrackerAdapterId; sourceId: string }
+) {
   const client = useMemo(() => fleetTrackersClient(target), [target])
   const [trackers, setTrackers] = useState<TrackerStatus[]>([])
   const [sources, setSources] = useState<TrackerSource[]>([])
-  const [selection, setSelection] = useState<Selection>(readSelection)
+  const [selection, setSelection] = useState<Selection>(() => fixed ?? readSelection())
+  const isFixed = fixed !== undefined
   const [filters, setFiltersState] = useState<TaskFilters>(DEFAULT_FILTERS)
   const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(readSavedFilters)
   const [tasks, setTasks] = useState<FleetTaskSummary[]>([])
@@ -62,7 +69,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
         const usable = statuses.filter((status) => status.connected)
         setTrackers(usable)
         setSelection((current) =>
-          usable.some((tracker) => tracker.id === current.adapter)
+          isFixed || usable.some((tracker) => tracker.id === current.adapter)
             ? current
             : { adapter: usable[0]?.id ?? null, sourceId: null }
         )
@@ -71,7 +78,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
     return () => {
       live = false
     }
-  }, [client])
+  }, [client, isFixed])
 
   useEffect(() => {
     if (!selection.adapter) {
@@ -87,7 +94,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
         }
         setSources(list)
         setSelection((current) =>
-          list.some((source) => source.id === current.sourceId)
+          isFixed || list.some((source) => source.id === current.sourceId)
             ? current
             : { ...current, sourceId: list[0]?.id ?? null }
         )
@@ -96,11 +103,13 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
     return () => {
       live = false
     }
-  }, [client, selection.adapter])
+  }, [client, selection.adapter, isFixed])
 
   useEffect(() => {
-    localStorage.setItem(SELECTION_KEY, JSON.stringify(selection))
-  }, [selection])
+    if (!isFixed) {
+      localStorage.setItem(SELECTION_KEY, JSON.stringify(selection))
+    }
+  }, [selection, isFixed])
 
   const load = useCallback(
     async (append: boolean, after: string | null) => {
@@ -145,6 +154,11 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
   }, [load, reloadKey, filters.text])
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), [])
+  // Stable, so a view can apply its own search with it in an effect (FOR-543).
+  const setFilters = useCallback(
+    (patch: Partial<TaskFilters>) => setFiltersState((current) => ({ ...current, ...patch })),
+    []
+  )
 
   /** Shows one tracker's source, as when Cmd-J opens a task from it. */
   const show = useCallback((adapter: TrackerAdapterId, sourceId: string) => {
@@ -167,8 +181,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
       setFiltersState((current) => ({ ...DEFAULT_FILTERS, text: current.text }))
     },
     filters,
-    setFilters: (patch: Partial<TaskFilters>) =>
-      setFiltersState((current) => ({ ...current, ...patch })),
+    setFilters,
     savedFilters: savedFilters.filter(
       (saved) => saved.adapter === selection.adapter && saved.sourceId === selection.sourceId
     ),

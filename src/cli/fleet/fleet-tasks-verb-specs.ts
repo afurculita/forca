@@ -3,7 +3,7 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 export const CHAT_TASK_NOTE =
-  "Leave out <task> inside an Orca chat to use the chat's task: the one in progress that the chat was started on or last moved. ORCA_TASK=<KEY> in the environment names one instead."
+  "Leave out <task> inside an Orca chat to use the chat's task: the one in progress that the chat was started on or last moved, else ORCA_TASK=<KEY> from the environment (set for chats started on a task)."
 const NEW_TASK_NOTE =
   "Makes a Local task in the project the command runs in (or --source <projectId>). In a chat it comes from the chat's task and joins its goal, unless --from or --goal says otherwise (--from none, --goal none)."
 const PLACE_FLAGS = ['source', 'from', 'goal', 'waits-on', 'body']
@@ -54,6 +54,20 @@ export const FLEET_TASK_VERB_SPECS: CommandSpec[] = [
       'orca fleet-tasks check "Login on Safari" --steps "1. Open the app in Safari 2. Sign in with Google"'
     ],
     notes: [NEW_TASK_NOTE, 'The title gets "Verify: " and the label verify.']
+  },
+  {
+    path: ['fleet-tasks', 'check-result'],
+    summary: 'Record how a Verify task went and close it',
+    usage: 'orca fleet-tasks check-result [<task>] (--passed | --failed) [--note <text>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'passed', 'failed', 'note'],
+    booleanFlags: ['passed', 'failed'],
+    positionalArgs: ['task'],
+    examples: ['orca fleet-tasks check-result FOR-12 --failed --note "Safari shows a blank page"'],
+    notes: [
+      FINISH_TASK_NOTE,
+      CHAT_TASK_NOTE,
+      'Saves the result on the task and in its history, leaves a "Check passed" or "Check failed" comment, and marks the task done.'
+    ]
   },
   {
     path: ['fleet-tasks', 'follow'],

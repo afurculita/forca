@@ -50,6 +50,8 @@ import {
   GITHUB_RETRY_KEY,
   useGitHubLinkPeekFallback
 } from './bot-item-github-peek-content'
+// Forca fork: a linked Forca task (fleet/SEAMS.md).
+import { BotItemTaskRow, isForcaTaskLink } from '@/fleet/trackers/bots/BotItemTaskLink'
 
 /** One line per link; what a second line would say (domain, folder, repo, state) is on hover. */
 function LinkRow({
@@ -334,7 +336,7 @@ function Row({
         />
       )
     case 'web':
-      return <WebRow row={row} />
+      return isForcaTaskLink(row.url) ? <BotItemTaskRow url={row.url} /> : <WebRow row={row} />
     case 'file':
       return <FileRow row={row} fileContext={fileContext} />
     case 'automation':

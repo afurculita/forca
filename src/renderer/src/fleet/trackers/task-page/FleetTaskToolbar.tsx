@@ -127,24 +127,29 @@ export function FleetTaskToolbar({
 export function FleetViewToggle({
   view,
   onChange,
-  tree = false
+  tree = false,
+  overview = true
 }: {
   view: FleetTaskView
   onChange: (view: FleetTaskView) => void
   /** Goal and project pages also offer the tree of where work came from. */
   tree?: boolean
+  /** The Tasks tab's Tasks view leaves Overview out: its Now view is that (FOR-543). */
+  overview?: boolean
 }): React.JSX.Element {
   return (
     <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View">
-      <Button
-        variant={view === 'overview' ? 'secondary' : 'ghost'}
-        size="xs"
-        aria-label="Overview"
-        aria-pressed={view === 'overview'}
-        onClick={() => onChange('overview')}
-      >
-        <LayoutDashboard />
-      </Button>
+      {overview ? (
+        <Button
+          variant={view === 'overview' ? 'secondary' : 'ghost'}
+          size="xs"
+          aria-label="Overview"
+          aria-pressed={view === 'overview'}
+          onClick={() => onChange('overview')}
+        >
+          <LayoutDashboard />
+        </Button>
+      ) : null}
       <Button
         variant={view === 'list' ? 'secondary' : 'ghost'}
         size="xs"

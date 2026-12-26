@@ -8,6 +8,7 @@ import {
   type TidyReceipt
 } from '../../../../shared/fleet/trackers/tidy-types'
 import { trackerAdapter } from '../tracker-service'
+import { SYSTEM } from '../../../../shared/fleet/trackers/task-history'
 import { saveGoal } from '../goals/goal-store'
 import { fleetGoals, localProjects } from '../overview/fleet-overview'
 import { addReceipt, changeTidyState, readTidyState } from './tidy-store'
@@ -45,8 +46,8 @@ export async function runTidy(
     if (!todo || !task.status || !local.update) {
       continue
     }
-    await local.update(task.ref.sourceId, task.ref.id, { statusId: todo.id })
-    await local.addComment?.(task.ref.sourceId, task.ref.id, STALE_COMMENT)
+    await local.update(task.ref.sourceId, task.ref.id, { statusId: todo.id, actor: SYSTEM })
+    await local.addComment?.(task.ref.sourceId, task.ref.id, STALE_COMMENT, { actor: SYSTEM })
     await addReceipt({
       kind: 'task-reset',
       task: { ref: task.ref, key: task.key, title: task.title },

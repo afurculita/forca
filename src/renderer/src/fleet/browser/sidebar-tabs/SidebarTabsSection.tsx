@@ -10,6 +10,8 @@ import { openNewTabHere } from './open-tabs'
 import { moveSpaceFolderPages } from './retire-space-tabs'
 import { TabsMoveOutDrop } from '../../chat-rooms/RoomMoveDrops'
 import { SideBySideShelf } from '../../chat-rooms/SideBySideShelf'
+import { TasksTabRow } from '../../trackers/tasks-tab/TasksTabRow'
+import { SIDEBAR_LIST } from '../../spaces/sidebar-look'
 
 /**
  * The tabs of the workspace on screen: pages, terminals and files, the same tabs as its tab
@@ -28,6 +30,7 @@ export function SidebarTabsSection({
   const view = useWorkspaceOpenTabs(space.id)
   const active = useAppStoreKey('activeWorktreeId', (id) => id)
   const ready = useAppStoreKey('workspaceSessionReady', (value) => value)
+  const shownWorkspace = view?.worktreeId ?? null
   React.useEffect(() => {
     if (ready) {
       moveSpaceFolderPages(space.id)
@@ -59,6 +62,12 @@ export function SidebarTabsSection({
               </span>
             </>
           )}
+          {/* Every workspace's fixed Tasks tab, first under Tabs (FOR-543). */}
+          {shownWorkspace ? (
+            <div className={SIDEBAR_LIST}>
+              <TasksTabRow worktreeId={shownWorkspace} />
+            </div>
+          ) : null}
           {view && view.rows.length > 0 ? (
             <WorkspaceOpenTabRows view={view} />
           ) : (

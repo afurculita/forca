@@ -18,6 +18,7 @@ import type {
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { claimWindowItem, releaseWindowItem } from './window-ownership-rpc'
+import { keepsTasksTab, TASKS_TAB_STAYS } from '@/fleet/trackers/tasks-tab/tasks-tab-keep-port'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const NO_SPLIT_WINDOWS: readonly WorkspaceSplitWindow[] = []
@@ -56,6 +57,9 @@ export async function moveTabToNewWindow(
   tabId: string,
   dropPoint?: WindowDropPoint
 ): Promise<ClaimResult> {
+  if (keepsTasksTab(tabId)) {
+    return TASKS_TAB_STAYS // Forca fork (FOR-543): the Tasks tab stays in its workspace.
+  }
   const item: TabWindowItem = { kind: 'tab', ...workspace, tabId }
   return await callRuntimeRpc(LOCAL_TARGET, 'window.claim', {
     item,
@@ -71,6 +75,9 @@ export async function moveTabsToWindow(
   tabIds: readonly string[],
   windowKey: string
 ): Promise<ClaimResult> {
+  if (tabIds.some((tabId) => keepsTasksTab(tabId))) {
+    return TASKS_TAB_STAYS // Forca fork (FOR-543): the Tasks tab stays in its workspace.
+  }
   const request: WindowMoveTabsRequest = { ...workspace, tabIds, target: { windowKey } }
   return await callRuntimeRpc(LOCAL_TARGET, 'window.moveTabs', request)
 }

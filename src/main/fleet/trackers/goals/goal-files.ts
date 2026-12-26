@@ -9,6 +9,7 @@ import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import {
   GOAL_APPROVALS,
   GOAL_COLORS,
+  GOAL_HORIZONS,
   GOAL_KINDS,
   type FleetGoal
 } from '../../../../shared/fleet/trackers/goal-types'
@@ -34,6 +35,8 @@ export function normalizeGoal(value: unknown): FleetGoal | null {
   const epoch = new Date(0).toISOString()
   const color = text(raw.color)
   const targetDate = text(raw.targetDate)
+  const horizon = GOAL_HORIZONS.find((known) => known === raw.horizon)
+  const order = typeof raw.order === 'number' && Number.isFinite(raw.order) ? raw.order : null
   return {
     id,
     name,
@@ -48,6 +51,9 @@ export function normalizeGoal(value: unknown): FleetGoal | null {
     projectId: text(raw.projectId),
     featureId: raw.kind === 'feature' ? null : text(raw.featureId),
     log: normalizeGoalLog(raw.log),
+    // Left out when unset, so goals saved before these fields keep their exact text.
+    ...(horizon ? { horizon } : {}),
+    ...(order !== null ? { order } : {}),
     createdAt: text(raw.createdAt) ?? epoch,
     updatedAt: text(raw.updatedAt) ?? text(raw.createdAt) ?? epoch
   }
@@ -69,6 +75,8 @@ export function serializeGoalMarkdown(goal: FleetGoal): string {
     approval: goal.approval,
     plan_chat: goal.planChat,
     sent_back: goal.sentBack,
+    ...(goal.horizon ? { horizon: goal.horizon } : {}),
+    ...(goal.order !== undefined ? { order: goal.order } : {}),
     created: goal.createdAt,
     updated: goal.updatedAt
   }
@@ -88,6 +96,8 @@ export function parseGoalMarkdown(fileText: string, projectId: string): FleetGoa
     approval: front.approval,
     planChat: front.plan_chat,
     sentBack: front.sent_back,
+    horizon: front.horizon,
+    order: front.order,
     createdAt: front.created,
     updatedAt: front.updated,
     description,

@@ -89,6 +89,7 @@ describe('the chat knows its task', () => {
   })
 
   it('makes a Decide task from the chat task, in its goal and project', async () => {
+    vi.stubEnv('CLAUDECODE', '1')
     const { run, params } = setup(base)
     await run(
       ['fleet-tasks', 'ask'],
@@ -104,10 +105,12 @@ describe('the chat knows its task', () => {
         cameFrom: ref('7'),
         goalId: 'g-1',
         chatId: 'chat-1',
+        actor: { type: 'agent', agent: 'claude', sessionId: 'chat-1' },
         sourceId: 'repo-1',
         title: 'Decide: Rename it?',
         labels: ['decision'],
-        descriptionMarkdown: '(1) Yes\n\nRecommendation: (1)'
+        descriptionMarkdown: '(1) Yes\n\nRecommendation: (1)',
+        decision: { options: ['Yes'], recommended: 0 }
       }
     })
   })

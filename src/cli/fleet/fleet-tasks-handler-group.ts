@@ -20,6 +20,7 @@ export const FLEET_TASKS_HANDLER_GROUP: HandlerGroup = {
     'fleet-tasks summarize',
     'fleet-tasks ask',
     'fleet-tasks check',
+    'fleet-tasks check-result',
     'fleet-tasks follow',
     'fleet-tasks next',
     'fleet-tasks goals list',

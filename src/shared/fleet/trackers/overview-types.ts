@@ -41,9 +41,19 @@ export type ChatGoalWork = {
   current?: FleetTaskSummary | null
 }
 
+export type ChatTaskBarTask = {
+  task: FleetTaskSummary
+  phase: { n: number; of: number } | null
+}
+
 /** Goals whose tasks the chat made or changed, the most recently touched first. */
 export type ChatWork = {
   goals: ChatGoalWork[]
   /** The task the chat works on now, in any goal or none (`chatCurrentTask`). */
   current?: FleetTaskSummary | null
+  /**
+   * What the chat's task bar shows (`chatLinkedTask`) and its place in its plan. Missing from
+   * hosts older than the task bar.
+   */
+  bar?: ChatTaskBarTask | null
 }

@@ -46,6 +46,9 @@ import { assertKeptFields, FLEET_TRACKER_HISTORY_METHODS } from './fleet-tracker
 import { FLEET_TRACKER_KEY_METHODS } from './fleet-tracker-key-methods'
 import { FLEET_TRACKER_GOAL_METHODS } from './fleet-tracker-goal-methods'
 import { FLEET_TRACKER_TIDY_METHODS } from './fleet-tracker-tidy-methods'
+import { FLEET_TRACKER_CHECK_METHODS } from './fleet-tracker-check-methods'
+import { FLEET_TRACKER_TAB_METHODS } from './fleet-tracker-tab-methods'
+import { FLEET_TRACKER_BOT_METHODS } from './fleet-tracker-bot-methods'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
@@ -57,6 +60,9 @@ export const FLEET_TRACKER_METHODS = [
   ...FLEET_TRACKER_KEY_METHODS,
   ...FLEET_TRACKER_GOAL_METHODS,
   ...FLEET_TRACKER_TIDY_METHODS,
+  ...FLEET_TRACKER_CHECK_METHODS,
+  ...FLEET_TRACKER_TAB_METHODS,
+  ...FLEET_TRACKER_BOT_METHODS,
   defineMethod({
     name: 'fleetTrackers.status',
     ...notShared('workspace'),
@@ -221,7 +227,13 @@ export const FLEET_TRACKER_METHODS = [
     handler: async ({ ref }, context): Promise<TaskCommits> => {
       const repo = context.runtime.listRepos().find((candidate) => candidate.id === ref.sourceId)
       if (ref.adapter !== 'local' || !repo) {
-        return { head: null, commits: [], note: 'Only Local tasks list their commits.' }
+        return {
+          head: null,
+          commits: [],
+          added: 0,
+          removed: 0,
+          note: 'Only Local tasks list their commits.'
+        }
       }
       const keys = await localKeysFor(repo, context.runtime.listRepos())
       return localTaskCommits(repo, keyNames(keys, ref.id))
@@ -258,7 +270,7 @@ export const FLEET_TRACKER_METHODS = [
     name: 'fleetTrackers.addComment',
     ...notShared('workspace'),
     params: FleetTrackerAddCommentParams,
-    handler: async ({ ref, bodyMarkdown, at }, context) => {
+    handler: async ({ ref, bodyMarkdown, at, actor }, context) => {
       const adapter = await trackerAdapter(ref.adapter, repos(context))
       await assertKeptFields(adapter, { at })
       return noteFleetTasksChanged(
@@ -266,7 +278,7 @@ export const FLEET_TRACKER_METHODS = [
           ref.sourceId,
           ref.id,
           bodyMarkdown,
-          at ? { at } : undefined
+          at || actor ? { ...(at ? { at } : {}), ...(actor ? { actor } : {}) } : undefined
         )
       )
     }

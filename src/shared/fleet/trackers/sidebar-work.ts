@@ -1,6 +1,7 @@
 // Forca fork: what the sidebar's Work section shows for one project: the tasks being worked on
 // now, what needs the user, and the goals with their phases (fleet/plans/work-in-forca.md, A).
 import { isDraftGoal, type FleetGoal } from './goal-types'
+import { isForUser, needsYouItems, type NeedsYouItem } from './needs-you'
 import type { Progress } from './overview-types'
 import { fleetTaskUri, type FleetTaskSummary } from './tracker-types'
 import { canStartPhase } from './phase-start'
@@ -21,8 +22,8 @@ export type SidebarGoal = {
 
 export type SidebarWork = {
   now: SidebarNow[]
-  /** Open decisions first, then things to verify, oldest first. */
-  needsYou: FleetTaskSummary[]
+  /** Open decisions, then things to verify, then plans to approve (`needsYouItems`). */
+  needsYou: NeedsYouItem[]
   /** Goals with open work, the most recently changed first. */
   goals: SidebarGoal[]
   /** Goals marked done or with nothing open. */
@@ -36,6 +37,8 @@ export type SidebarWorkContext = {
   chatIds: ReadonlySet<string>
   /** Task links the current workspace is linked to. */
   linked: ReadonlySet<string>
+  /** The project, so plans of other projects stay out of Needs you; missing keeps every goal. */
+  projectId?: string
 }
 
 const latest = (a: FleetTaskSummary, b: FleetTaskSummary): number =>
@@ -60,10 +63,6 @@ function goalWork(goal: FleetGoal, own: FleetTaskSummary[]): SidebarGoal {
   }
 }
 
-/** Questions and checks wait on the user; they are not work in progress. */
-const isForUser = (task: FleetTaskSummary): boolean =>
-  workKind(task) === 'decision' || workKind(task) === 'verify'
-
 export function sidebarWork(
   tasks: readonly FleetTaskSummary[],
   goals: readonly FleetGoal[],
@@ -82,10 +81,7 @@ export function sidebarWork(
     })
     .sort((a, b) => busiest(a.task, b.task))
 
-  const kindRank = (task: FleetTaskSummary) => (workKind(task) === 'decision' ? 0 : 1)
-  const needsYou = open
-    .filter(isForUser)
-    .sort((a, b) => kindRank(a) - kindRank(b) || byCreation(a, b))
+  const needsYou = needsYouItems(tasks, goals, context.projectId ?? null)
 
   const byGoal = new Map<string, FleetTaskSummary[]>()
   for (const task of tasks) {
@@ -153,4 +149,13 @@ export function goalsByFeature(
       heading: index === 0 && work.goal.featureId ? work.goal.featureId : null
     }))
   })
+}
+
+/** How many things wait on the user in one project (the Tasks row's count, FOR-543). */
+export function needsYouCount(
+  tasks: readonly FleetTaskSummary[],
+  goals: readonly FleetGoal[],
+  projectId: string
+): number {
+  return needsYouItems(tasks, goals, projectId).length
 }

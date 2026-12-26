@@ -28,7 +28,7 @@ export function ChatTaskKey({
     </>
   )
   const look = cn(
-    'flex shrink-0 items-center gap-1 rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground',
+    'flex shrink-0 items-center gap-1 rounded bg-muted px-1 font-mono text-3xs text-muted-foreground',
     className
   )
   return onClick ? (

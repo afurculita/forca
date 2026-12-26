@@ -33,6 +33,7 @@ import {
   NATIVE_CHAT_SCRATCH_DIR_ENV
 } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
+import { withChatTaskEnv } from '../../../fleet/trackers/chat-task-env'
 
 /** Remove inherited pane identity so hooks and the CLI cannot attribute the chat to the host's launching pane; the seal keeps a worker's own handle. */
 export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
@@ -256,11 +257,12 @@ export async function sealStructuredLaunchChildAsync(input: {
       })
     }
   })
-  return sealStructuredSessionChildAsync({
+  const sealed = await sealStructuredSessionChildAsync({
     sessionId: input.sessionId,
     spawnToken: input.spawnToken,
     env: withCodexHome.env,
     inheritedEnvToDelete: withCodexHome.inheritedEnvToDelete,
     ...(input.cliRuntimeCommand ? { cliRuntimeCommand: input.cliRuntimeCommand } : {})
   })
+  return withChatTaskEnv(sealed, input.sessionId)
 }

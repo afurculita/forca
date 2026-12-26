@@ -9,9 +9,8 @@ import { parseTaskKey, prefixesOf } from '../../../../shared/fleet/trackers/task
 import type { FleetTaskRef } from '../../../../shared/fleet/trackers/tracker-types'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { formatForcaUrl } from '../../../../shared/fleet/forca-url/forca-url-format'
 import { gone, OPENED, type NavigateOutcome } from './forca-url-outcome'
-import { openPageTabAt } from './forca-url-pages'
+import { openTaskInTasksTab, openTasksTab } from '../trackers/tasks-tab/open-tasks-tab'
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 
@@ -31,11 +30,10 @@ function openTasks(ref: FleetTaskRef | null): void {
 }
 
 export function openTasksUrl(): NavigateOutcome {
-  // In the workspace on screen, Tasks opens as a tab (FOR-430); else full window.
-  if (openPageTabAt(formatForcaUrl({ kind: 'tasks' }))) {
-    return OPENED
+  // In the workspace on screen, Tasks opens in its fixed tab (FOR-543); else full window.
+  if (!openTasksTab()) {
+    openTasks(null)
   }
-  openTasks(null)
   return OPENED
 }
 
@@ -72,12 +70,11 @@ async function taskCheck(ref: FleetTaskRef): Promise<string | boolean> {
   }
 }
 
-/** A task with a key opens in the Tasks tab at forca://tasks/<key> (FOR-430); else full window. */
+/** A task opens in its project's Tasks tab (FOR-543); with no workspace, full window. */
 function openTaskHere(ref: FleetTaskRef, key: string | boolean): void {
-  if (typeof key === 'string' && openPageTabAt(formatForcaUrl({ kind: 'task', key }))) {
-    return
+  if (!openTaskInTasksTab(ref, typeof key === 'string' ? key : null)) {
+    openTasks(ref)
   }
-  openTasks(ref)
 }
 
 export async function openTaskRef(ref: FleetTaskRef): Promise<NavigateOutcome> {

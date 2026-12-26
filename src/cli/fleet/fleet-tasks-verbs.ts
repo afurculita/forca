@@ -9,9 +9,20 @@ import {
 } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { fleetTaskUri, type FleetTask } from '../../shared/fleet/trackers/tracker-types'
+import {
+  fleetTaskUri,
+  type FleetTask,
+  type TaskPatch
+} from '../../shared/fleet/trackers/tracker-types'
+import { checkSteps } from '../../shared/fleet/trackers/task-history'
 import { planningPatchFromFlags } from './fleet-tasks-goals'
-import { chatOf, chatTaskDefaults, sourceOrProject } from './fleet-task-defaults'
+import {
+  chatOf,
+  chatTaskDefaults,
+  cliActor,
+  sourceOrProject,
+  taskOrChatTask
+} from './fleet-task-defaults'
 
 /** `Decide: …` stays as written; a bare question gets the prefix. */
 export function titled(prefix: string, text: string): string {
@@ -45,7 +56,7 @@ export function decisionBody(options: string[], recommend: number | undefined, e
 
 async function createKind(
   context: HandlerContext,
-  task: { title: string; label: string; body: string }
+  task: { title: string; label: string; body: string } & Pick<TaskPatch, 'decision' | 'check'>
 ): Promise<void> {
   const sourceId = await sourceOrProject(context, 'local')
   const planning = await planningPatchFromFlags(context, sourceId)
@@ -55,10 +66,13 @@ async function createKind(
       ...(await chatTaskDefaults(context, 'local', sourceId)),
       ...planning,
       ...chatOf('local'),
+      ...cliActor(),
       sourceId,
       title: task.title,
       labels: [task.label],
-      ...(task.body ? { descriptionMarkdown: task.body } : {})
+      ...(task.body ? { descriptionMarkdown: task.body } : {}),
+      ...(task.decision ? { decision: task.decision } : {}),
+      ...(task.check ? { check: task.check } : {})
     }
   })
   printResult(
@@ -77,7 +91,11 @@ export const FLEET_TASK_VERB_HANDLERS: Record<string, CommandHandler> = {
     await createKind(context, {
       title: titled('Decide', getRequiredStringFlag(context.flags, 'question')),
       label: 'decision',
-      body: decisionBody(options, recommend, extraBody(context))
+      body: decisionBody(options, recommend, extraBody(context)),
+      decision: {
+        options: options.map((option) => option.trim()),
+        ...(recommend ? { recommended: recommend - 1 } : {})
+      }
     })
   },
   'fleet-tasks check': async (context) => {
@@ -85,8 +103,29 @@ export const FLEET_TASK_VERB_HANDLERS: Record<string, CommandHandler> = {
     await createKind(context, {
       title: titled('Verify', getRequiredStringFlag(context.flags, 'what')),
       label: 'verify',
-      body: [extraBody(context).trim(), steps].filter(Boolean).join('\n\n')
+      body: [extraBody(context).trim(), steps].filter(Boolean).join('\n\n'),
+      check: { steps: checkSteps(steps) }
     })
+  },
+  // The person's answer to a Verify task; it closes the task like an answer closes a Decide task.
+  'fleet-tasks check-result': async (context) => {
+    const passed = context.flags.has('passed')
+    if (passed === context.flags.has('failed')) {
+      throw new RuntimeClientError('invalid_argument', 'Pass one of --passed or --failed.')
+    }
+    const ref = await taskOrChatTask(context)
+    const note = getOptionalStringFlag(context.flags, 'note')?.trim()
+    const response = await context.client.call<FleetTask>('fleetTrackers.checkResult', {
+      ref,
+      outcome: passed ? 'passed' : 'failed',
+      ...(note ? { note } : {}),
+      ...cliActor()
+    })
+    printResult(
+      response,
+      context.json,
+      (task) => `${task.key} ${passed ? 'passed' : 'failed'}: ${task.title}`
+    )
   },
   'fleet-tasks follow': async (context) => {
     await createKind(context, {

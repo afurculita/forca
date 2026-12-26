@@ -12,10 +12,14 @@ import { usePageTabMount } from './open-page-tab'
 import { ForcaPageTabContext } from './page-tab-context'
 import { wroteSettingsAddress } from './settings-tab'
 import { SettingsTabContext } from './settings-tab-context'
-import { openTasksAddress } from './tasks-tab'
 
 const Settings = lazy(() => import('@/components/settings/Settings'))
-const TaskPage = lazy(() => import('@/components/task-page/TaskPage'))
+// FOR-543: Forca's own Tasks, the workspace's fixed Tasks tab.
+const TasksTabInPage = lazy(() =>
+  import('@/fleet/trackers/tasks-tab/TasksTab').then((module) => ({
+    default: module.TasksTabInPage
+  }))
+)
 const MemoryPage = lazy(() => import('@/fleet/memory-page/MemoryPage'))
 const LinksPage = lazy(() => import('@/fleet/link-routing/links-page/LinksPage'))
 const SkillsPage = lazy(() => import('@/components/skills/SkillsPage'))
@@ -55,15 +59,6 @@ function SettingsAddressApplier({ pageId, url }: { pageId: string; url: string }
   return null
 }
 
-/** Tasks at the task the address named when the page started; later moves write the address. */
-function TasksInTab({ taskKey }: { taskKey: string | null }): React.JSX.Element {
-  const [startKey] = useState(taskKey)
-  useEffect(() => {
-    openTasksAddress(startKey)
-  }, [startKey])
-  return <TaskPage />
-}
-
 /** Memory on the project and tab the address named when the page started. */
 function MemoryInTab({
   project,
@@ -90,7 +85,7 @@ function PageBody({ page, pageId }: { page: ForcaTabPage; pageId: string }): Rea
     case 'settings':
       return <Settings />
     case 'tasks':
-      return <TasksInTab taskKey={page.key} />
+      return <TasksTabInPage pageId={pageId} addressKey={page.key} />
     case 'memory':
       return <MemoryInTab project={page.project} tab={page.tab} />
     case 'focus':

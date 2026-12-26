@@ -1,6 +1,6 @@
 // Forca fork: the AI summary box on an Asana, Local or Custom task's detail view.
 import { useState } from 'react'
-import { LoaderCircle, Sparkles, X } from 'lucide-react'
+import { Loader2, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
 import type { FleetTask } from '../../../../../shared/fleet/trackers/tracker-types'
@@ -24,7 +24,7 @@ export function FleetTaskSummaryButton({
 }): React.JSX.Element {
   return (
     <Button variant="ghost" size="sm" disabled={!task || busy} onClick={onClick}>
-      {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
+      {busy ? <Loader2 className="animate-spin" /> : <Sparkles />}
       Summarize
     </Button>
   )

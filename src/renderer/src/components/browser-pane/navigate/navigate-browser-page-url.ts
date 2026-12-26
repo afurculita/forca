@@ -27,6 +27,7 @@ import type {
 import type { MutableRefObject } from 'react'
 import { statUserOpenedPath } from '@/lib/files/access/user-opened-local-path'
 import { requireRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
+import { opensBesideTasksTab } from '@/fleet/trackers/tasks-tab/tasks-tab-stays'
 
 type NavigateBrowserPageToUrlArgs = {
   url: string
@@ -57,6 +58,10 @@ export function navigateBrowserPageToUrl({
   setResourceNotice,
   focusWebviewNow
 }: NavigateBrowserPageToUrlArgs): void {
+  // Forca fork (FOR-543): the fixed Tasks tab stays Tasks; the address opens in a new tab.
+  if (opensBesideTasksTab(browserTabId, worktreeId, url, setAddressBarValue)) {
+    return
+  }
   const navigateBrowserUrl = (targetUrl: string): void => {
     const browserModelUrl = redactKagiSessionToken(targetUrl)
     const normalizedBrowserModelUrl =

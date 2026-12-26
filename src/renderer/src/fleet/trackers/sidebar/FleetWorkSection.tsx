@@ -9,13 +9,14 @@ import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-run
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { fleetTaskUri } from '../../../../../shared/fleet/trackers/tracker-types'
-import { workKind } from '../../../../../shared/fleet/trackers/work-kinds'
+import { needsYouKey } from '../../../../../shared/fleet/trackers/needs-you'
 import { goalsByFeature } from '../../../../../shared/fleet/trackers/sidebar-work'
 import { fleetTrackersClient } from '../fleet-trackers-client'
 import { openFleetTasksPage } from './open-in-tasks'
 import { SidebarDecisionRow } from './SidebarDecisionRow'
 import { SidebarTaskRow } from './SidebarTaskRow'
 import { SidebarGoalRow } from './SidebarGoalRow'
+import { SidebarPlanApprovalRow } from './SidebarPlanApprovalRow'
 import { startPhaseChat } from './start-phase-chat'
 import { useActiveWorktree, useSidebarWork } from './use-sidebar-work'
 import {
@@ -134,18 +135,20 @@ function WorkBody({
               </Label>
               {work.needsYou
                 .slice(0, NEEDS_YOU_LIMIT)
-                .map((task) =>
-                  workKind(task) === 'decision' ? (
-                    <SidebarDecisionRow key={fleetTaskUri(task.ref)} client={client} task={task} />
+                .map((item) =>
+                  item.kind === 'plan' ? (
+                    <SidebarPlanApprovalRow key={needsYouKey(item)} goal={item.goal} />
+                  ) : item.kind === 'decision' ? (
+                    <SidebarDecisionRow key={needsYouKey(item)} client={client} task={item.task} />
                   ) : (
-                    <SidebarTaskRow key={fleetTaskUri(task.ref)} task={task} badge />
+                    <SidebarTaskRow key={needsYouKey(item)} task={item.task} badge />
                   )
                 )}
               {work.needsYou.length > NEEDS_YOU_LIMIT ? (
                 <button
                   type="button"
                   onClick={openFleetTasksPage}
-                  className="flex h-6 items-center rounded-md px-1.5 text-[11.5px] text-muted-foreground hover:text-foreground"
+                  className="flex h-6 items-center rounded-md px-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   {t('fleet.sidebarWork.more', '+{{count}} more', {
                     count: work.needsYou.length - NEEDS_YOU_LIMIT
@@ -161,7 +164,7 @@ function WorkBody({
             ({ work: goal, heading }, index) => (
               <div key={goal.goal.id}>
                 {heading ? (
-                  <p className="truncate px-1.5 pt-1.5 text-[11px] text-muted-foreground/70">
+                  <p className="truncate px-1.5 pt-1.5 text-2xs text-muted-foreground/70">
                     {allGoals.find((feature) => feature.id === heading)?.name ??
                       t('fleet.sidebarWork.unknownFeature', 'Unknown feature')}
                   </p>
@@ -182,7 +185,7 @@ function WorkBody({
             <button
               type="button"
               onClick={() => setShowDone(!showDone)}
-              className="flex h-6 items-center rounded-md px-1.5 text-[11.5px] text-muted-foreground hover:text-foreground"
+              className="flex h-6 items-center rounded-md px-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
               {showDone
                 ? t('fleet.sidebarWork.fewerGoals', 'Show fewer')

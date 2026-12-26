@@ -18,10 +18,18 @@ export function openSettingsInTab(): boolean {
   return opener?.() ?? false
 }
 
-let tasksOpener: (() => boolean) | null = null
+/** What openTaskPage was asked to show; the opener decides whether the Tasks tab shows it. */
+export type TasksTabRequest = { readonly taskSource?: string }
 
-/** FOR-431: the same for the store's bare openTaskPage(), the rail's and sidebar's "open Tasks". */
-export function setTasksTabOpener(next: () => boolean): () => void {
+let tasksOpener: ((requested: TasksTabRequest, keys: number) => boolean) | null = null
+
+/**
+ * FOR-431, FOR-543: the same for the store's openTaskPage(), the rail's and sidebar's "open
+ * Tasks", and any open of Forca's own (fleet) tasks.
+ */
+export function setTasksTabOpener(
+  next: (requested: TasksTabRequest, keys: number) => boolean
+): () => void {
   tasksOpener = next
   return () => {
     if (tasksOpener === next) {
@@ -31,6 +39,6 @@ export function setTasksTabOpener(next: () => boolean): () => void {
 }
 
 /** True when Tasks opened (or was found) as a tab; false leaves the full-window page. */
-export function openTasksInTab(): boolean {
-  return tasksOpener?.() ?? false
+export function openTasksInTab(requested: TasksTabRequest = {}): boolean {
+  return tasksOpener?.(requested, Object.keys(requested).length) ?? false
 }

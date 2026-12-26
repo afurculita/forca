@@ -2,6 +2,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   fleetTaskUri,
   type FleetTask,
+  type FleetTaskRef,
   type LocalKeys,
   type TaskQuery,
   type TrackerCapability
@@ -35,6 +36,15 @@ import {
 } from '../../../../shared/fleet/trackers/task-keys'
 import { localKeysFor, localKeysOf } from './local-task-keys'
 import { author, toComment, toSummary, toTask, type Keyed } from './local-task-view'
+import {
+  followUpEvent,
+  patchEvents,
+  resolveActor,
+  withCommentEvent,
+  withEvents
+} from './local-task-history'
+import type { TaskActor, TaskEvent } from '../../../../shared/fleet/trackers/task-history'
+import { checkedTask } from './local-task-check'
 
 const CAPABILITIES: TrackerCapability[] = [
   'search',
@@ -117,6 +127,25 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
     return toTask(await keyed(sourceId), task, await resolveWaits(sourceId, own, [task]))
   }
 
+  /** The task a new one came from records it as a follow-up; it may be in another project. */
+  const noteFollowUp = async (
+    parent: FleetTaskRef | null | undefined,
+    child: FleetTask,
+    actor: TaskActor
+  ): Promise<void> => {
+    if (parent?.adapter !== 'local') {
+      return
+    }
+    const { keys } = await keyed(parent.sourceId)
+    await (
+      await storeFor(parent.sourceId)
+    ).write((tasks) => {
+      // Recording a follow-up is not a change to the task itself, so its last change stays.
+      const task = findTask(tasks, parent.id, keys)
+      return { save: withEvents(task, [followUpEvent(child, actor)]), result: null }
+    })
+  }
+
   return {
     describe: async () => ({ id: 'local', label: 'Local', capabilities: CAPABILITIES }),
     status: async () => ({
@@ -164,39 +193,71 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
         await storeFor(sourceId)
       ).write((tasks) => {
         const now = new Date().toISOString()
-        const save = applyLocalPatch(findTask(tasks, id, keys), patch, now, selfLink(sourceId, id))
+        const before = findTask(tasks, id, keys)
+        const after = applyLocalPatch(before, patch, now, selfLink(sourceId, id))
+        const events = patchEvents(before, after, patch, resolveActor(patch.actor), now)
+        const save = withEvents(after, events, before)
         return { save, result: save }
       })
       return fullTask(sourceId, saved)
     },
-    create: async (input) =>
-      (await storeFor(input.sourceId))
-        .write((tasks) => {
-          const now = new Date().toISOString()
-          const id = nextLocalId(tasks)
-          const blank = newLocalTask(id, input.title, input.createdAt ?? now)
-          const save = applyLocalPatch(blank, input, now, selfLink(input.sourceId, id))
-          // A task brought over with its own dates keeps them, so lists sort by its history.
-          if (input.createdAt) {
-            save.updatedAt = laterTime(save.createdAt, save.doneAt ?? save.createdAt)
-          }
-          return { save, result: save }
-        })
-        .then((saved) => fullTask(input.sourceId, saved)),
+    create: async (input) => {
+      const actor = resolveActor(input.actor)
+      const saved = await (
+        await storeFor(input.sourceId)
+      ).write((tasks) => {
+        const now = new Date().toISOString()
+        const id = nextLocalId(tasks)
+        const blank = newLocalTask(id, input.title, input.createdAt ?? now)
+        const made = applyLocalPatch(blank, input, now, selfLink(input.sourceId, id))
+        const at = made.createdAt
+        const events: TaskEvent[] = [
+          { at, actor, kind: 'created' },
+          ...(input.decision ? [{ at, actor, kind: 'asked' as const }] : [])
+        ]
+        const save = { ...made, history: events }
+        // A task brought over with its own dates keeps them, so lists sort by its history.
+        if (input.createdAt) {
+          save.updatedAt = laterTime(save.createdAt, save.doneAt ?? save.createdAt)
+        }
+        return { save, result: save }
+      })
+      const task = await fullTask(input.sourceId, saved)
+      await noteFollowUp(input.cameFrom, task, actor).catch(() => undefined)
+      return task
+    },
     comments: async (sourceId, id) => {
       const { keys } = await keyed(sourceId)
       return findTask(await (await storeFor(sourceId)).list(), id, keys).comments.map(toComment)
     },
     addComment: async (sourceId, id, bodyMarkdown, options) => {
       const { keys } = await keyed(sourceId)
+      const actor = resolveActor(options?.actor)
       return (await storeFor(sourceId)).write((tasks) => {
+        const before = findTask(tasks, id, keys)
         const { task, comment } = addLocalComment(
-          findTask(tasks, id, keys),
-          { body: bodyMarkdown, author: author(), at: options?.at },
+          before,
+          { body: bodyMarkdown, author: author(), at: options?.at, actor },
           new Date().toISOString()
         )
-        return { save: task, result: toComment(comment) }
+        return { save: withCommentEvent(before, task, comment, actor), result: toComment(comment) }
       })
+    },
+    recordCheck: async (sourceId, id, result, given) => {
+      const { keys } = await keyed(sourceId)
+      const actor = resolveActor(given)
+      const saved = await (
+        await storeFor(sourceId)
+      ).write((tasks) => {
+        const now = new Date().toISOString()
+        const save = checkedTask(findTask(tasks, id, keys), result, actor, now, {
+          self: selfLink(sourceId, id),
+          key: taskKey(keys, id),
+          author: author()
+        })
+        return { save, result: save }
+      })
+      return fullTask(sourceId, saved)
     },
     delete: async (sourceId, ids) => {
       const { keys } = await keyed(sourceId)

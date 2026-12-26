@@ -77,10 +77,6 @@ describe('sidebar work', () => {
     ])
   })
 
-  it('puts decisions before things to verify under Needs you', () => {
-    expect(work.needsYou.map((t) => t.ref.id)).toEqual(['5', '4'])
-  })
-
   it('splits open goals from done ones and lists each goal phases in order', () => {
     expect(work.goals.map((g) => g.goal.id)).toEqual(['plan'])
     expect(work.doneGoals.map((g) => g.goal.id).sort()).toEqual(['finished', 'old'])

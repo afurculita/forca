@@ -119,6 +119,52 @@ The project's history by day: phases finished (with handoff), commits, decisions
 passed, tasks created, tidy moves (with Undo). Filters: everything, finished, commits, decisions,
 by you.
 
+## Tasks in chats and bots
+
+Working with tasks must be as easy from a chat or a bot as from the Tasks tab, and a task must
+show, live, what is being done on it.
+
+### In a chat
+
+- **Task bar.** Every chat shows its task at the top of the transcript: key, title, status,
+  "phase n of m". It does not depend on the sidebar being open or on the task having a plan.
+  Click opens the task in the workspace's Tasks tab. Its menu: Switch task…, Unlink, Mark in
+  review, Finish (with a handoff note), New follow-up.
+- **No task yet:** the bar reads "Not on a task" with **Work on a task…** (a picker of open
+  tasks, newest and ready phases first, plus "New task from this chat").
+- **`#` in the chat composer** opens the same task picker. Choosing a task inserts its key; on
+  send, the agent gets the task's title, description and the last handoff, and the chat is linked
+  to it. "Work on" in the picker also moves the task to In progress.
+- **Make a task from a message.** Hovering an assistant or user message shows "Make task"; it
+  opens a small create form prefilled from the message (title = first line), linked to the chat
+  and, if the chat has a task, coming from it.
+- **`/task <title>`** in the composer makes a follow-up of the chat's task without leaving the
+  keyboard.
+- **The command box `#` "Start … on KEY" row** starts a chat that is really linked to the task and
+  moves it to In progress (it only sent a prompt before). Chats started on a task get `ORCA_TASK`
+  set at launch, so CLI calls inside them always find their task.
+
+### Live view of the work, from the task
+
+- **Task page "Live" section** while a linked chat works: the chat's recap (what it is doing now,
+  files changed, workers), its worker rows, a read-only live tail of the last messages, and a
+  one-line **message box that sends to that chat** (so you can steer it without opening it).
+  Open chat and Stop are next to it. Several working chats stack.
+- **Now tab:** each Working now card opens the same live peek in place.
+
+### In bots
+
+- **Assign a task to a bot.** The task page's ⋯ menu and the Tasks list row menu get
+  **Assign to bot ▾**. It sends the task brief (same prompt as Start phase) to the bot's Home chat
+  and links that chat; the task shows the bot's name as who works on it.
+- **Bot home shows its Forca tasks.** A "Tasks" section in the bot's activity panel lists the tasks
+  its chats are linked to (working, needs you, done recently), opening them in the Tasks tab.
+- **Bot items and Forca tasks.** A bot item can link a Forca task (a new link kind next to
+  workers, PRs and files), and a bot item can be moved to Tasks in one click.
+- **Bots know Tasks.** Bot session instructions gain a short Forca Tasks block (how to see the
+  chat's task, finish with a handoff, ask, follow), so bots record their work like other agents.
+  History names the bot (agent + bot name).
+
 ## Data changes (what the harness must start recording)
 
 1. **Task history.** A capped list of events on each task: created, status move, started, chat
@@ -144,6 +190,8 @@ by you.
 | 4. Task page with its story   | Header, handoff card, Story timeline, facts column, chat facts                                                                                                                              |
 | 5. Plan page and Roadmap      | Plan horizon field, Roadmap board, phase stepper plan page                                                                                                                                  |
 | 6. Decisions and Activity     | Memory decisions linked to tasks, Decisions log, Activity feed, style-guide fixes                                                                                                           |
+| 7. Tasks in chats             | Task bar in every chat, Work on a task picker, `#` in the chat composer, Make task from a message, `/task`, command box start links the chat, `ORCA_TASK` at launch                         |
+| 8. Tasks in bots              | Assign to bot, Tasks section in the bot home, bot item and task link and move, bot instructions, bot name in history                                                                        |
 
 Status: tracked in Forca Tasks as the goal **Tasks redesign** (`g-ed0390d8`, draft), phases FOR-542 to FOR-547.
 

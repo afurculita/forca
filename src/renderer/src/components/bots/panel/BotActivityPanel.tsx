@@ -90,6 +90,8 @@ import {
   useBotItemsShownRead
 } from '../items/list/use-bot-items-shown-list'
 import { useRightSidebarGutterResize } from '@/components/right-sidebar/layout/right-sidebar-gutter-resize'
+// Forca fork: the bot's Forca tasks (fleet/SEAMS.md).
+import { BotTasksSection } from '@/fleet/trackers/bots/BotTasksSection'
 
 /** Focus after the panel shows Activity again: the gear that opened settings. */
 function focusGearAfterClose(panel: HTMLElement | null): void {
@@ -463,6 +465,7 @@ function BotActivityTab({
             {activity.upNext ? (
               <BotUpNextSection key={bot.id} bot={bot} upNext={activity.upNext} />
             ) : null}
+            <BotTasksSection bot={bot} />
           </>
         ) : null}
       </fieldset>

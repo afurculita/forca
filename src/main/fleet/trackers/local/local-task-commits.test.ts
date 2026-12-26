@@ -50,6 +50,13 @@ describe('a Local task commits', () => {
     ])
     expect(found.commits[0]).toMatchObject({ author: 'Ann' })
     expect(found.commits[0].shortHash.length).toBeGreaterThanOrEqual(7)
+    // f.txt holds the 3-line message: the first commit adds it, the rest change 2 lines (--numstat).
+    expect(found.commits.map((c) => [c.added, c.removed])).toEqual([
+      [2, 2],
+      [3, 0],
+      [2, 2]
+    ])
+    expect([found.added, found.removed]).toEqual([7, 4])
   })
 
   it('finds commits under every name of the task: the new key and LOCAL', async () => {

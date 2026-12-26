@@ -12,12 +12,14 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { TaskPatch } from '../../shared/fleet/trackers/tracker-types'
 import {
   GOAL_COLORS,
+  GOAL_HORIZONS,
   GOAL_KINDS,
   goalsOfProject,
   groupByFeature,
   type FleetGoal,
   type FleetGoalInput,
   type GoalColor,
+  type GoalHorizon,
   type GoalKind
 } from '../../shared/fleet/trackers/goal-types'
 import { projectOfCwd, resolveTaskArg } from './fleet-task-arg'
@@ -123,6 +125,37 @@ function kindFlag(context: HandlerContext): GoalKind | undefined {
   return kind
 }
 
+/** `--horizon now|next|later|auto`: auto (or none) goes back to the derived Roadmap column. */
+function horizonFlag(context: HandlerContext): GoalHorizon | null | undefined {
+  const value = getOptionalStringFlag(context.flags, 'horizon')
+  if (value === undefined) {
+    return undefined
+  }
+  if (same(value, 'auto') || isNone(value)) {
+    return null
+  }
+  const horizon = GOAL_HORIZONS.find((known) => same(known, value))
+  if (!horizon) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--horizon must be ${GOAL_HORIZONS.join(', ')} or auto.`
+    )
+  }
+  return horizon
+}
+
+function orderFlag(context: HandlerContext): number | null | undefined {
+  const value = getOptionalStringFlagAllowingEmpty(context.flags, 'order')
+  if (value === undefined || isNone(value)) {
+    return value === undefined ? undefined : null
+  }
+  const order = Number(value.trim())
+  if (!Number.isFinite(order)) {
+    throw new RuntimeClientError('invalid_argument', '--order must be a number or none.')
+  }
+  return order
+}
+
 /** `--project <id|all>`; with neither, the project the command runs in (null outside one). */
 function projectFlag(context: HandlerContext): string | null | undefined {
   const value = getOptionalStringFlag(context.flags, 'project')
@@ -163,6 +196,8 @@ function goalLine(goal: FleetGoal): string {
     goal.id,
     goal.kind === 'feature' ? `${goal.name} (feature)` : goal.name,
     goal.targetDate ? `target ${goal.targetDate}` : null,
+    goal.horizon ? `horizon ${goal.horizon}` : null,
+    typeof goal.order === 'number' ? `order ${goal.order}` : null,
     goal.done ? 'done' : approvalText(goal)
   ]
     .filter(Boolean)
@@ -237,6 +272,8 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
     const name = getOptionalStringFlag(context.flags, 'name')
     const description = getOptionalStringFlagAllowingEmpty(context.flags, 'description')
     const kind = kindFlag(context)
+    const horizon = horizonFlag(context)
+    const order = orderFlag(context)
     const projectId = projectFlag(context)
     const featureId = await featureFlag(
       context,
@@ -251,6 +288,8 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
       ...(description !== undefined ? { description } : {}),
       ...(target !== undefined ? { targetDate: target } : {}),
       ...(color !== undefined ? { color } : {}),
+      ...(horizon !== undefined ? { horizon } : {}),
+      ...(order !== undefined ? { order } : {}),
       ...(context.flags.has('done') ? { done: true } : {}),
       ...(context.flags.has('not-done') ? { done: false } : {}),
       ...(context.flags.has('approve') ? { approval: 'approved' as const } : {}),

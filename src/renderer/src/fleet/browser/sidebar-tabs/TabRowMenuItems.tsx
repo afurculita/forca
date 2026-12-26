@@ -38,6 +38,7 @@ import { reloadBrowserPageWebview } from '@/components/browser-pane/navigate/bro
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { RoomMoveMenuItems } from '../../chat-rooms/RoomMoveMenuItems'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
+import { isTasksTabAddress } from '../../forca-url/page-tab/forca-page-tab'
 import { useChatRename } from '../../sidebar-menus/chat-rename-store'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
 import { localPagePath } from './PageIcon'
@@ -258,15 +259,17 @@ export function TabRowMenuItems({
       <RoomMoveMenuItems worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
       {page ? <KeepLoadedMenuItem browserTabId={page.id} menuKind="dropdown" /> : null}
       <DropdownMenuSeparator />
-      <DropdownMenuItem
-        onSelect={() => {
-          closeChipTab(worktreeId, tabId)
-          onDone()
-        }}
-      >
-        <X className={ICON} />
-        Close Tab
-      </DropdownMenuItem>
+      {page && isTasksTabAddress(page.url) ? null : (
+        <DropdownMenuItem
+          onSelect={() => {
+            closeChipTab(worktreeId, tabId)
+            onDone()
+          }}
+        >
+          <X className={ICON} />
+          Close Tab
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem
         disabled={tab.isPinned}
         onSelect={() => useAppStore.getState().closeOtherTabs(tabId)}

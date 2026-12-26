@@ -38,7 +38,7 @@ export function GoalApprovalBox({
       setWriting(false)
     }
   }
-  const size = compact ? 'text-[11.5px]' : 'text-xs'
+  const size = compact ? 'text-xs' : 'text-xs'
   return (
     <div
       data-forca-goal-approval={goal.id}

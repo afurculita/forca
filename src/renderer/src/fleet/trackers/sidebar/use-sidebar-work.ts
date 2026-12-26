@@ -53,7 +53,7 @@ export function useSidebarWork(
       })
     )
     const chatIds = new Set(chatKey.split('\n').filter(Boolean))
-    return sidebarWork(data.tasks, data.goals, { chatIds, linked })
+    return sidebarWork(data.tasks, data.goals, { chatIds, linked, projectId: worktree.repoId })
   }, [chatKey, data, worktree])
 
   useEffect(() => {

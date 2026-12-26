@@ -9,6 +9,7 @@ import type { BrowserPageCookieImportRoute, BrowserSlice } from './browser-slice
 import { createBrowserHostActions } from './hosts/browser-host-actions'
 import { createBrowserTabActions } from './tabs/browser-tab-actions'
 import { createBrowserCloseActions } from './cleanup/browser-close-actions'
+import { keepTasksTabs } from '@/fleet/trackers/tasks-tab/tasks-tab-keep-port'
 import { createBrowserTabFocusActions } from './tabs/browser-tab-focus-actions'
 import { createBrowserPageCreateActions } from './pages/browser-page-create-actions'
 import { createBrowserPageConversionActions } from './pages/browser-page-conversion-actions'
@@ -71,7 +72,8 @@ export const createBrowserSlice: StateCreator<AppState, [], [], BrowserSlice> = 
   detectedBrowsersHost: null,
   ...createBrowserHostActions(set, get),
   ...createBrowserTabActions(set, get),
-  ...createBrowserCloseActions(set, get),
+  // Forca fork (FOR-543): closes keep each workspace's fixed Tasks tab.
+  ...keepTasksTabs(createBrowserCloseActions(set, get)),
   ...createBrowserTabFocusActions(set, get),
   ...createBrowserPageCreateActions(set, get),
   ...createBrowserPageConversionActions(set, get),

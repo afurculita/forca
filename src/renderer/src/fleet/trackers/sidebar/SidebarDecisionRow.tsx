@@ -42,7 +42,7 @@ export function SidebarDecisionRow({
           type="button"
           aria-expanded={open}
           onClick={toggle}
-          className="me-1 h-5 shrink-0 rounded px-1.5 text-[11px] text-muted-foreground/80 hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
+          className="me-1 h-5 shrink-0 rounded px-1.5 text-2xs text-muted-foreground/80 hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
         >
           {open ? t('fleet.decision.close', 'Close') : t('fleet.decision.answer', 'Answer')}
         </button>
@@ -50,7 +50,7 @@ export function SidebarDecisionRow({
       {open ? (
         <div className="px-1.5 pb-1">
           {error ? (
-            <p className="text-[11px] text-destructive">{error}</p>
+            <p className="text-2xs text-destructive">{error}</p>
           ) : full ? (
             <DecisionAnswerBox
               client={client}

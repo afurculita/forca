@@ -29,6 +29,10 @@ export type FleetGoal = {
   featureId: string | null
   /** Dated notes on how the goal went, oldest first. */
   log: GoalLogEntry[]
+  /** A plan's Roadmap column as set by hand; absent: derived from its tasks (roadmap-types.ts). */
+  horizon?: GoalHorizon
+  /** Place among its siblings on the Roadmap, lowest first; absent sorts last. */
+  order?: number
   createdAt: string
   updatedAt: string
 }
@@ -55,7 +59,14 @@ export type FleetGoalInput = {
   kind?: GoalKind
   projectId?: string | null
   featureId?: string | null
+  /** Null goes back to the derived column. */
+  horizon?: GoalHorizon | null
+  order?: number | null
 }
+
+export const GOAL_HORIZONS = ['now', 'next', 'later'] as const
+
+export type GoalHorizon = (typeof GOAL_HORIZONS)[number]
 
 export const GOAL_KINDS = ['plan', 'feature'] as const
 

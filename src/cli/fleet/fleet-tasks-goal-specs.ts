@@ -48,7 +48,7 @@ export const FLEET_GOAL_SPECS: CommandSpec[] = [
     summary:
       'Rename a goal, move it to a feature or project, change its target date or color, or mark it done',
     usage:
-      'orca fleet-tasks goals update <goal> [--name <text>] [--kind plan|feature] [--in <feature|none>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--draft] [--json]',
+      'orca fleet-tasks goals update <goal> [--name <text>] [--kind plan|feature] [--in <feature|none>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--draft] [--horizon now|next|later|auto] [--order <n>] [--json]',
     booleanFlags: ['done', 'not-done', 'approve', 'draft'],
     allowedFlags: [
       ...GLOBAL_FLAGS,
@@ -63,11 +63,15 @@ export const FLEET_GOAL_SPECS: CommandSpec[] = [
       'draft',
       'kind',
       'in',
-      'project'
+      'project',
+      'horizon',
+      'order'
     ],
     positionalArgs: ['goal'],
+    examples: ['orca fleet-tasks goals update "Search, round two" --horizon next --order 2'],
     notes: [
       '<goal> is a goal name or id.',
+      "--horizon puts a plan in the Roadmap's Now, Next or Later column; auto goes back to the column its tasks give (a task in progress: Now; approved, none started: Next; draft: Later). --order <n> places it among the others there, lowest first; none clears it.",
       '--draft puts a sent-back plan up for approval again and clears the note. Only the person approves a plan, in the app: --approve from a shell is refused while the plan is a draft.'
     ]
   },

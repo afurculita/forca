@@ -1,4 +1,5 @@
 /** Forca fork: shapes shared by the Asana, Local and Custom task trackers (fleet/plans/task-trackers.md). */
+import type { TaskActor, TaskCheck, TaskDecision, TaskEvent } from './task-history'
 
 export type TrackerAdapterId = 'asana' | 'local' | `custom:${string}`
 
@@ -78,6 +79,12 @@ export type FleetTask = {
   doneAt?: string | null
   /** Present when the tracker has the 'planning' capability. */
   planning?: TaskPlanning
+  /** What happened and who did it, oldest first; Local only (fleet/plans/tasks-redesign.md). */
+  history?: TaskEvent[]
+  /** A Decide task's options and answer; Local only. */
+  decision?: TaskDecision
+  /** A Verify task's steps and result; Local only. */
+  check?: TaskCheck
 }
 
 /** A task this one waits on, as far as this host can tell. `done: null` means unknown. */
@@ -138,11 +145,19 @@ export type TaskPatch = {
   cameFrom?: FleetTaskRef | null
   /** The Orca chat making this change; it joins the task's chats. Not a change by itself. */
   chatId?: string
+  /** An Orca chat that no longer works on the task; it leaves the task's chats. Local only. */
+  unlinkChatId?: string
   /**
    * When the task was closed (ISO time). Local only. Setting it on an open task also moves it
    * to Done; null clears it. Without it, moving into a done status stamps the current time.
    */
   doneAt?: string | null
+  /** Who makes this change; the person when left out, an agent when `chatId` is set. */
+  actor?: TaskActor
+  /** A new Decide task's options; Local only. */
+  decision?: Pick<TaskDecision, 'options' | 'recommended'>
+  /** A new Verify task's steps; Local only. */
+  check?: Pick<TaskCheck, 'steps'>
 }
 
 export type NewTask = TaskPatch & {
@@ -156,6 +171,8 @@ export type NewTask = TaskPatch & {
 export type NewComment = {
   /** When it was written (ISO time), for comments brought over from another tool. Local only. */
   at?: string
+  /** Who writes it; the person when left out. */
+  actor?: TaskActor
 }
 
 /** One comment in an import file. */
@@ -210,9 +227,11 @@ export type TaskImportResult = {
 
 export type TaskComment = {
   id: string
+  /** A name as old tasks kept it; `actor` says who it was when known. */
   author: string
   bodyMarkdown: string
   createdAt: string
+  actor?: TaskActor
 }
 
 export type TrackerFields = {

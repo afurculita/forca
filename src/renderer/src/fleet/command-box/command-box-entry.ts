@@ -36,6 +36,8 @@ export type CommandBoxEntryOption = {
     | { kind: 'go'; url: string; valid: boolean }
     // FOR-468: `/model` lists the agent's models; a pick is for the next send.
     | { kind: 'model'; model: CommandBoxModelRow }
+    // `#`: "Start ‹agent› on KEY" opens a chat linked to the task (fleet/plans/tasks-redesign.md).
+    | { kind: 'task-chat'; option: TabAgentLaunchOption; task: FleetTaskSummary }
 }
 
 const MAX_TASKS = 6
@@ -203,16 +205,29 @@ export function withCommandBoxRows(
         }
       }))
       // "Start Claude on FOR-317": the Ask row for the first task found, once something is typed.
+      const first = found[0]
       const start =
-        query.query && found[0]
+        query.query && first
           ? withAskAgentRows(
               [],
               input.agentPickerEntries,
-              taskPrompt(found[0]),
+              taskPrompt(first),
               input.terminalPending,
               undefined,
               input.modelPick ?? null
-            ).slice(0, 1)
+            )
+              .slice(0, 1)
+              .map((row): ActiveOption =>
+                row.kind === 'agent'
+                  ? {
+                      kind: 'forca',
+                      option: {
+                        id: `forca-box:task-chat:${first.key}`,
+                        row: { kind: 'task-chat', option: row.option, task: first }
+                      }
+                    }
+                  : row
+              )
           : []
       return [...taskRows, ...start]
     }

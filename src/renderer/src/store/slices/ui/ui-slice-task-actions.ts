@@ -130,9 +130,9 @@ export function createUiTaskActions(set: AppStoreSet, get: AppStoreGet): Partial
         routeAppViewToMainWindow({ view: 'tasks', taskTarget: requested })
         return
       }
-      // Forca fork (FOR-431): "open Tasks" with nothing to show opens the Tasks tab, unless pages
-      // open full screen or no workspace is on screen.
-      if (Object.keys(requested).length === 0 && openTasksInTab()) {
+      // Forca fork (FOR-431, FOR-543): "open Tasks" and Forca's own tasks open the workspace's
+      // Tasks tab, unless no workspace is on screen.
+      if (openTasksInTab(requested)) {
         return
       }
       // Every open of a GitHub item is the user's act, even of the item already shown.
