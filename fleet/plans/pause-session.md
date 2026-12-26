@@ -137,11 +137,17 @@ shell and its jobs). Resume thaws them all. A worker can still be resumed on its
 1. **Spike.** Freeze and thaw a real agent mid-turn and mid-command, for 1 and 10 minutes.
    Record what breaks: the reply stream, Bash time limits, Forca watchdogs, background shells.
    Find the hold gate for Claude and Codex chats. Go or no-go for each level.
-2. **Hold and freeze core.** The hold gate for Claude and Codex chats; freeze and thaw a chat's
-   whole tree in daemon and main; paused state kept in the daemon; watchdogs skip paused
-   sessions; close and stop resume first.
-3. **Runtime methods and UI.** `agentSession.pause` / `agentSession.resume` (remote too), Pause
-   button, paused bar, sidebar mark, Resume and send, mobile button.
+2. **Hold and freeze core.** Done 2026-12-27 (b29b29ea7e). Hold gate in the Claude rules hook
+   (24 h timeout) and before a Codex turn; freeze and thaw of the agent's tree in main (the
+   launcher and its watcher keep running); state in `~/.orca/fleet-session-pause.json` instead of
+   the daemon; the idle sweep skips paused chats; close thaws first. Runtime methods
+   `fleetSessionPause.get` / `.pause` / `.resume` came here so the phase could be tested on a real
+   chat. Tested live on a real Claude chat: freeze stopped its loop for 60 s and resume went on;
+   hold let the running loop finish and kept the next command waiting until resume; closing a
+   frozen chat thawed and shut it down cleanly. Not tested: Codex, the idle sweep, a Forca restart
+   while frozen, the daemon's own idle stop for detached agents.
+3. **UI.** Pause button, paused bar, sidebar mark, Resume and send, mobile button, all calling
+   `fleetSessionPause.*`.
 4. **Workers.** Pause and resume follow the chat's workers and their terminals.
 5. **Windows.** Freeze through the chat's job object; show the button on Windows.
 
