@@ -4,6 +4,7 @@ import {
   Copy,
   CopyPlus,
   FolderOpen,
+  FolderTree,
   Globe,
   ListX,
   Pencil,
@@ -47,6 +48,10 @@ import { useLinkLog } from '../../link-routing/link-log'
 import { showWhyHere } from '../../link-routing/land-in'
 import { CopyLinkMenuItem } from '../../forca-url/copy-link/CopyLinkMenuItem'
 import { linkForTab } from '../../forca-url/copy-link/tab-link'
+import {
+  filePageInExplorer,
+  showFilePageInExplorer
+} from '../file-page-explorer/file-page-explorer'
 
 const ICON = 'size-3.5 shrink-0'
 
@@ -142,6 +147,8 @@ export function TabRowMenuItems({
     return null
   }
   const localPath = localPagePath(page?.url ?? null)
+  // Why a plain read: the menu mounts fresh each time it opens.
+  const explorerPath = filePageInExplorer(useAppStore.getState(), worktreeId, page?.url)
   const canSplit = canMoveTabToNewPaneColumn(tabId, tab.groupId)
   const show = (): void => useAppStore.getState().activateTab(tabId, { worktreeId })
   return (
@@ -216,6 +223,12 @@ export function TabRowMenuItems({
             <Copy className={ICON} />
             Copy Link
           </DropdownMenuItem>
+          {explorerPath ? (
+            <DropdownMenuItem onSelect={() => showFilePageInExplorer(worktreeId, explorerPath)}>
+              <FolderTree className={ICON} />
+              Show in Explorer
+            </DropdownMenuItem>
+          ) : null}
           {localPath ? (
             <PathItems
               path={localPath}

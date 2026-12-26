@@ -7,6 +7,7 @@ import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projec
 import { useFileExplorerAutoReveal } from '../navigation/useFileExplorerAutoReveal'
 import { useFileExplorerReveal } from '../navigation/useFileExplorerReveal'
 import { appStoreActions } from '@/store/actions'
+import { useExplorerFollowsFilePage } from '@/fleet/browser/file-page-explorer/file-page-explorer'
 
 const estimateFileExplorerRowHeight = (): number => 26
 
@@ -147,6 +148,8 @@ export function useFileExplorerRowScrolling({
     setSelectedPath,
     virtualizer
   })
+  // Forca fork: the Explorer also follows the active file:// page.
+  useExplorerFollowsFilePage(activeWorktreeId, displayRootPath ?? worktreePath)
 
   // Splitting a compact path can move the rename field below the viewport.
   const editIndex = renamePath ? (rowProjection.getIndexByPath(renamePath) ?? -1) : inlineInputIndex
