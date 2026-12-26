@@ -1,0 +1,52 @@
+/*
+ * Forca fork: the chat's workers as full-width rows under the transcript, styled like the recap
+ * strip below them. Upstream draws a chip that floats over the transcript's end with a 580px
+ * panel above it; worker-strip.ts keeps that panel open, and these rules put it in the flow.
+ */
+
+/* The whole pane width, like the recap strip. */
+[data-native-chat-worker-dock]:has([data-worker-dock-float]) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* The row takes its own room under the transcript instead of floating over its end. */
+[data-worker-dock-float] {
+  height: auto;
+  pointer-events: auto;
+}
+[data-worker-dock-float] > div:first-child {
+  position: static;
+  align-items: stretch;
+  gap: 0;
+}
+[data-worker-dock-chip] {
+  display: none;
+}
+
+[data-worker-dock-panel] {
+  max-width: none;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: color-mix(in oklab, var(--card) 60%, transparent);
+  animation: none;
+}
+/* Upstream's hover bridge to the chip would catch presses meant for what sits below. */
+[data-worker-dock-panel]::after {
+  content: none;
+}
+[data-worker-dock-panel] [role='region'] {
+  max-height: min(15rem, 35vh) !important;
+}
+
+/* No chip to make room for: the transcript's end padding, its least height and Jump to latest's
+   lift stay at rest (upstream writes them inline, so these need !important). */
+:has(> [data-native-chat-worker-chip-slot] [data-worker-dock-float]),
+:has(> [data-native-chat-worker-dock] [data-worker-dock-float]) {
+  --native-chat-worker-chip-room: 0px !important;
+  --native-chat-worker-jump-lift: 0px !important;
+}
+[data-native-chat-root]:has([data-worker-dock-float]) {
+  --native-chat-worker-chip-floor: 0px !important;
+}

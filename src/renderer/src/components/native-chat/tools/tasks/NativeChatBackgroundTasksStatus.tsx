@@ -33,6 +33,7 @@ import type { SummaryIdentity } from './dock/worker-dock-summary'
 import type { WorkerDockElsewhereEntry } from '../../../../../../shared/orchestration/dock/worker-dock'
 import type { WorkerDockRowView } from './dock/WorkerDockRow'
 import type { WorkerDockExpandedDetail } from './dock/worker-dock-open'
+import { forcaWorkerStripExpanded } from '@/fleet/session-recap/worker-strip'
 
 /** A provider row's dock state, one projection for its row and the chip's count alike. */
 function providerRowState(row: AgentChildRowModel): WorkerDockRowView['state'] {
@@ -360,7 +361,7 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
       }
       // Open or closed is the user's own choice, never part of the structure a gesture holds:
       // the toggle always reads and sets the live value.
-      expanded={liveProps.expanded}
+      expanded={forcaWorkerStripExpanded(liveProps.expanded)}
       onExpandedChange={liveProps.onExpandedChange}
       expandedDetail={liveProps.expandedWorkerDetail}
       pending={
