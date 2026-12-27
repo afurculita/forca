@@ -10,6 +10,7 @@ import { TabGroupPaneActionsMenu } from './TabGroupPaneActionsMenu'
 import { PaneAllowedTabsBadge } from '@/fleet/pane-tab-kinds/PaneAllowedTabsMenu'
 import { ChatRoomStripButtons } from '@/fleet/chat-rooms/ChatRoomStripButtons'
 import { TabChatStripButton } from '@/fleet/tab-chat/TabChatStripButton'
+import { usePaneCanClose } from '@/fleet/splits/use-pane-can-close'
 
 const QUICK_COMMANDS_SLOT_CLASS =
   'contents @max-[163px]/tab-strip:invisible @max-[163px]/tab-strip:absolute @max-[163px]/tab-strip:end-0 @max-[163px]/tab-strip:top-0 @max-[163px]/tab-strip:block group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:invisible group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:absolute group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:end-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:top-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:block'
@@ -44,6 +45,8 @@ export function TabGroupStripActions({
   const hasQuickCommandsTarget = useAppStoreKey('repos', (repos) =>
     repoCandidate ? getIndexedReposById(repos, repoCandidate).length > 0 : false
   )
+  // Forca fork: an empty pane can always close, even when its room draws it alone.
+  const canClose = usePaneCanClose(worktreeId, groupId, hasSplitGroups)
 
   return (
     <div
@@ -75,7 +78,7 @@ export function TabGroupStripActions({
           />
         </div>
       ) : null}
-      {hasSplitGroups || hasQuickCommandsTarget ? (
+      {canClose || hasQuickCommandsTarget ? (
         <div
           ref={paneActionsSlotRef}
           className="contents @max-[114px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[154px]/tab-strip:hidden"
@@ -83,7 +86,7 @@ export function TabGroupStripActions({
           <div className={hasSplitGroups ? 'contents' : PANE_ACTIONS_SINGLE_SLOT_CLASS}>
             <TabGroupPaneActionsMenu
               isFocused={isFocused}
-              onCloseGroup={hasSplitGroups ? onCloseGroup : undefined}
+              onCloseGroup={canClose ? onCloseGroup : undefined}
               hasQuickCommandsTarget={hasQuickCommandsTarget}
               open={paneActionsOpen}
               onOpenChange={setPaneActionsOpen}
