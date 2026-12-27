@@ -158,7 +158,7 @@ export function SpaceThreadsSection({
   // Copied from SidebarThreads.tsx:153-293 (delete, selection, launch and open), minus the fold.
   const reopen = useRef<AbortController | null>(null)
   const confirm = useConfirmationDialog()
-  const { deleting, deleteThread } = useDeleteThread(history, reopen)
+  const { deleting, deleteThread } = useDeleteThread(history, () => reopen.current?.abort())
   const focusAfterMove = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
     const previous = focusAfterMove.current

@@ -139,6 +139,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       structuredChatNamingDeps(
         // Forca fork: Claude Haiku names chats when no naming agent or model is chosen.
         () => ({
+          getBots: () => context.requireStore().getBots(),
           getSettings: () => withHaikuNamingDefault(context.requireStore().getSettings())
         }),
         {
