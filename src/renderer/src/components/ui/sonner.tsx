@@ -19,6 +19,7 @@ import { useToasterModalLayer } from './toaster-modal-layer'
 import { useLeftPaneNotificationArea } from '@/lib/notifications/left-pane-notification-area'
 import { trackSidebarLiveWidth } from '@/components/sidebar/chrome/sidebar-live-width'
 import { useTranslate } from '@/i18n/use-translate'
+import { useToastClearAll } from '@/fleet/toasts/use-toast-clear-all'
 
 // Why: a short outcome reads best with its action beside it; the toaster's default wraps actions below.
 export const INLINE_ACTION_CLASS_NAMES = {
@@ -77,6 +78,8 @@ const Toaster = ({ toastOptions, followLeftPane = true, ...props }: ForcaToaster
   // Why: the sidebar's live width reaches only tracked elements, so a drag resizes toasts frame by frame.
   useEffect(() => trackSidebarLiveWidth(wrapperRef.current), [])
   const { raised, trackActionOverModal } = useToasterModalLayer(wrapperRef)
+  // Forca fork: a Clear all pill under the stack; the stack moves up to make room.
+  const clearAll = useToastClearAll(wrapperRef, offset)
   // Lowered behind a modal, toasts keep #32065's close-only gate; raised, their actions run.
   const gateModalToastInteraction = (event: SyntheticEvent): void => {
     if (raised) {
@@ -116,8 +119,8 @@ const Toaster = ({ toastOptions, followLeftPane = true, ...props }: ForcaToaster
         theme={theme as ToasterProps['theme']}
         position="bottom-left"
         // Clear the status bar, then any notification cards in this corner, at both breakpoints.
-        offset={offset}
-        mobileOffset={offset}
+        offset={clearAll.offset}
+        mobileOffset={clearAll.offset}
         className="toaster group"
         icons={{
           success: <CircleCheckIcon className="size-4" />,
@@ -134,6 +137,7 @@ const Toaster = ({ toastOptions, followLeftPane = true, ...props }: ForcaToaster
           ...toastOptions
         }}
       />
+      {clearAll.pill}
     </div>
   )
 }

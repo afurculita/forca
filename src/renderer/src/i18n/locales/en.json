@@ -40472,9 +40472,16 @@
       "signInPlaceholder": "https://sign-in.example.com",
       "relayPlaceholder": "https://relay.example.com"
     },
+    "toasts": {
+      "clearAll": "Clear all ({{count}})"
+    },
     "tidy": {
       "taskReset": "{{key}} went back to To do",
       "taskResetWhy": "Its chats have ended and nothing changed for a day. A comment on the task says so.",
+      "tasksReset_one": "{{count}} task went back to To do",
+      "tasksReset_other": "{{count}} tasks went back to To do",
+      "tasksReset": "{{count}} tasks went back to To do",
+      "tasksResetWhy": "Their chats have ended and nothing changed for a day. A comment on each task says so.",
       "planClosed": "Closed the finished plan {{name}}",
       "plansClosed_one": "Closed {{count}} finished plan",
       "plansClosed_other": "Closed {{count}} finished plans",
