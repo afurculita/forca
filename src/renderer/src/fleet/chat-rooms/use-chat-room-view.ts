@@ -3,6 +3,7 @@ import { useAppStoreFields, useAppStoreKey, useAppStoreKeyWhen } from '@/store/u
 import type { TabGroupWorktreeSnapshot } from '@/components/tab-group/workspace-model/useTabGroupItemProjections'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
+  findRoomSplit,
   foldRoomSplit,
   leftPaneChat,
   chatSideTabIds,
@@ -23,6 +24,7 @@ import { useChatTabOwners } from './tab-owner-store'
 import { dropRoomChatPane } from '../tab-chat/room-float-model'
 import { useStartBox } from '../start-box/start-box-store'
 import { useRoomRootSide } from './use-room-root'
+import { useStrayEmptyPanes } from '../splits/use-stray-empty-panes'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
 export function useChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -216,13 +218,17 @@ export function useChatRoomShownLayout(
   // Forca fork: the chat on screen draws only the parts that hold its tabs (rooms-simplify.md
   // step 7); the others stay in main's layout, their terminals and pages running.
   const shownHidden = useRoomHiddenPanes(worktreeId, side, givenLayout)
-  const hidden = useMemo(
-    () =>
-      rootSide && rootSide.hide.length > 0
-        ? new Set([...shownHidden, ...rootSide.hide])
-        : shownHidden,
-    [rootSide, shownHidden]
+  // Empty panes the person did not open with Split are not drawn either.
+  const strayEmpty = useStrayEmptyPanes(worktreeId, [side?.left, side?.right, rootSide?.pane])
+  // A chat side with nothing to show folds only beside its chat; elsewhere its pane is left out.
+  const unfoldable = useMemo(
+    () => (left && right && !findRoomSplit(givenLayout, { left, right }) ? right : null),
+    [givenLayout, left, right]
   )
+  const hidden = useMemo(() => {
+    const extra = [...(rootSide?.hide ?? []), ...strayEmpty, ...(unfoldable ? [unfoldable] : [])]
+    return extra.length > 0 ? new Set([...shownHidden, ...extra]) : shownHidden
+  }, [rootSide, shownHidden, strayEmpty, unfoldable])
   const layout = useMemo(
     () => (hidden.size > 0 ? (pruneLayout(givenLayout, hidden) ?? givenLayout) : givenLayout),
     [hidden, givenLayout]
