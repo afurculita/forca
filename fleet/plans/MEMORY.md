@@ -2,6 +2,9 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-27 Lesson: The Tasks page tab and the other forca:// pages need a full-size column box around them when they open inside a tab. Without it the page measures 0 px wide and shows blank. · from: nightly review
+- 2026-12-27 Lesson: To test the app UI without touching Alex's real window, run the test in a separate worktree with made-up data. Put worktrees outside /tmp, remove them afterwards and close any tabs the test opened. · from: nightly review
+- 2026-12-27 Lesson: New Forca fleet code goes in fleet files with one hook line in upstream files, plus a row in fleet/SEAMS.md. Upstream moves files often, so check SEAMS.md after each sync. · from: nightly review
 - 2026-12-27 Lesson: when signing PR commits with 'git rebase --exec ... -S' before a force-push, gate the push with && on the rebase's exit code AND a zero-unsigned check, never on set -e. On 2026-12-27 1Password failed mid-rebase, the rebase stopped at commit 1, and a force-push sent that 1-commit unsigned HEAD to PR 68033 (restored from the old sha). · from: Claude Chat "Fix PR comments"
 - 2026-12-26 Lesson: In Forca, Agent tool worktrees (isolation worktree) start from upstream Orca's default branch, not fork main; tell helpers to fast-forward onto main first. pnpm tc:* and pnpm test refuse a symlinked node_modules, so helpers call the typecheck and run-vitest scripts directly. · from: Claude Chat "Forca Tasks: Two Roadmap Layouts"
 - 2026-12-26 Decided: Tasks is a fixed, non-removable tab in each workspace's sidebar (fleet-tasks tab kind, one per workspace, scoped to its project), never a full page; Roadmap ships both Board and List layouts with a switch (fleet/plans/tasks-redesign.md) · from: Claude Chat "Forca Tasks: Two Roadmap Layouts"
