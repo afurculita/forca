@@ -33,9 +33,13 @@ describe.skipIf(process.platform === 'win32')('Claude hook memory answers', () =
     const prompt = '{"hook_event_name":"UserPromptSubmit","session_id":"s"}'
     expect(runHook(prompt, { ORCA_HOOK_ASYNC: '1' })).toBe('{}')
     // A waiting prompt hook asked, but a SessionStart answer is not one for it.
-    expect(runHook(prompt)).toBe('{}')
+    expect(runHook(prompt, { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })).toBe('{}')
     const promptAnswer = MEMORY_ANSWER.replace('SessionStart', 'UserPromptSubmit')
-    expect(runHook(prompt, { FAKE: promptAnswer })).toBe(promptAnswer)
+    // Only a terminal with shared memory on waits for the prompt answer.
+    expect(runHook(prompt, { FAKE: promptAnswer })).toBe('{}')
+    expect(runHook(prompt, { FAKE: promptAnswer, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })).toBe(
+      promptAnswer
+    )
     expect(runHook('{"hook_event_name":"PreToolUse","tool_name":"Bash"}')).toBe('{}')
   })
 })
@@ -43,6 +47,8 @@ describe.skipIf(process.platform === 'win32')('Claude hook memory answers', () =
 describe('Claude prompt hook wait', () => {
   it('waits for the prompt hook only where the shared memory answers it', () => {
     expect(getClaudeManagedHookPlan('2.1.332').asyncByEvent?.UserPromptSubmit).toBe(true)
-    expect(getClaudeManagedHookPlan('2.1.332', true).asyncByEvent?.UserPromptSubmit).toBe(false)
+    expect(getClaudeManagedHookPlan('2.1.332', false, true).asyncByEvent?.UserPromptSubmit).toBe(
+      false
+    )
   })
 })
