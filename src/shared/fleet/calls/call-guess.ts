@@ -55,8 +55,12 @@ function taskKeysSaid(text: string, prefixes: readonly string[]): string[] {
     if (!prefix) {
       continue
     }
-    const pattern = new RegExp(`\\b${escapeRegExp(prefix)}[-\\s]?(\\d{1,6})\\b`, 'gi')
-    for (const match of text.matchAll(pattern)) {
+    const key = escapeRegExp(prefix.toUpperCase())
+    // "for 30 days" is speech, not FOR-30: without a hyphen the prefix must be in capitals.
+    const hyphened = new RegExp(`\\b${key}-(\\d{1,6})\\b`, 'gi')
+    const capitals = new RegExp(`\\b${key}\\s?(\\d{1,6})\\b`, 'g')
+    const found = [...text.matchAll(hyphened), ...text.matchAll(capitals)]
+    for (const match of found.sort((a, b) => (a.index ?? 0) - (b.index ?? 0))) {
       keys.add(`${prefix.toUpperCase()}-${match[1]}`)
     }
   }

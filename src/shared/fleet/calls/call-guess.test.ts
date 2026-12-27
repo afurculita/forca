@@ -44,5 +44,10 @@ describe('guessCallProject', () => {
     expect(
       guessCallProject({ title: 'Sync', text: 'relaying relays forcast', event: null }, [forca])
     ).toBeNull()
+    expect(
+      guessCallProject({ title: 'Sync', text: 'Pay for 30 days, then for 12 more.', event: null }, [
+        forca
+      ])
+    ).toBeNull()
   })
 })
