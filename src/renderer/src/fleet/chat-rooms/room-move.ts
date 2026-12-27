@@ -149,6 +149,29 @@ export function moveLooseTabsOutOfRoom(worktreeId?: string): void {
 }
 
 /**
+ * A new Tabs tab that landed in the room's panes (the plain Start box opens in the focused pane)
+ * moves to the person's own pane, and shows there unless it was opened in the background.
+ */
+export function moveNewTabOutOfRoom(worktreeId: string, tabId: string, select: boolean): void {
+  const state = useAppStore.getState()
+  const panes = useChatRooms.getState().panes[worktreeId]
+  const groupId = findTab(state, worktreeId, tabId)?.groupId
+  if (
+    !panes ||
+    !groupId ||
+    !roomPaneIds(state.layoutByWorktree[worktreeId], panes).includes(groupId)
+  ) {
+    return
+  }
+  moveOutOfRoomPanes(worktreeId, [tabId], () => {
+    settleRoomAfterMoveOut(worktreeId)
+    if (select && findTab(useAppStore.getState(), worktreeId, tabId)?.groupId !== groupId) {
+      useAppStore.getState().activateTab(tabId, { worktreeId })
+    }
+  })
+}
+
+/**
  * After tabs left the room's panes: its side shows its own last tab again. A right side they
  * emptied closes (main closes empty panes), so a room on the left gets its panes back.
  */

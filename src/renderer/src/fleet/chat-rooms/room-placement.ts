@@ -14,6 +14,7 @@ import { moveTabsToGroup } from './chat-room-actions'
 import { chatSideView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { useLooseTrees } from './loose-tree-store'
+import { moveNewTabOutOfRoom } from './room-move'
 import {
   agentTerminalHomes,
   placeNewTab,
@@ -182,6 +183,10 @@ export function placeLandedTab(state: AppState, worktreeId: string, tab: Tab): v
     placeState(state, worktreeId, { landed: { pane: tab.groupId, tab } })
   )
   applyPlacement(worktreeId, tab, placement)
+  // The plain box opens in the focused pane, maybe the room's; a Tabs tab never stays there.
+  if (intent.from === 'start-box' && placement.home === 'tabs' && canHaveChatOwner(tab)) {
+    queueMicrotask(() => moveNewTabOutOfRoom(worktreeId, tab.id, placement.select))
+  }
   if (intent.from === 'start-box' && intent.background) {
     keepStartBoxTabInBackground(worktreeId, intent.background, tab.id)
   }
