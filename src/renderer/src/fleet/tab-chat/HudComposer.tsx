@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { NativeChatDictationButton } from '@/components/native-chat/composer/controls/NativeChatDictationButton'
-import { useBotItemOtherDictation } from '@/components/bots/items/use-bot-item-other-dictation'
+import { useBotItemOtherDictation } from '@/components/bots/items/questions/use-bot-item-other-dictation'
 import { useTabChatSeed } from './tab-chat-seed'
 import type { TabChatKind } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
 import { quickActionsFor } from './hud-quick-actions'

@@ -8,6 +8,7 @@ import { requirePerson } from './agent-memory-person'
 export const AGENT_MEMORY_KNOWLEDGE_METHODS = [
   defineMethod({
     name: 'memory.knowledge',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryKnowledge,

@@ -7,6 +7,7 @@ import { suggestNextSteps } from '../../../../fleet/next-steps/next-steps-run'
 export const FLEET_NEXT_STEPS_METHODS = [
   defineMethod({
     name: 'fleetNextSteps.suggest',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetNextStepsSuggestParams,
     handler: async (request, context) =>

@@ -100,6 +100,7 @@ function autoApplyInBackground(root: string, id: string, context: RpcContext): v
 export const FLEET_CALLS_METHODS = [
   defineMethod({
     name: 'fleetCalls.list',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallsListParams,
     handler: async (params, context) => {
@@ -120,12 +121,14 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.show',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallIdParams,
     handler: async (params) => readCall(callsRoot(), params.id)
   }),
   defineMethod({
     name: 'fleetCalls.import',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallsImportParams,
     handler: async (params, context) => {
@@ -151,6 +154,7 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.update',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallsUpdateParams,
     handler: async (params, context) => {
@@ -166,6 +170,7 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.scan',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async () => {
@@ -177,6 +182,7 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.config',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('settings-write'),
     params: FleetCallsConfigParams,
     handler: async (params, context) => {
@@ -197,6 +203,7 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.extract',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallIdParams,
     handler: async (params, context) => {
@@ -206,12 +213,14 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.items',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallIdParams,
     handler: async (params) => ({ extract: await readCallExtract(callsRoot(), params.id) })
   }),
   defineMethod({
     name: 'fleetCalls.review',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallsReviewParams,
     handler: async (params) => {
@@ -225,6 +234,7 @@ export const FLEET_CALLS_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.apply',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallIdParams,
     handler: async (params, context) =>

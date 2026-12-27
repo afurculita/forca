@@ -10,6 +10,7 @@ import { botTasks, linkBotItemTask, sendToBotHome } from '../../../../fleet/trac
 export const FLEET_TRACKER_BOT_METHODS = [
   defineMethod({
     name: 'fleetTrackers.botTasks',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetBotTasksParams,
     handler: async (params, { runtime }) =>
@@ -17,12 +18,14 @@ export const FLEET_TRACKER_BOT_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.sendToBot',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSendToBotParams,
     handler: async ({ botId, prompt }, { runtime }) => sendToBotHome(runtime, botId, prompt)
   }),
   defineMethod({
     name: 'fleetTrackers.botItemLinkTask',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetBotItemLinkTaskParams,
     handler: async (params, context) => linkBotItemTask(context, params)

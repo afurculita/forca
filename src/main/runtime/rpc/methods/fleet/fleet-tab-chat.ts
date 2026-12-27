@@ -12,6 +12,7 @@ import { guardTerminalSends } from '../../../../fleet/tab-chat/terminal-send-gat
 export const FLEET_TAB_CHAT_METHODS = [
   defineMethod({
     name: 'fleetTabChat.ask',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTabChatAskParams,
     handler: async (request, context) =>
@@ -26,6 +27,7 @@ export const FLEET_TAB_CHAT_METHODS = [
   }),
   defineMethod({
     name: 'fleetTabChat.command',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTabChatCommandParams,
     handler: async (request, context) =>
@@ -40,6 +42,7 @@ export const FLEET_TAB_CHAT_METHODS = [
   }),
   defineMethod({
     name: 'fleetTabChat.guardTerminal',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTabChatGuardTerminalParams,
     handler: async ({ terminal, worktreeId, tabId }) => {

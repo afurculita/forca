@@ -7,6 +7,7 @@ import { readCommandOutputTail } from '../../../../fleet/command-output/command-
 export const FLEET_COMMAND_OUTPUT_METHODS = [
   defineMethod({
     name: 'fleetCommandOutput.tail',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCommandOutputTailParams,
     handler: async (request) => readCommandOutputTail(request)

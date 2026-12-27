@@ -7,6 +7,7 @@ import { nameTabs } from '../../../../fleet/tab-titles/tab-titles-run'
 export const FLEET_TAB_TITLES_METHODS = [
   defineMethod({
     name: 'fleetTabTitles.name',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTabTitlesNameParams,
     handler: async (request, context) =>

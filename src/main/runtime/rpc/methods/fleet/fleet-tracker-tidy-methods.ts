@@ -25,6 +25,7 @@ export const FLEET_TRACKER_TIDY_METHODS = [
   defineMethod({
     // One pass, then the receipts no window has shown yet.
     name: 'fleetTrackers.tidy',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => {
@@ -37,6 +38,7 @@ export const FLEET_TRACKER_TIDY_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.undoTidy',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerUndoTidyParams,
     handler: async ({ id }, context) => noteFleetTasksChanged(await undoTidy(repos(context), id))

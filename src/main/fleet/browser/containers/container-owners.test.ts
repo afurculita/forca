@@ -31,18 +31,19 @@ describe('container owners', () => {
     const store: BrowserProfileSiteStore<string> = {
       configure: vi.fn(),
       get: vi.fn(() => 'allow'),
-      set: vi.fn(),
+      update: vi.fn(),
       list: vi.fn(() => []),
       forget: vi.fn()
     }
     const wrapped = withContainerSiteOwners(store)
     expect(wrapped.get('c1', 'https://a.test')).toBe('allow')
-    wrapped.set('c1', 'https://a.test', 'deny')
+    const deny = () => 'deny'
+    wrapped.update('c1', 'https://a.test', deny)
     wrapped.list('c1')
     wrapped.forget('c1')
     wrapped.get('p2', 'https://a.test')
     expect(store.get).toHaveBeenNthCalledWith(1, 'p1', 'https://a.test')
-    expect(store.set).toHaveBeenCalledWith('p1', 'https://a.test', 'deny')
+    expect(store.update).toHaveBeenCalledWith('p1', 'https://a.test', deny)
     expect(store.list).toHaveBeenCalledWith('p1')
     expect(store.forget).toHaveBeenCalledWith('c1')
     expect(store.get).toHaveBeenNthCalledWith(2, 'p2', 'https://a.test')

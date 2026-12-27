@@ -65,12 +65,14 @@ export const FLEET_TRACKER_METHODS = [
   ...FLEET_TRACKER_BOT_METHODS,
   defineMethod({
     name: 'fleetTrackers.status',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => allTrackerStatuses(repos(context))
   }),
   defineMethod({
     name: 'fleetTrackers.config',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => {
@@ -89,6 +91,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.saveCustom',
+    callers: { phone: 'refused', teammate: 'refused' },
     // A custom tracker runs a command on this host, so only a person may add or change one.
     ...notShared('accounts-admin'),
     params: FleetTrackerCustomConfigParams,
@@ -99,6 +102,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.removeCustom',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('accounts-admin'),
     params: FleetTrackerRemoveCustomParams,
     handler: async (params, context) => {
@@ -109,6 +113,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.setLocalStore',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('settings-write'),
     params: FleetTrackerLocalStoreParams,
     handler: async (params, context) => {
@@ -124,6 +129,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.asanaConnect',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('accounts-admin'),
     params: FleetTrackerAsanaConnectParams,
     handler: async (params, context) => {
@@ -139,6 +145,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.asanaDisconnect',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('accounts-admin'),
     params: null,
     handler: async (_params, context) => {
@@ -149,6 +156,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.sources',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerAdapterParams,
     handler: async (params, context) =>
@@ -156,6 +164,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.search',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerSearchParams,
     handler: async (params, context) =>
@@ -163,6 +172,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.get',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context) =>
@@ -170,6 +180,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.update',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerUpdateParams,
     handler: async ({ ref, patch }, context) => {
@@ -182,6 +193,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.create',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerCreateParams,
     handler: async (params, context) => {
@@ -193,6 +205,7 @@ export const FLEET_TRACKER_METHODS = [
   defineMethod({
     // Archived workspaces leave the renderer's list; this tells an archive from a delete.
     name: 'fleetTrackers.archivedWorkspaces',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerWorkspaceIdsParams,
     handler: async ({ ids }, context) => {
@@ -202,12 +215,14 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.overview',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => fleetOverview(repos(context))
   }),
   defineMethod({
     name: 'fleetTrackers.scope',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerScopeParams,
     handler: async (scope, context) => fleetScope(repos(context), scope)
@@ -215,6 +230,7 @@ export const FLEET_TRACKER_METHODS = [
   defineMethod({
     // The goals a chat worked on, for its recap (fleet/plans/work-tracking.md, phase C).
     name: 'fleetTrackers.chatWork',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerChatWorkParams,
     handler: async ({ chatId }, context) => fleetChatWork(repos(context), chatId)
@@ -222,6 +238,7 @@ export const FLEET_TRACKER_METHODS = [
   defineMethod({
     // A Local task's commits, by their `Task: <KEY>` lines (fleet/plans/work-tracking.md, phase D).
     name: 'fleetTrackers.commits',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context): Promise<TaskCommits> => {
@@ -241,6 +258,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.comments',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context) =>
@@ -251,6 +269,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.summarize',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context) => {
@@ -268,6 +287,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.addComment',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerAddCommentParams,
     handler: async ({ ref, bodyMarkdown, at, actor }, context) => {
@@ -285,6 +305,7 @@ export const FLEET_TRACKER_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.fields',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerSourceParams,
     handler: async (params, context) =>

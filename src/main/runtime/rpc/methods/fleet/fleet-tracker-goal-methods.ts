@@ -17,12 +17,14 @@ const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.li
 export const FLEET_TRACKER_GOAL_METHODS = [
   defineMethod({
     name: 'fleetTrackers.goals',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => fleetGoals(repos(context))
   }),
   defineMethod({
     name: 'fleetTrackers.saveGoal',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerSaveGoalParams,
     // Approving a plan is the person's: the app's buttons call here as the desktop or a phone;
@@ -34,12 +36,14 @@ export const FLEET_TRACKER_GOAL_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.removeGoal',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerGoalIdParams,
     handler: async ({ id }, context) => noteFleetTasksChanged(await removeGoal(repos(context), id))
   }),
   defineMethod({
     name: 'fleetTrackers.addGoalLog',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerAddGoalLogParams,
     handler: async ({ id, bodyMarkdown, at }, context) => {

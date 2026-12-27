@@ -7,6 +7,7 @@ import { summarizeSubagent } from '../../../../fleet/subagent-summary/subagent-s
 export const FLEET_SUBAGENT_SUMMARY_METHODS = [
   defineMethod({
     name: 'fleetSubagentSummary.summarize',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSubagentSummarizeParams,
     handler: async (request, context) =>

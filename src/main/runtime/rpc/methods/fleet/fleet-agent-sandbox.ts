@@ -91,12 +91,14 @@ function assertPerson(context: RpcContext): void {
 export const FLEET_AGENT_SANDBOX_METHODS = [
   defineMethod({
     name: 'agentRules.sandbox',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentSandboxRead,
     handler: async (): Promise<SandboxState> => stateOf(await loadAgentSandboxSettings(true))
   }),
   defineMethod({
     name: 'agentRules.setSandbox',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentSandboxSet,
     handler: async (params, context): Promise<SandboxState> => {
@@ -110,6 +112,7 @@ export const FLEET_AGENT_SANDBOX_METHODS = [
   }),
   defineMethod({
     name: 'agentRules.setNetworkLimit',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentNetworkLimitSet,
     handler: async (params, context): Promise<SandboxState> => {
@@ -124,6 +127,7 @@ export const FLEET_AGENT_SANDBOX_METHODS = [
   }),
   defineMethod({
     name: 'agentRules.sites',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentRulesTarget,
     handler: async (params, context): Promise<{ sites: string[] | null }> => {
@@ -138,6 +142,7 @@ export const FLEET_AGENT_SANDBOX_METHODS = [
   }),
   defineMethod({
     name: 'agentRules.changeSite',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentNetworkSiteChange,
     handler: async (
@@ -162,6 +167,7 @@ export const FLEET_AGENT_SANDBOX_METHODS = [
     // "Allow this site" on a chat's blocked-site line: the chat's project may reach it from now on.
     // New connections pass at once; the agent doesn't restart.
     name: 'agentRules.allowSite',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentNetworkAllowSite,
     handler: async (params, context): Promise<{ ok: true; scope: 'all' | 'project' }> => {
@@ -189,6 +195,7 @@ export const FLEET_AGENT_SANDBOX_METHODS = [
     // The chat's agent stops now and its next turn starts once without the sandbox. Phase 1's
     // deny rules still apply to that turn.
     name: 'agentRules.sandboxPass',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentSandboxPass,
     handler: async (params, context): Promise<{ ok: true }> => {

@@ -15,12 +15,14 @@ import { findChatWorkers } from '../../../../fleet/session-pause/session-pause-w
 export const FLEET_SESSION_PAUSE_METHODS = [
   defineMethod({
     name: 'fleetSessionPause.get',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionPauseIdParams,
     handler: async ({ sessionId }) => ({ pause: readSessionPause(sessionId) })
   }),
   defineMethod({
     name: 'fleetSessionPause.pause',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionPauseParams,
     handler: async ({ sessionId, level }, { runtime }) => ({
@@ -29,6 +31,7 @@ export const FLEET_SESSION_PAUSE_METHODS = [
   }),
   defineMethod({
     name: 'fleetSessionPause.resume',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionPauseIdParams,
     handler: async ({ sessionId }) => ({ resumed: await resumeSession(sessionId) })

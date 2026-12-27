@@ -47,6 +47,7 @@ export async function assertKeptFields(
 export const FLEET_TRACKER_HISTORY_METHODS = [
   defineMethod({
     name: 'fleetTrackers.delete',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerDeleteParams,
     handler: async ({ adapter, sourceId, ids }, context) =>
@@ -59,6 +60,7 @@ export const FLEET_TRACKER_HISTORY_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.import',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerImportParams,
     handler: async ({ adapter, sourceId, items, dryRun, features }, context) => {

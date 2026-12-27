@@ -23,18 +23,21 @@ import { catchUpIntoChat } from '../../../../fleet/session-recap/session-recap-c
 export const FLEET_SESSION_RECAP_METHODS = [
   defineMethod({
     name: 'fleetSessionRecap.get',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionRecapIdParams,
     handler: async ({ sessionId }) => readSessionRecap(sessionId)
   }),
   defineMethod({
     name: 'fleetSessionRecap.saveFacts',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionRecapFactsParams,
     handler: async ({ sessionId, facts }) => saveSessionRecapFacts(sessionId, facts)
   }),
   defineMethod({
     name: 'fleetSessionRecap.summarize',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionRecapSummarizeParams,
     handler: async (input, context) =>
@@ -46,6 +49,7 @@ export const FLEET_SESSION_RECAP_METHODS = [
   }),
   defineMethod({
     name: 'fleetSessionRecap.catchUp',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSessionRecapCatchUpParams,
     handler: async (input, context) =>
@@ -61,12 +65,14 @@ export const FLEET_SESSION_RECAP_METHODS = [
   }),
   defineMethod({
     name: 'fleetSessionRecap.config',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async () => readSessionRecapConfig()
   }),
   defineMethod({
     name: 'fleetSessionRecap.setConfig',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('settings-write'),
     params: FleetSessionRecapConfigParams,
     handler: async (config) => saveSessionRecapConfig(config)

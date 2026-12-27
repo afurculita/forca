@@ -16,6 +16,7 @@ import { simplifyReading } from '../../../../fleet/reading/reading-simpler'
 export const FLEET_READING_METHODS = [
   defineMethod({
     name: 'fleetReading.plan',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetReadingPlanParams,
     handler: async (request, context) =>
@@ -30,6 +31,7 @@ export const FLEET_READING_METHODS = [
   }),
   defineMethod({
     name: 'fleetReading.simpler',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetReadingSimplerParams,
     handler: async (request, context) =>
@@ -44,6 +46,7 @@ export const FLEET_READING_METHODS = [
   }),
   defineMethod({
     name: 'fleetReading.quiz',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetReadingQuizParams,
     handler: async (request, context) =>
@@ -58,6 +61,7 @@ export const FLEET_READING_METHODS = [
   }),
   defineMethod({
     name: 'fleetReading.checkClaim',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetReadingClaimParams,
     handler: async (request, context) =>

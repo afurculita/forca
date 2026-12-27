@@ -9,6 +9,7 @@ import { setLocalPrefix } from '../../../../fleet/trackers/local/local-task-keys
 export const FLEET_TRACKER_KEY_METHODS = [
   defineMethod({
     name: 'fleetTrackers.setLocalPrefix',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('settings-write'),
     params: FleetTrackerLocalPrefixParams,
     handler: async (params, context) => {

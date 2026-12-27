@@ -23,12 +23,14 @@ const ACTIVITY_DAYS = 14
 export const FLEET_TRACKER_TAB_METHODS = [
   defineMethod({
     name: 'fleetTrackers.roadmap',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTasksProjectParams,
     handler: async ({ projectId }, context) => fleetRoadmap(repos(context), projectId)
   }),
   defineMethod({
     name: 'fleetTrackers.setGoalHorizon',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTasksSetHorizonParams,
     handler: async ({ id, horizon, order }, context) =>
@@ -42,18 +44,21 @@ export const FLEET_TRACKER_TAB_METHODS = [
   }),
   defineMethod({
     name: 'fleetTrackers.chatFacts',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTasksChatFactsParams,
     handler: async ({ sessionIds }, context) => chatFacts(context.runtime, sessionIds)
   }),
   defineMethod({
     name: 'fleetTrackers.decisions',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTasksProjectParams,
     handler: async ({ projectId }, context) => memoryDecisions(repos(context), projectId)
   }),
   defineMethod({
     name: 'fleetTrackers.activity',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTasksActivityParams,
     handler: async ({ projectId, since, until, offsetMinutes }, context) =>

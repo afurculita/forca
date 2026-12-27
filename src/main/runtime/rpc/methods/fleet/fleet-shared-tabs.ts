@@ -6,6 +6,7 @@ import { setReadOnlySharedTerminals } from '../../../../fleet/shared-tabs/read-o
 export const FLEET_SHARED_TABS_METHODS = [
   defineMethod({
     name: 'fleetSharedTabs.setReadOnlyTerminals',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetSharedTabsReadOnlyParams,
     handler: async ({ worktreeId, ptyIds }) => {

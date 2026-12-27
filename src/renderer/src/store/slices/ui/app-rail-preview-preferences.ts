@@ -71,7 +71,11 @@ export function mergeAppRailSettings(
     'showArtifactsButton',
     'showSkillsButton',
     'showPluginsButton',
-    'showMobileButton'
+    'showMobileButton',
+    // Forca fork: our rail pages' switches.
+    'showMemoryButton',
+    'showCallsButton',
+    'showFocusButton'
   ] as const) {
     if (before[key] !== settings[key]) {
       continue

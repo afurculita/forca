@@ -33,6 +33,10 @@ type AppRailPreferences = Partial<
     | 'showSkillsButton'
     | 'showPluginsButton'
     | 'showMobileButton'
+    // Forca fork: our rail pages' switches.
+    | 'showMemoryButton'
+    | 'showCallsButton'
+    | 'showFocusButton'
   >
 >
 

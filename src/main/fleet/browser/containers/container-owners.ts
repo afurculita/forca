@@ -36,7 +36,8 @@ export function withContainerSiteOwners<Entry>(
   return {
     ...store,
     get: (profileId, site) => store.get(forcaContainerOwnerId(profileId), site),
-    set: (profileId, site, entry) => store.set(forcaContainerOwnerId(profileId), site, entry),
+    update: (profileId, site, change) =>
+      store.update(forcaContainerOwnerId(profileId), site, change),
     list: (profileId) => store.list(forcaContainerOwnerId(profileId))
   }
 }

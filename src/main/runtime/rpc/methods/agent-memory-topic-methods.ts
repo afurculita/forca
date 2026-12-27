@@ -24,6 +24,7 @@ import { requirePerson } from './agent-memory-person'
 export const AGENT_MEMORY_TOPIC_METHODS = [
   defineMethod({
     name: 'memory.overview',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryOverview,
@@ -63,6 +64,7 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
   ...AGENT_MEMORY_IMPORT_FILES_METHODS,
   defineMethod({
     name: 'memory.private',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryPrivate,
@@ -78,6 +80,7 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
   }),
   defineMethod({
     name: 'memory.topics',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryTopics,

@@ -153,6 +153,7 @@ async function noted(
 export const AGENT_MEMORY_METHODS = [
   defineMethod({
     name: 'memory.show',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryShow,
@@ -168,6 +169,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.add',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryAdd,
@@ -185,6 +187,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.forget',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryForget,
@@ -199,6 +202,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.replace',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryReplace,
@@ -227,6 +231,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.search',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemorySearch,
@@ -242,6 +247,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.inbox',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: null,
@@ -249,6 +255,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.inboxResolve',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryInboxResolve,
@@ -267,6 +274,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.import',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryImport,
@@ -282,6 +290,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.history',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryHistory,
@@ -289,6 +298,7 @@ export const AGENT_MEMORY_METHODS = [
   }),
   defineMethod({
     name: 'memory.undo',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryUndo,

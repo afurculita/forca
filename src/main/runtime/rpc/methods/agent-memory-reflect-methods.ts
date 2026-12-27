@@ -10,6 +10,7 @@ import { defineMethod, InvalidArgumentError } from '../core'
 export const AGENT_MEMORY_REFLECT_METHODS = [
   defineMethod({
     name: 'memory.reflect',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: null,

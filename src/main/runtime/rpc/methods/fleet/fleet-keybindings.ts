@@ -5,6 +5,7 @@ import { defineMethod, notShared } from '../../core'
 export const FLEET_KEYBINDING_METHODS = [
   defineMethod({
     name: 'fleetKeybindings.reload',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('settings-write'),
     params: null,
     handler: () => reloadFleetKeybindingsOnHost()

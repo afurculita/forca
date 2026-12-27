@@ -12,6 +12,7 @@ import { callPrep, upcomingCallPrep } from '../../../../fleet/calls/call-prep'
 export const FLEET_CALLS_FIND_METHODS = [
   defineMethod({
     name: 'fleetCalls.search',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallsSearchParams,
     handler: async (params) => ({
@@ -23,12 +24,14 @@ export const FLEET_CALLS_FIND_METHODS = [
   }),
   defineMethod({
     name: 'fleetCalls.prep',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetCallsPrepParams,
     handler: async (params) => ({ prep: await callPrep(callsRoot(), params.owner) })
   }),
   defineMethod({
     name: 'fleetCalls.upcoming',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
     handler: async (_params, context) => upcomingCallPrep(callsRoot(), context.runtime.listRepos())

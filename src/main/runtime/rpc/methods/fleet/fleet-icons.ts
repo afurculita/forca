@@ -7,6 +7,7 @@ import { pickIconWithAi } from '../../../../fleet/spaces-icons/icon-ai-pick-run'
 export const FLEET_ICONS_METHODS = [
   defineMethod({
     name: 'fleetIcons.aiPick',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetIconsAiPickParams,
     handler: async (request, context) =>

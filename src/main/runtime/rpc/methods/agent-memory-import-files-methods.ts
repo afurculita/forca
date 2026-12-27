@@ -15,6 +15,7 @@ import { requirePerson } from './agent-memory-person'
 export const AGENT_MEMORY_IMPORT_FILES_METHODS = [
   defineMethod({
     name: 'memory.importFiles',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryImportFiles,

@@ -12,6 +12,7 @@ import { openForcaUrlOnHost } from '../../../../fleet/forca-url/forca-url-port'
 export const FLEET_LINK_ROUTING_METHODS = [
   defineMethod({
     name: 'fleetLinkRouting.ask',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetLinkRoutingAskParams,
     handler: async (request, context) =>
@@ -26,6 +27,7 @@ export const FLEET_LINK_ROUTING_METHODS = [
   }),
   defineMethod({
     name: 'fleetLinkRouting.goTo',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetLinkRoutingGoToParams,
     handler: (request) => openForcaUrlOnHost(request.url)

@@ -12,6 +12,7 @@ import { requirePerson } from './agent-memory-person'
 export const AGENT_MEMORY_SYNC_METHODS = [
   defineMethod({
     name: 'memory.sync',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemorySync,

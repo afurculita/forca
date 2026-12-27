@@ -10,6 +10,7 @@ const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.li
 export const FLEET_TRACKER_CHECK_METHODS = [
   defineMethod({
     name: 'fleetTrackers.checkResult',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetTrackerCheckResultParams,
     handler: async ({ ref, outcome, note, actor }, context) => {

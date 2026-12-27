@@ -39,7 +39,7 @@ function runState(
   if (summary?.status === 'working') {
     return 'working'
   }
-  return host.agentRunning(sessionId) ? 'idle' : 'stopped'
+  return host.reads.agentRunning(sessionId) ? 'idle' : 'stopped'
 }
 
 function waitingFor(summary: AgentSessionStatusSummary | undefined): string | null {

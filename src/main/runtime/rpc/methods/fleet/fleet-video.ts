@@ -37,6 +37,7 @@ function modelHost(context: RpcContext): TabChatHost {
 export const FLEET_VIDEO_METHODS = [
   defineMethod({
     name: 'fleetVideo.summarize',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoSummarizeParams,
     handler: async (request, context) =>
@@ -51,6 +52,7 @@ export const FLEET_VIDEO_METHODS = [
   }),
   defineMethod({
     name: 'fleetVideo.findMoments',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoFindMomentsParams,
     handler: async (request, context) =>
@@ -65,12 +67,14 @@ export const FLEET_VIDEO_METHODS = [
   }),
   defineMethod({
     name: 'fleetVideo.segments',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoSegmentsParams,
     handler: async (request, context) => lookupVideoSegments(request.videoId, context.signal)
   }),
   defineMethod({
     name: 'fleetVideo.translate',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoTranslateParams,
     handler: async (request, context) =>
@@ -78,6 +82,7 @@ export const FLEET_VIDEO_METHODS = [
   }),
   defineMethod({
     name: 'fleetVideo.comments',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoCommentsParams,
     handler: async (request, context) =>
@@ -85,12 +90,14 @@ export const FLEET_VIDEO_METHODS = [
   }),
   defineMethod({
     name: 'fleetVideo.readHidden',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoReadHiddenParams,
     handler: async (request) => readVideoHiddenOnHost(request.partition, request.videoId)
   }),
   defineMethod({
     name: 'fleetVideo.playlist',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoPlaylistParams,
     handler: async (request, context) =>
@@ -98,12 +105,14 @@ export const FLEET_VIDEO_METHODS = [
   }),
   defineMethod({
     name: 'fleetVideo.notesRead',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoNotesReadParams,
     handler: async (request) => ({ notes: await readVideoNotes(request.videoId) })
   }),
   defineMethod({
     name: 'fleetVideo.notesWrite',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetVideoNotesWriteParams,
     handler: async (request) => ({ ok: await writeVideoNotes(request.videoId, request.notes) })

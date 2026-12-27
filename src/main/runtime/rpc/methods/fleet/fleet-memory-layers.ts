@@ -45,6 +45,7 @@ async function layerOf(id: string | undefined): Promise<MemoryLayerConnection> {
 export const FLEET_MEMORY_LAYER_METHODS = [
   defineMethod({
     name: 'memory.layers',
+    callers: { phone: 'refused', teammate: 'refused' },
     permission: 'workspace',
     share: 'not-shared',
     params: MemoryLayers,

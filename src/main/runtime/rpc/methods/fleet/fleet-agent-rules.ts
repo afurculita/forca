@@ -58,6 +58,7 @@ function assertPerson(context: RpcContext): void {
 export const FLEET_AGENT_RULES_METHODS = [
   defineMethod({
     name: 'agentRules.read',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentRulesTarget,
     handler: async (params, context): Promise<{ rules: AgentRuleLists | null }> => {
@@ -67,6 +68,7 @@ export const FLEET_AGENT_RULES_METHODS = [
   }),
   defineMethod({
     name: 'agentRules.change',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentRulesChange,
     handler: async (params, context): Promise<AgentRuleChangeResult> => {
@@ -88,6 +90,7 @@ export const FLEET_AGENT_RULES_METHODS = [
   }),
   defineMethod({
     name: 'agentRules.importClaude',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: AgentRulesTarget,
     handler: async (

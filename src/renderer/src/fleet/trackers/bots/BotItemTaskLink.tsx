@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { BotItemChipButton } from '@/components/bots/items/BotItemChipButton'
+import { BotItemChipButton } from '@/components/bots/items/links/BotItemChipButton'
 import { ActivityRowButton } from '@/components/bots/work/ActivityRowButton'
 import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import { useTranslate } from '@/i18n/use-translate'

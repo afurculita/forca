@@ -43,6 +43,7 @@ async function resolvePath(
 
 export const CLAUDE_PERMISSION_RULES_READ_METHOD = defineMethod({
   name: 'claudePermissionRules.read',
+  callers: { phone: 'refused', teammate: 'refused' },
   ...notShared('workspace'),
   params: ClaudePermissionRulesTarget,
   handler: async (params, context): Promise<ClaudePermissionRulesRead> => {
@@ -56,6 +57,7 @@ export const CLAUDE_PERMISSION_RULES_READ_METHOD = defineMethod({
 
 export const CLAUDE_PERMISSION_RULES_CHANGE_METHOD = defineMethod({
   name: 'claudePermissionRules.change',
+  callers: { phone: 'refused', teammate: 'refused' },
   ...notShared('workspace'),
   params: ClaudePermissionRulesChange,
   handler: async (params, context): Promise<ClaudePermissionChangeResult> => {

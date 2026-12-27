@@ -44,12 +44,14 @@ async function onRepo<T>(
 export const FLEET_GITHUB_METHODS = [
   defineMethod({
     name: 'fleetGitHub.runStatus',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetGitHubRepoParams,
     handler: async (params, { runtime }) => onRepo(runtime, params, getRunStatus)
   }),
   defineMethod({
     name: 'fleetGitHub.repoSection',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetGitHubSectionParams,
     handler: async (params, { runtime }) =>
@@ -57,6 +59,7 @@ export const FLEET_GITHUB_METHODS = [
   }),
   defineMethod({
     name: 'fleetGitHub.cancelRun',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetGitHubRunParams,
     handler: async (params, { runtime }) =>
@@ -66,6 +69,7 @@ export const FLEET_GITHUB_METHODS = [
   }),
   defineMethod({
     name: 'fleetGitHub.rerunRun',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetGitHubRerunParams,
     handler: async (params, { runtime }) =>
@@ -75,6 +79,7 @@ export const FLEET_GITHUB_METHODS = [
   }),
   defineMethod({
     name: 'fleetGitHub.runFailureContext',
+    callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: FleetGitHubFailureParams,
     handler: async (params, { runtime }) =>
