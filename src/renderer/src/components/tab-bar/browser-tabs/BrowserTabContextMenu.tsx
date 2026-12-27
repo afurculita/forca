@@ -15,6 +15,7 @@ import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
 import { ContainerMenuItems } from '@/fleet/browser/containers/ContainerMenuItems'
 import { KeepLoadedMenuItem } from '@/fleet/browser/keep-loaded/KeepLoadedMenuItem'
 import { isTasksTabAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
+import { TasksTabStripMenu } from '@/fleet/trackers/tasks-tab/TasksTabStripMenu'
 
 // Rendered inside the menu content so its store subscription lasts only while the menu is open.
 function CopyBrowserTabIdItem({
@@ -73,6 +74,10 @@ export function BrowserTabContextMenu({
   onOpenExternally: (url: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  // Forca fork (FOR-571): the fixed Tasks tab gets its own short menu.
+  if (isTasksTabAddress(tab.url)) {
+    return <TasksTabStripMenu tabCount={tabCount} onCloseOthers={onCloseOthers} />
+  }
   return (
     <ContextMenuContent
       animation="none"
@@ -110,13 +115,10 @@ export function BrowserTabContextMenu({
       {/* Forca fork: never paused or freed while out of sight. */}
       <KeepLoadedMenuItem browserTabId={tab.id} />
       <ContextMenuSeparator />
-      {/* Forca fork (FOR-554): the fixed Tasks tab cannot be closed. */}
-      {isTasksTabAddress(tab.url) ? null : (
-        <ContextMenuItem onSelect={onClose}>
-          <X className="size-3.5" />
-          {t('auto.components.tab.bar.BrowserTab.1611a1324b', 'Close')}
-        </ContextMenuItem>
-      )}
+      <ContextMenuItem onSelect={onClose}>
+        <X className="size-3.5" />
+        {t('auto.components.tab.bar.BrowserTab.1611a1324b', 'Close')}
+      </ContextMenuItem>
       <ContextMenuItem onSelect={onCloseOthers} disabled={tabCount <= 1}>
         <CopyX className="size-3.5" />
         {t('components.tab.bar.BrowserTab.closeOthers', 'Close others')}

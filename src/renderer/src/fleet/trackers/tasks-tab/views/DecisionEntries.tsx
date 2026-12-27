@@ -19,7 +19,8 @@ const DECIDE_PREFIX = /^\s*(?:decide|decision)\s*:\s*/i
 
 /** The question without a "Decide:" word: the ◆ already says it is one. */
 export function questionOf(task: Pick<FleetTaskSummary, 'title'>): string {
-  return task.title.replace(DECIDE_PREFIX, '') || task.title
+  const rest = task.title.replace(DECIDE_PREFIX, '')
+  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : task.title
 }
 
 /** The answer as picked: the option's text, or what was written. */
