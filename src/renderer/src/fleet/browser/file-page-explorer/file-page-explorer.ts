@@ -4,7 +4,16 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { getRelativePathInsideRoot } from '@/lib/path'
 import { browserFileUrlToAbsolutePath } from '@/components/browser-pane/describe-page/browser-artifact-upload'
-import { canOpenBrowserFileInWorkspaceEditor } from '@/components/browser-pane/navigate/browser-file-editor-open'
+import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
+import { getRuntimeTargetForWorktreeOwner } from '@/lib/files/access/file-owner-runtime-target'
+
+// Same check as browser-file-editor-open's; importing that file pulls the file opener into the boot load.
+function canOpenBrowserFileInWorkspaceEditor(state: AppState, worktreeId: string): boolean {
+  return (
+    getConnectionIdFromState(state, worktreeId) === null &&
+    getRuntimeTargetForWorktreeOwner(state, worktreeId)?.kind === 'local'
+  )
+}
 
 /** The disk path of a file:// page when the workspace's Explorer can show it, else null. */
 export function filePageInExplorer(

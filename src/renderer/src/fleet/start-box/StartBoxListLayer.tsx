@@ -4,7 +4,7 @@
 // draws its search field and results into the slot here; the line under them says where a pick
 // lands. ⌘J in the command box draws the same card wide over the main pane (command-box.md, step
 // 5): only its place changes, so nothing remounts and the text, pills and focus stay.
-import React, { useCallback, useLayoutEffect, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GitBranch, Maximize2, Minimize2, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -20,8 +20,16 @@ import { START_BOX_LIST_ATTR } from './start-box-keys'
 import { setStartBoxInChild, useStartBoxChild } from './start-box-child'
 import { CommandBoxSigilLine } from '../command-box/CommandBoxSigilLine'
 import { useCommandBoxEntry } from '../command-box/command-box-entry-row'
-import { CommandBoxComposer } from '../command-box/CommandBoxComposer'
 import { widePlace, type Rect } from '../command-box/command-box-wide-place'
+
+// Why: the chat composer pulls the skill catalog; keep it off the boot graph but load it right after.
+const loadComposer = () => import('../command-box/CommandBoxComposer')
+const CommandBoxComposer = lazy(() =>
+  loadComposer().then((m) => ({ default: m.CommandBoxComposer }))
+)
+if (typeof window !== 'undefined') {
+  window.setTimeout(() => void loadComposer(), 0)
+}
 
 /**
  * Both on the window: in the sidebar, on the box; wide, centred over the main pane. The card is drawn
@@ -136,7 +144,11 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
           </button>
         </div>
       ) : null}
-      {commandBox ? <CommandBoxComposer /> : null}
+      {commandBox ? (
+        <Suspense fallback={null}>
+          <CommandBoxComposer />
+        </Suspense>
+      ) : null}
       <div
         ref={slotRef}
         className={cn(
