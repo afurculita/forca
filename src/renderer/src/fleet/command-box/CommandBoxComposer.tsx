@@ -379,8 +379,9 @@ export function CommandBoxComposer(): React.JSX.Element {
       ref={wrapperRef}
       data-testid="command-box-composer"
       // Its @ and / menus open below it: there's no room above the top of the sidebar.
+      // min-w-24: the always-there image row is full width, so the text must wrap below it, not shrink to 0.
       data-composer-menus-below=""
-      className="shrink-0 px-1.5 pt-1.5 [&_.native-chat-composer]:max-w-none"
+      className="shrink-0 px-1.5 pt-1.5 [&_.native-chat-composer]:max-w-none [&_.group\/suggestion]:min-w-24"
       onKeyDownCapture={onKeyDownCapture}
     >
       {/* A file dropped on the box attaches to its message, as in a chat (the input alone has no drop target). */}

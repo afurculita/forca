@@ -591,8 +591,8 @@ test('command box: a file dropped on the box attaches to its message', async ({ 
   const cdp = await orcaPage.context().newCDPSession(orcaPage)
   await cdp.send('Input.dispatchDragEvent', { type: 'dragEnter', ...at, data })
   await cdp.send('Input.dispatchDragEvent', { type: 'dragOver', ...at, data })
-  // The box shows the chat's "Drop to attach" overlay while the file is over it.
-  await expect(composer.locator('[data-native-chat-drop-overlay="true"]')).toBeVisible(T)
+  // The box outlines itself while the file is over it.
+  await expect(composer.locator('.outline-theme-accent')).toBeVisible(T)
   if (process.env.COMMAND_BOX_DROP_SHOT) {
     await orcaPage.screenshot({ path: process.env.COMMAND_BOX_DROP_SHOT })
   }
