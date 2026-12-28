@@ -2,6 +2,9 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-28 Lesson: Toasts: the shared toast component (components/ui/sonner.tsx) is upstream; the Clear all button lives in fleet/toasts/use-toast-clear-all.tsx with 4 hook lines and a SEAMS.md row. Burst events should group into one toast. · from: nightly review
+- 2026-12-28 Lesson: In Forca Live, grep skips bundled build files as binary and returns nothing; use 'grep -a' on build output. · from: nightly review
+- 2026-12-27 Lesson: if a Forca e2e run suddenly fails every test with 'worker process exited unexpectedly (SIGABRT)', Homebrew upgraded node or simdjson mid-run (dyld: libsimdjson not loaded). Rerun the failed tests with SKIP_BUILD=1 and --last-failed. · from: Claude Chat "Forca daily upstream sync"
 - 2026-12-27 Lesson: The Tasks page tab and the other forca:// pages need a full-size column box around them when they open inside a tab. Without it the page measures 0 px wide and shows blank. · from: nightly review
 - 2026-12-27 Lesson: To test the app UI without touching Alex's real window, run the test in a separate worktree with made-up data. Put worktrees outside /tmp, remove them afterwards and close any tabs the test opened. · from: nightly review
 - 2026-12-27 Lesson: New Forca fleet code goes in fleet files with one hook line in upstream files, plus a row in fleet/SEAMS.md. Upstream moves files often, so check SEAMS.md after each sync. · from: nightly review
