@@ -27,6 +27,7 @@ export function runSidebarCommand(
   worktreeId: string,
   groupId: string | null
 ): string | null {
+  const tabIdsBefore = terminalTabIds(worktreeId)
   const launched = runQuickCommandInNewTab({
     command: entry.command,
     worktreeId,
@@ -37,14 +38,23 @@ export function runSidebarCommand(
   if (!launched || isTerminalAgentQuickCommand(entry.command)) {
     return null
   }
+  // Upstream returns only whether a tab opened, so the new tab is the one that was not there before.
+  const tabId = terminalTabIds(worktreeId).find((id) => !tabIdsBefore.includes(id))
+  if (!tabId) {
+    return null
+  }
   useCommandRuns.getState().start({
-    tabId: launched.tabId,
+    tabId,
     worktreeId,
     commandKey: entry.key,
     label: entry.command.label,
     command: flattenTerminalQuickCommand(entry.command).command
   })
-  return launched.tabId
+  return tabId
+}
+
+function terminalTabIds(worktreeId: string): string[] {
+  return (useAppStore.getState().tabsByWorktree[worktreeId] ?? []).map((tab) => tab.id)
 }
 
 /**

@@ -205,7 +205,7 @@ export const BROWSER_TAB_HANDLERS: Record<string, CommandHandler> = {
       json,
       (v) =>
         `Created tab ${v.browserPageId}. ${formatWorktreeActivate(
-          { worktreeId: activation.result.worktreeId, hostWindow: v.hostWindow },
+          { ...activation.result, hostWindow: v.hostWindow },
           client.isRemote,
           client.environmentSelector
         )}`
