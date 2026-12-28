@@ -2,6 +2,7 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-28 Fact: Coolify REST API answers at http://fleet-orca:8000 over Tailscale (/api/v1, Coolify 4.7.13 fork with scoped tokens). The Forca Coolify plugin (fleet/plugins/coolify) uses token 'Forca Coolify plugin' (read + deploy) kept in the plugin's encrypted store, because the agents' 1Password service account can only read the AI Agents vault. · from: Claude Chat "Coolify Plugin Integration"
 - 2026-12-28 Lesson: Toasts: the shared toast component (components/ui/sonner.tsx) is upstream; the Clear all button lives in fleet/toasts/use-toast-clear-all.tsx with 4 hook lines and a SEAMS.md row. Burst events should group into one toast. · from: nightly review
 - 2026-12-28 Lesson: In Forca Live, grep skips bundled build files as binary and returns nothing; use 'grep -a' on build output. · from: nightly review
 - 2026-12-27 Lesson: if a Forca e2e run suddenly fails every test with 'worker process exited unexpectedly (SIGABRT)', Homebrew upgraded node or simdjson mid-run (dyld: libsimdjson not loaded). Rerun the failed tests with SKIP_BUILD=1 and --last-failed. · from: Claude Chat "Forca daily upstream sync"
