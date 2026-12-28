@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Coolify panel – mockup</title>
+<style>
+:root{--bg:#0a0a0a;--fg:#f0f0f0;--card:#171717;--muted:#262626;--mfg:#acacac;--border:#2a2a2a;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--run:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;display:flex;gap:32px;padding:32px;align-items:flex-start}
+.panel{width:340px;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);font-weight:600}
+.head small{color:var(--mfg);font-weight:400}
+.sec{padding:10px 12px;border-bottom:1px solid var(--border)}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mfg);margin-bottom:6px}
+.app{display:flex;align-items:center;gap:8px}.app b{font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}.ok{background:var(--ok)}.bad{background:var(--bad)}.run{background:var(--run);animation:p 1.2s infinite}.off{background:#555}
+@keyframes p{50%{opacity:.35}}
+.dom{color:var(--mfg);font-size:12px;margin:2px 0 8px 16px}
+.btns{display:flex;gap:6px;margin-left:16px}
+button{background:var(--muted);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
+button.pri{background:var(--fg);color:#171717;border-color:var(--fg)}
+.dep{display:flex;gap:8px;font-size:12px;padding:3px 0 3px 16px;color:var(--mfg)}.dep code{color:var(--fg)}.dep .r{margin-left:auto}
+.f{color:var(--bad)}.g{color:var(--ok)}
+input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--fg);font:inherit}
+.proj{padding:6px 0 2px;font-weight:600}.proj span{color:var(--mfg);font-weight:400}
+.row{display:flex;align-items:center;gap:8px;padding:4px 0 4px 14px;border-radius:5px}.row:hover{background:var(--muted)}
+.row .k{color:var(--mfg);font-size:11px;margin-left:auto}
+.side{max-width:360px;color:var(--mfg)}.side h2{color:var(--fg);font-size:15px;margin:0 0 8px}
+.status{display:inline-flex;gap:14px;margin-top:10px;background:#111;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:12px}
+.status .w{color:var(--warn)}
+.toast{margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:320px}
+.toast b{color:var(--fg)}
+</style></head><body>
+<div class="panel">
+  <div class="head">Coolify <small>3 projects · 1 unhealthy</small></div>
+  <div class="sec">
+    <div class="lbl">This workspace · acme/shop-api @ main</div>
+    <div class="app"><span class="dot run"></span><b>shop-api</b><span style="color:var(--mfg);margin-left:auto;font-size:12px">deploying…</span></div>
+    <div class="dom">api.example.com</div>
+    <div class="btns"><button class="pri">Deploy</button><button>Restart</button><button>Logs</button><button>Open ↗</button></div>
+    <div class="lbl" style="margin-top:10px">Last deployments</div>
+    <div class="dep"><span class="dot run" style="margin-top:4px"></span><code>a1b2c3d</code> fix checkout totals<span class="r">now</span></div>
+    <div class="dep"><span class="g">✓</span><code>9f8e7d6</code> add coupons<span class="r">2 h</span></div>
+    <div class="dep"><span class="f">✕</span><code>5c4b3a2</code> bump node<span class="r">yesterday</span></div>
+    <div class="dep" style="padding-left:30px"><button>Ask an agent why</button></div>
+  </div>
+  <div class="sec">
+    <input placeholder="Filter by name or domain">
+    <div class="proj">Shop <span>· production</span></div>
+    <div class="row"><span class="dot run"></span>shop-api<span class="k">app</span></div>
+    <div class="row"><span class="dot ok"></span>shop-web<span class="k">app</span></div>
+    <div class="row"><span class="dot ok"></span>shop-db<span class="k">postgres</span></div>
+    <div class="proj">Internal tools <span>· production</span></div>
+    <div class="row"><span class="dot bad"></span>status-page<span class="k">app · exited</span></div>
+    <div class="row"><span class="dot ok"></span>uptime<span class="k">service</span></div>
+    <div class="proj">Sandbox <span>· 4 resources, folded</span></div>
+  </div>
+</div>
+<div class="side">
+  <h2>Other places it shows</h2>
+  Status bar, bottom of the window:
+  <div class="status"><span>main</span><span class="w">● Coolify · 1 unhealthy</span></div>
+  <div class="status"><span>main</span><span>◌ Coolify · deploying shop-api</span></div>
+  <div class="toast"><b>shop-api deploy failed</b><br>Commit 5c4b3a2 · 1 min 40 s<br><div style="margin-top:8px;display:flex;gap:6px"><button>Ask an agent why</button><button>Open panel</button></div></div>
+  <p style="margin-top:18px">Command palette: <b style="color:var(--fg)">Coolify: Deploy this workspace's app</b>, <b style="color:var(--fg)">Coolify: Deploy…</b>, <b style="color:var(--fg)">Coolify: Open panel</b>.</p>
+  <p>Made-up names; not real data.</p>
+</div>
+</body></html>

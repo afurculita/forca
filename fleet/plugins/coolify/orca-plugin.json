@@ -1,0 +1,93 @@
+{
+  "manifestVersion": 2,
+  "id": "coolify",
+  "name": "Coolify",
+  "version": "0.1.0",
+  "description": "See and run your Coolify apps: a panel of apps, this workspace's app, deploy alerts and deploy commands.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "coolify",
+        "title": "Coolify",
+        "icon": "rocket",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "coolify.deployWorkspace",
+        "title": "Coolify: Deploy this workspace's app",
+        "when": "workspace"
+      },
+      {
+        "id": "coolify.askLastFailed",
+        "title": "Coolify: Ask an agent why the last deploy failed",
+        "when": "workspace"
+      },
+      { "id": "coolify.refresh", "title": "Coolify: Refresh" },
+      {
+        "id": "coolify.showSidebar",
+        "title": "Coolify: Show the right sidebar",
+        "action": "sidebar.right.toggle"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "coolify",
+        "text": "Coolify",
+        "icon": "rocket",
+        "tooltip": "Coolify",
+        "command": "coolify.showSidebar"
+      }
+    ],
+    "events": [{ "on": "workspace.changed" }],
+    "settings": [
+      {
+        "key": "url",
+        "title": "Coolify address",
+        "description": "Used when the 1Password item has no url field.",
+        "type": "string",
+        "default": "http://fleet-orca:8000"
+      },
+      {
+        "key": "onePasswordItem",
+        "title": "1Password item",
+        "description": "op:// reference of the item holding the token (field credential) and address (field url).",
+        "type": "string",
+        "default": "op://AI Agents/Coolify API token"
+      },
+      {
+        "key": "agent",
+        "title": "Agent for \"Ask an agent why\"",
+        "type": "string",
+        "default": "claude",
+        "enum": ["claude", "codex", "gemini"],
+        "enumLabels": ["Claude", "Codex", "Gemini"]
+      },
+      {
+        "key": "pollSeconds",
+        "title": "Check every (seconds)",
+        "description": "How often to check Coolify when nothing is deploying. While a deploy runs it checks every 10 seconds.",
+        "type": "integer",
+        "default": 120,
+        "minimum": 30,
+        "maximum": 3600
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "storage:own" },
+    { "kind": "secrets:own" },
+    { "kind": "settings:own" },
+    { "kind": "workspace:read" },
+    { "kind": "notifications:show" },
+    { "kind": "agent:launch" }
+  ]
+}
