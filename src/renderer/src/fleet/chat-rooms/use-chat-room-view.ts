@@ -109,6 +109,33 @@ export function useChatSideTabIds(
 }
 
 /**
+ * How many tabs the chat on the left shows across every part of its right side. Not just the right
+ * pane: a room whose only tab sits in a second part must not fold its side.
+ */
+function useChatSideShownCount(worktreeId: string, view: ChatSideView | null): number {
+  const parts = useRoomRightPanes(worktreeId, view)
+  const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
+  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
+  return useAppStoreFields(['groupsByWorktree'], (state) => {
+    if (!view) {
+      return 0
+    }
+    const groups = state.groupsByWorktree[worktreeId] ?? []
+    return parts.reduce(
+      (count, id) =>
+        count +
+        chatSideTabIds({
+          order: groups.find((group) => group.id === id)?.tabOrder ?? [],
+          links,
+          shared,
+          chat: view.chat
+        }).length,
+      0
+    )
+  })
+}
+
+/**
  * Strip seam: each right-side room pane's strip shows only the tabs of the chat on the left, room or
  * plain chat, plus shared tabs (each with a small ⧉ mark, room-tabs.css). Other chats' tabs, and
  * pages no chat owns, stay in the pane (so pages keep their webviews) but are left out.
@@ -162,7 +189,7 @@ export function useChatRoomStripFiles<T extends { tabId?: string; id: string }>(
  */
 export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
-  const shownCount = useChatSideTabIds(worktreeId, view).length
+  const shownCount = useChatSideShownCount(worktreeId, view)
   const boxAimsHere = useStartBox((state) => !!view && state.groupId === view.right)
   // A page room's parent keeps its side open (use-room-root.ts).
   const rootSide = useRoomRootSide(worktreeId, view?.room ? view : null)
