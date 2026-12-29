@@ -13,7 +13,7 @@ export const FLEET_TAB_TITLES_METHODS = [
     handler: async (request, context) =>
       nameTabs(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,

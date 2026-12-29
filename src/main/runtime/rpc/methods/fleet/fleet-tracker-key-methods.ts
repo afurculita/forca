@@ -13,7 +13,7 @@ export const FLEET_TRACKER_KEY_METHODS = [
     ...notShared('settings-write'),
     params: FleetTrackerLocalPrefixParams,
     handler: async (params, context) => {
-      const repos = context.runtime.listRepos()
+      const repos = context.runtime.parts.catalog.listRepos()
       const repo = repos.find((candidate) => candidate.id === params.repoId)
       if (!repo) {
         throw new TrackerUserError('That project is not in Orca on this host.')

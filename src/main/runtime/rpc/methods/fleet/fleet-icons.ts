@@ -13,7 +13,7 @@ export const FLEET_ICONS_METHODS = [
     handler: async (request, context) =>
       pickIconWithAi(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,

@@ -17,7 +17,7 @@ export const AGENT_MEMORY_SYNC_METHODS = [
     share: 'not-shared',
     params: MemorySync,
     handler: async (params, context) => {
-      if (!agentMemoryEnabled(context.runtime.requireStore())) {
+      if (!agentMemoryEnabled(context.runtime.parts.host.requireStore())) {
         throw new InvalidArgumentError(
           'Shared memory is off. Turn it on in Settings → Experimental.'
         )

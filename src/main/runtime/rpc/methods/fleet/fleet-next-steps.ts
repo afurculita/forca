@@ -13,7 +13,7 @@ export const FLEET_NEXT_STEPS_METHODS = [
     handler: async (request, context) =>
       suggestNextSteps(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,

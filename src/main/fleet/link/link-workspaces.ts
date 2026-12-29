@@ -29,8 +29,8 @@ function compareRows(a: RuntimeWorktreeRecord, b: RuntimeWorktreeRecord): number
 
 export async function listLinkWorkspaces(): Promise<FleetLinkWorkspace[]> {
   const runtime = requireRuntime()
-  const repos = new Map(runtime.listVisibleRepos().map((repo) => [repo.id, repo]))
-  const { worktrees } = await runtime.listManagedWorktrees(undefined, LIST_LIMIT)
+  const repos = new Map(runtime.parts.catalog.listVisibleRepos().map((repo) => [repo.id, repo]))
+  const { worktrees } = await runtime.parts.catalog.listManagedWorktrees(undefined, LIST_LIMIT)
   return worktrees
     .filter((worktree) => !worktree.isArchived && repos.has(worktree.repoId))
     .sort(compareRows)
@@ -52,7 +52,7 @@ export async function sendToWorkspace(url: string, workspaceId: string): Promise
   const runtime = requireRuntime()
   const selector = `id:${workspaceId}`
   await runtime.browserTabCreate({ url, worktree: selector, activate: true, navigation: 'all' })
-  await runtime.activateManagedWorktree(selector, {
+  await runtime.parts.workspaces.activateManagedWorktree(selector, {
     navigation: 'host',
     notifyClients: true,
     reader: undefined

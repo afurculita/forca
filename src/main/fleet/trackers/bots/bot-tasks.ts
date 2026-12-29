@@ -31,8 +31,8 @@ export async function botTasks(
 }
 
 function botOf(runtime: Runtime, botId: string) {
-  runtime.bots.assertEnabled()
-  const bot = runtime.bots.list().find((entry) => entry.id === botId)
+  runtime.parts.bots.records.assertEnabled()
+  const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
   if (!bot) {
     throw new InvalidArgumentError('bot_not_found')
   }
@@ -62,7 +62,7 @@ export async function linkBotItemTask(
   params: { botId: string; item: string; ref: string }
 ): Promise<{ ok: true }> {
   ownerActor(context)
-  const { botItems } = context.runtime
+  const { botItems } = context.runtime.parts.bots
   const store = botItems.store()
   const item = await resolveItem(store, params.item)
   assertItemsOfBot(params.botId, [item])

@@ -36,7 +36,7 @@ async function resolvePath(
     return null
   }
   if (forWrite) {
-    assertWslMoveRepoWritable(runtime.requireStore(), repo)
+    assertWslMoveRepoWritable(runtime.parts.host.requireStore(), repo)
   }
   return claudePermissionRulesPath(target.scope, { repoPath: repo.path })
 }

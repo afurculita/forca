@@ -34,6 +34,7 @@ export const FLEET_CALLS_FIND_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     ...notShared('workspace'),
     params: null,
-    handler: async (_params, context) => upcomingCallPrep(callsRoot(), context.runtime.listRepos())
+    handler: async (_params, context) =>
+      upcomingCallPrep(callsRoot(), context.runtime.parts.catalog.listRepos())
   })
 ]

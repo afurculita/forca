@@ -331,7 +331,7 @@ function Sidebar({
                       projectsCollapseTarget={collapseTarget}
                       onProjectsCollapseTargetChange={setCollapseTarget}
                     />
-                  ) : forcaSpaces && sidebarBody !== 'agents' ? (
+                  ) : forcaSpaces && !showingAgents ? (
                     rowsMounted && <ForcaSidebarBody />
                   ) : (
                     <>

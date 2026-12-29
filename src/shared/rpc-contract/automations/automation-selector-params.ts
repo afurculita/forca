@@ -107,6 +107,15 @@ export const TaskProviderIdentity = lazyZodSchema(() =>
           siteUrl: z.string().nullable().optional(),
           projectKey: z.string().nullable().optional()
         })
+        .passthrough(),
+      // Forca fork: Forca Tasks (FleetTaskProviderIdentity).
+      z
+        .object({
+          provider: z.literal('fleet'),
+          adapter: z.string().nullable().optional(),
+          sourceId: z.string().nullable().optional(),
+          sourceLabel: z.string().nullable().optional()
+        })
         .passthrough()
     ])
     .optional()
@@ -117,7 +126,7 @@ export const TaskSourceContext = lazyZodSchema(() =>
   z
     .object({
       kind: z.literal('task-source'),
-      provider: z.enum(['github', 'gitlab', 'linear', 'jira']),
+      provider: z.enum(['github', 'gitlab', 'linear', 'jira', 'fleet']), // Forca fork: Forca Tasks
       projectId: requiredString('Missing source project id'),
       hostId: ExecutionHostId,
       projectHostSetupId: OptionalNullablePlainString,

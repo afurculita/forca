@@ -41,7 +41,7 @@ function checkOwner(owner: string | null | undefined, context: RpcContext): void
   if (owner === undefined || owner === null || owner === CALL_OWNER_YOU) {
     return
   }
-  if (!context.runtime.listRepos().some((repo) => repo.id === owner)) {
+  if (!context.runtime.parts.catalog.listRepos().some((repo) => repo.id === owner)) {
     throw new CallUserError('That project is not in Orca on this host.')
   }
 }
@@ -52,7 +52,7 @@ function checkOutsideRepos(folder: string, context: RpcContext): void {
     throw new CallUserError('Use a full folder path.')
   }
   const target = resolve(folder)
-  for (const repo of context.runtime.listRepos()) {
+  for (const repo of context.runtime.parts.catalog.listRepos()) {
     const repoPath = resolve(repo.path)
     if (target === repoPath || target.startsWith(repoPath + sep)) {
       throw new CallUserError(
@@ -64,9 +64,9 @@ function checkOutsideRepos(folder: string, context: RpcContext): void {
 
 function extractHost(context: RpcContext): CallExtractHost {
   return {
-    getSettings: () => context.runtime.requireStore().getSettings(),
+    getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
     getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers(),
-    listRepos: () => context.runtime.listRepos()
+    listRepos: () => context.runtime.parts.catalog.listRepos()
   }
 }
 
@@ -81,14 +81,14 @@ async function withGuesses(root: string, calls: CallMeta[]): Promise<CallWithGue
 
 /** Guesses run after the answer; the page refreshes when new ones are saved. */
 function guessInBackground(root: string, calls: CallMeta[], context: RpcContext): void {
-  void refreshCallGuesses(root, calls, context.runtime.listRepos())
+  void refreshCallGuesses(root, calls, context.runtime.parts.catalog.listRepos())
     .then((made) => made > 0 && noteFleetCallsChanged(null))
     .catch((cause: unknown) => console.warn('[calls] project guess failed', cause))
 }
 
 /** A call given to a project with auto-apply on goes out after the answer. */
 function autoApplyInBackground(root: string, id: string, context: RpcContext): void {
-  void shouldAutoApply(root, id, context.runtime.listRepos())
+  void shouldAutoApply(root, id, context.runtime.parts.catalog.listRepos())
     .then(async (should) => {
       if (should && (await autoApplyCall(extractHost(context), root, id))) {
         noteFleetCallsChanged(null)
@@ -239,7 +239,7 @@ export const FLEET_CALLS_METHODS = [
     params: FleetCallIdParams,
     handler: async (params, context) =>
       noteFleetCallsChanged(
-        await applyCall(callsRoot(), params.id, () => context.runtime.listRepos())
+        await applyCall(callsRoot(), params.id, () => context.runtime.parts.catalog.listRepos())
       )
   }),
   ...FLEET_CALLS_FIND_METHODS

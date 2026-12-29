@@ -15,7 +15,7 @@ export const AGENT_MEMORY_REFLECT_METHODS = [
     share: 'not-shared',
     params: null,
     handler: async (_params, context) => {
-      const store = context.runtime.requireStore()
+      const store = context.runtime.parts.host.requireStore()
       if (!agentMemoryEnabled(store)) {
         throw new InvalidArgumentError(
           'Shared memory is off. Turn it on in Settings → Experimental.'

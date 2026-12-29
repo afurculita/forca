@@ -53,7 +53,8 @@ import { FLEET_TRACKER_BOT_METHODS } from './fleet-tracker-bot-methods'
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
 
-const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+const repos = (context: Pick<RpcContext, 'runtime'>) => () =>
+  context.runtime.parts.catalog.listRepos()
 
 export const FLEET_TRACKER_METHODS = [
   ...FLEET_TRACKER_HISTORY_METHODS,
@@ -77,7 +78,7 @@ export const FLEET_TRACKER_METHODS = [
     params: null,
     handler: async (_params, context) => {
       const config = await readTrackersConfig()
-      const repos = context.runtime.listRepos()
+      const repos = context.runtime.parts.catalog.listRepos()
       // Which projects can keep tasks in their own folder on this host.
       const repoStoreAllowed = Object.fromEntries(
         repos.map((repo) => [repo.id, canUseRepoStore(repo)])
@@ -117,11 +118,13 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('settings-write'),
     params: FleetTrackerLocalStoreParams,
     handler: async (params, context) => {
-      const repo = context.runtime.listRepos().find((candidate) => candidate.id === params.repoId)
+      const repo = context.runtime.parts.catalog
+        .listRepos()
+        .find((candidate) => candidate.id === params.repoId)
       if (!repo) {
         throw new TrackerUserError('That project is not in Orca on this host.')
       }
-      const repos = context.runtime.listRepos()
+      const repos = context.runtime.parts.catalog.listRepos()
       return noteFleetTasksChanged(
         await changeLocalStore(repo, repos, params.kind, params.folder ?? null)
       )
@@ -209,7 +212,7 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerWorkspaceIdsParams,
     handler: async ({ ids }, context) => {
-      const store = context.runtime.requireStore()
+      const store = context.runtime.parts.host.requireStore()
       return ids.filter((id) => store.getWorktreeMeta(id)?.isArchived === true)
     }
   }),
@@ -242,7 +245,9 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerTaskRefParams,
     handler: async ({ ref }, context): Promise<TaskCommits> => {
-      const repo = context.runtime.listRepos().find((candidate) => candidate.id === ref.sourceId)
+      const repo = context.runtime.parts.catalog
+        .listRepos()
+        .find((candidate) => candidate.id === ref.sourceId)
       if (ref.adapter !== 'local' || !repo) {
         return {
           head: null,
@@ -252,7 +257,7 @@ export const FLEET_TRACKER_METHODS = [
           note: 'Only Local tasks list their commits.'
         }
       }
-      const keys = await localKeysFor(repo, context.runtime.listRepos())
+      const keys = await localKeysFor(repo, context.runtime.parts.catalog.listRepos())
       return localTaskCommits(repo, keyNames(keys, ref.id))
     }
   }),
@@ -279,7 +284,7 @@ export const FLEET_TRACKER_METHODS = [
         adapter.comments ? adapter.comments(ref.sourceId, ref.id) : Promise.resolve([])
       ])
       const host = {
-        getSettings: () => context.runtime.requireStore().getSettings(),
+        getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
         getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
       }
       return summarizeFleetTask(host, task, comments, context.signal)

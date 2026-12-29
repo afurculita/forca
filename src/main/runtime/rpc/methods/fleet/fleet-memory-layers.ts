@@ -50,7 +50,7 @@ export const FLEET_MEMORY_LAYER_METHODS = [
     share: 'not-shared',
     params: MemoryLayers,
     handler: async (params, context) => {
-      if (!agentMemoryEnabled(context.runtime.requireStore())) {
+      if (!agentMemoryEnabled(context.runtime.parts.host.requireStore())) {
         throw new InvalidArgumentError(
           'Shared memory is off. Turn it on in Settings → Experimental.'
         )

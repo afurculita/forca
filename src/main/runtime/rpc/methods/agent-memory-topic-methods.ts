@@ -31,7 +31,7 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
     handler: async (params, context) => {
       const store = agentMemoryPrivate()
       const kept = (await store.text()).trim()
-      const repos = context.runtime.requireStore().getRepos()
+      const repos = context.runtime.parts.host.requireStore().getRepos()
       const scopes = await agentMemoryOverview(repos)
       // The page opens on the project in use, listed even before its first fact.
       const project = params.workspaceId

@@ -7,7 +7,8 @@ import { runTidy, undoTidy, type TidyResult } from '../../../../fleet/trackers/t
 import { chatLiveCheck } from '../../../../fleet/trackers/tidy/tidy-chat-live'
 import { takeUnshownReceipts } from '../../../../fleet/trackers/tidy/tidy-store'
 
-const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+const repos = (context: Pick<RpcContext, 'runtime'>) => () =>
+  context.runtime.parts.catalog.listRepos()
 
 // Windows ask at the same time; they share the pass that is running.
 let running: Promise<TidyResult> | null = null

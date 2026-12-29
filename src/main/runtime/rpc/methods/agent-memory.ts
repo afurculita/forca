@@ -57,7 +57,7 @@ async function resolve(params: Where, context: RpcContext) {
     params.via === 'mcp' && found.caller.sessionId === null && !found.caller.personTyped
       ? { ...found.caller, source: 'an app through orca memory mcp' }
       : found.caller
-  const repos = context.runtime.requireStore().getRepos()
+  const repos = context.runtime.parts.host.requireStore().getRepos()
   if (params.scopeKey) {
     const scope = agentMemoryScopeOfKey(repos, params.scopeKey)
     if (!scope) {
@@ -279,7 +279,7 @@ export const AGENT_MEMORY_METHODS = [
     share: 'not-shared',
     params: MemoryImport,
     handler: async (params, context) => {
-      const store = context.runtime.requireStore()
+      const store = context.runtime.parts.host.requireStore()
       const known = {
         repos: store.getRepos(),
         worktreeIds: Object.keys(store.getAllWorktreeMeta()),
@@ -309,7 +309,7 @@ export const AGENT_MEMORY_METHODS = [
         throw new InvalidArgumentError('Nothing is left to undo: it was undone, or changed since.')
       }
       const scope = agentMemoryScopeOfKey(
-        context.runtime.requireStore().getRepos(),
+        context.runtime.parts.host.requireStore().getRepos(),
         result.row.scope
       )
       await noteAgentMemoryChange(result.row, scope?.label ?? result.row.scope, true)

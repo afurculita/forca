@@ -12,7 +12,8 @@ import { author } from '../../../../fleet/trackers/local/local-task-view'
 import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { fleetGoals } from '../../../../fleet/trackers/overview/fleet-overview'
 
-const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+const repos = (context: Pick<RpcContext, 'runtime'>) => () =>
+  context.runtime.parts.catalog.listRepos()
 
 export const FLEET_TRACKER_GOAL_METHODS = [
   defineMethod({

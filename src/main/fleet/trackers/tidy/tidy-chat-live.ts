@@ -5,13 +5,13 @@ import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { observeChatAssignee } from '../../../runtime/orchestration/workers/lifecycle/chat-assignee'
 import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 
-type Runtime = Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost' | 'getOrchestrationDb'>
+type Runtime = Pick<OrcaRuntimeService, 'parts'>
 
 export async function chatLiveCheck(runtime: Runtime): Promise<(chatId: string) => boolean> {
-  await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
-  let db: ReturnType<Runtime['getOrchestrationDb']> | null = null
+  await runtime.parts.chatHost.ensureStructuredAgentSessionHost().catch(() => undefined)
+  let db: ReturnType<Runtime['parts']['orchestration']['getOrchestrationDb']> | null = null
   try {
-    db = runtime.getOrchestrationDb()
+    db = runtime.parts.orchestration.getOrchestrationDb()
   } catch {
     db = null
   }

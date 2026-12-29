@@ -18,7 +18,7 @@ export const FLEET_TAB_CHAT_METHODS = [
     handler: async (request, context) =>
       askTabChat(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,
@@ -33,7 +33,7 @@ export const FLEET_TAB_CHAT_METHODS = [
     handler: async (request, context) =>
       askEnglishLine(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,

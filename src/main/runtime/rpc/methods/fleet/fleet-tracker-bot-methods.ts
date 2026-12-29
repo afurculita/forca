@@ -14,7 +14,7 @@ export const FLEET_TRACKER_BOT_METHODS = [
     ...notShared('workspace'),
     params: FleetBotTasksParams,
     handler: async (params, { runtime }) =>
-      botTasks(() => runtime.listRepos(), runtime.bots.list(), params)
+      botTasks(() => runtime.parts.catalog.listRepos(), runtime.parts.bots.records.list(), params)
   }),
   defineMethod({
     name: 'fleetTrackers.sendToBot',

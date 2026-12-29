@@ -22,7 +22,7 @@ export const FLEET_READING_METHODS = [
     handler: async (request, context) =>
       planReading(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,
@@ -37,7 +37,7 @@ export const FLEET_READING_METHODS = [
     handler: async (request, context) =>
       simplifyReading(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,
@@ -52,7 +52,7 @@ export const FLEET_READING_METHODS = [
     handler: async (request, context) =>
       quizReading(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,
@@ -67,7 +67,7 @@ export const FLEET_READING_METHODS = [
     handler: async (request, context) =>
       checkClaim(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,

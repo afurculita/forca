@@ -1,3 +1,4 @@
+import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { useMemo } from 'react'
 import { Check, Folder, GitBranch, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
@@ -94,6 +95,11 @@ export function NativeChatComposerWorkspace({
     toast.error(t('components.native-chat.composerWorkspace.copyFailed', 'Failed to copy'))
   }
   const identityCopy = useClipboardTextCopyFeedback(identityCopyValue ?? '', { onCopyError })
+  // Forca fork: the workspace menu's Copy path.
+  const checkoutCopyValue = path
+    ? formatClipboardFilePath(path, hostId ?? 'unresolved')
+    : (checkout ?? '')
+  const checkoutCopy = useClipboardTextCopyFeedback(checkoutCopyValue, { onCopyError })
   const copiedLabel = t('components.native-chat.copyMessage.copied', 'Copied')
   const copyIdentityButton =
     identity && label ? (

@@ -27,8 +27,6 @@ export function launchStructuredAgentFromNewTab(args: {
   worktreeId: string
   groupId?: string
   focusIntent?: NativeChatComposerFocusIntent
-  /** False opens the chat behind the one on screen (Forca fork: the quick prompt's ⌥Enter). */
-  activate?: false
   beforeSurfaceOpen?: LaunchAgentInNewTabArgs['beforeSurfaceOpen']
   activate?: false
   onHostDeclined?: () => StructuredLaunchTerminal

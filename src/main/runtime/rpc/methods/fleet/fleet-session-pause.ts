@@ -26,7 +26,19 @@ export const FLEET_SESSION_PAUSE_METHODS = [
     ...notShared('workspace'),
     params: FleetSessionPauseParams,
     handler: async ({ sessionId, level }, { runtime }) => ({
-      pause: await pauseSession(sessionId, level, findChatWorkers(runtime, sessionId))
+      pause: await pauseSession(
+        sessionId,
+        level,
+        findChatWorkers(
+          {
+            getExistingOrchestrationDb: () =>
+              runtime.parts.orchestration.getExistingOrchestrationDb(),
+            getTerminalPtyIdForHandle: (handle) =>
+              runtime.parts.records.getTerminalPtyIdForHandle(handle)
+          },
+          sessionId
+        )
+      )
     })
   }),
   defineMethod({

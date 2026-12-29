@@ -11,7 +11,8 @@ import { trackerAdapter, unsupported } from '../../../../fleet/trackers/tracker-
 import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
 import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
 
-const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+const repos = (context: Pick<RpcContext, 'runtime'>) => () =>
+  context.runtime.parts.catalog.listRepos()
 
 /**
  * Goals, blocked and waits-on reach only trackers that keep them, and set times (created, done,

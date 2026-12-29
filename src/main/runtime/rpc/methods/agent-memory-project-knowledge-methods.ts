@@ -15,7 +15,7 @@ export const AGENT_MEMORY_PROJECT_KNOWLEDGE_METHODS = [
     share: 'not-shared',
     params: MemoryProjectKnowledge,
     handler: async (params, context) => {
-      const repos = context.runtime.requireStore().getRepos()
+      const repos = context.runtime.parts.host.requireStore().getRepos()
       const scope = agentMemoryScopeOfKey(repos, params.scopeKey)
       if (scope?.kind !== 'project') {
         throw new InvalidArgumentError('Name a project memory, like project:github.com-org-repo.')

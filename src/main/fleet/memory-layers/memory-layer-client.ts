@@ -35,8 +35,13 @@ export type MemoryLayerClient = {
 
 // The host's own servers, asked for by Orca itself: no bot, no read-only session, every workspace.
 const HOST_CALLER_RUNTIME = {
-  bots: { enabled: () => false, list: () => [] },
-  lookAround: { botOfLook: () => null, botOfTidyUp: () => null }
+  parts: {
+    bots: {
+      records: { enabled: () => false, list: () => [] },
+      lookAround: { botOfLook: () => null, botOfTidyUp: () => null }
+    },
+    catalog: { listRepos: () => [] }
+  }
 }
 
 /** Opens the server with `serverId`; throws when it is off, gone, or doesn't start. */

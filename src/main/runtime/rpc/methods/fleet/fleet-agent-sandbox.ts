@@ -67,7 +67,7 @@ async function projectOf(
 /** The local project a folder belongs to (the deepest match), or null. */
 async function projectForCwd(cwd: string, { runtime }: RpcContext): Promise<Project | null> {
   const main = await mainCheckoutFolder(cwd).catch(() => null)
-  const matches = runtime
+  const matches = runtime.parts.catalog
     .listRepos()
     .filter((repo) => !getRepoDialableSshTargetId(repo))
     .filter(

@@ -29,7 +29,7 @@ import type { TabChatHost } from '../../../../fleet/tab-chat/tab-chat-ask'
 /** The user's Claude sign-in and environment on this host. */
 function modelHost(context: RpcContext): TabChatHost {
   return {
-    getSettings: () => context.runtime.requireStore().getSettings(),
+    getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
     getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
   }
 }
@@ -43,7 +43,7 @@ export const FLEET_VIDEO_METHODS = [
     handler: async (request, context) =>
       summarizeVideo(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,
@@ -58,7 +58,7 @@ export const FLEET_VIDEO_METHODS = [
     handler: async (request, context) =>
       findVideoMoments(
         {
-          getSettings: () => context.runtime.requireStore().getSettings(),
+          getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
         },
         request,

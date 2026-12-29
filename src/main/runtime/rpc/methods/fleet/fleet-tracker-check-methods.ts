@@ -5,7 +5,8 @@ import { noteFleetTasksChanged } from '../../../../fleet/trackers/task-change-no
 import { FleetTrackerCheckResultParams } from '../../../../../shared/rpc-contract/fleet/fleet-trackers-params'
 import { trackerAdapter, unsupported } from '../../../../fleet/trackers/tracker-service'
 
-const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+const repos = (context: Pick<RpcContext, 'runtime'>) => () =>
+  context.runtime.parts.catalog.listRepos()
 
 export const FLEET_TRACKER_CHECK_METHODS = [
   defineMethod({

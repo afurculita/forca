@@ -20,7 +20,7 @@ export const AGENT_MEMORY_IMPORT_FILES_METHODS = [
     share: 'not-shared',
     params: MemoryImportFiles,
     handler: async (params, context) => {
-      const known = { repos: context.runtime.requireStore().getRepos() }
+      const known = { repos: context.runtime.parts.host.requireStore().getRepos() }
       if (params.action === 'find') {
         return { files: await findAgentMemoryFiles(known) }
       }

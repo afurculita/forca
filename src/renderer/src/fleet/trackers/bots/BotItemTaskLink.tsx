@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { BotItemChipButton } from '@/components/bots/items/links/BotItemChipButton'
 import { ActivityRowButton } from '@/components/bots/work/ActivityRowButton'
-import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
+import { botTarget, callBotRpc, type BotRef } from '@/lib/bot-hosts'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useTranslate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -137,7 +138,7 @@ export async function moveBotItemToTasks(
     descriptionMarkdown: body
   })
   const uri = fleetTaskUri(task.ref)
-  await callBotRpc(bot, 'fleetTrackers.botItemLinkTask', {
+  await callRuntimeRpc<unknown>(botTarget(bot), 'fleetTrackers.botItemLinkTask', {
     botId: bot.id,
     item: item.uid,
     ref: uri

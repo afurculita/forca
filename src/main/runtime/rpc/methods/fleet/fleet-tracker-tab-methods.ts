@@ -15,7 +15,8 @@ import { chatFacts } from '../../../../fleet/trackers/tasks-tab/chat-facts'
 import { memoryDecisions } from '../../../../fleet/trackers/tasks-tab/memory-decisions'
 import { projectActivity } from '../../../../fleet/trackers/tasks-tab/project-activity'
 
-const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+const repos = (context: Pick<RpcContext, 'runtime'>) => () =>
+  context.runtime.parts.catalog.listRepos()
 
 /** The Activity feed's default reach when no start is given. */
 const ACTIVITY_DAYS = 14
