@@ -30,9 +30,9 @@ function context(): RpcContext {
       }
       return repo
     },
-    requireStore: () => undefined
+    parts: { host: { requireStore: () => undefined } }
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the methods read only showRepo and requireStore.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the methods read only showRepo and parts.host.requireStore.
   return { runtime } as unknown as RpcContext
 }
 

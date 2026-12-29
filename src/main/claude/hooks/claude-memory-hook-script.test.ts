@@ -47,8 +47,8 @@ describe.skipIf(process.platform === 'win32')('Claude hook memory answers', () =
 describe('Claude prompt hook wait', () => {
   it('waits for the prompt hook only where the shared memory answers it', () => {
     expect(getClaudeManagedHookPlan('2.1.332').asyncByEvent?.UserPromptSubmit).toBe(true)
-    expect(getClaudeManagedHookPlan('2.1.332', false, true).asyncByEvent?.UserPromptSubmit).toBe(
-      false
-    )
+    expect(
+      getClaudeManagedHookPlan('2.1.332', false, false, true).asyncByEvent?.UserPromptSubmit
+    ).toBe(false)
   })
 })

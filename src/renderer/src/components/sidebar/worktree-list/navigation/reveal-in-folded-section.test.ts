@@ -120,6 +120,8 @@ it.each([
   const settings = {
     ...getDefaultSettings('/home/maya'),
     showBotsSection: bots,
+    // Forca fork: with the app rail on, Forca moves Bots out of the list.
+    experimentalAppRail: false,
     showProjectsSection: projects
   }
   useAppStore.setState({ settings, collapsedGroups: new Set(['projects-section']) })
