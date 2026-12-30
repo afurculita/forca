@@ -2,6 +2,9 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-30 Lesson: After the 2026-12-29 upstream sync, check these seams: Unified sidebar (29 files), NativeChatMessageList live line vs our ChatTranscriptTail, pane balancing vs room terminals, BotActivityPanel vs our BotTasksSection, and native animations changing packaging. · from: nightly review
+- 2026-12-30 Fact: Daily sync 2026-12-29: e2e gave 207 passed, 18 failed. 4 passed alone (flaky). 14 still fail, the same 14 as before the sync, tracked by FOR-573, FOR-574 and FOR-537. · from: nightly review
+- 2026-12-30 Lesson: Daily sync: Orca restarts interrupt long runs, so run sync and e2e as one-shot launchd jobs. A git maintenance storm can stall git; use temporary config and restore it afterwards. · from: nightly review
 - 2026-12-29 Lesson: Agents cannot approve a plan from their shell, Forca blocks it. Alex approves plans in the Tasks page. Check the goal status before asking him to approve. · from: nightly review
 - 2026-12-28 Fact: Coolify REST API answers at http://fleet-orca:8000 over Tailscale (/api/v1, Coolify 4.7.13 fork with scoped tokens). The Forca Coolify plugin (fleet/plugins/coolify) uses token 'Forca Coolify plugin' (read + deploy) kept in the plugin's encrypted store, because the agents' 1Password service account can only read the AI Agents vault. · from: Claude Chat "Coolify Plugin Integration"
 - 2026-12-28 Lesson: Toasts: the shared toast component (components/ui/sonner.tsx) is upstream; the Clear all button lives in fleet/toasts/use-toast-clear-all.tsx with 4 hook lines and a SEAMS.md row. Burst events should group into one toast. · from: nightly review
