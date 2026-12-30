@@ -12,7 +12,6 @@ import {
   agentPickerDraft,
   type AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import {
   commandBoxModelChoices,
   commandBoxModelFor,
@@ -117,7 +116,7 @@ export function askAgentPresentation(option: TabAgentLaunchOption): {
   }
 }
 
-function pickedModelLabel(agent: TuiAgent, model: string): string {
+function pickedModelLabel(agent: string, model: string): string {
   const entry = useCommandBoxModel.getState().entries.find((item) => item.agent === agent)
   return (entry && commandBoxModelChoices(entry).find((item) => item.id === model)?.label) ?? model
 }

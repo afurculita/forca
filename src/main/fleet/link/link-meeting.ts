@@ -1,6 +1,6 @@
 import type { MeetingEvent } from '../../../shared/fleet/link-routing'
 import { googleApi, parseGoogleJson } from '../../google/google-api-client'
-import { CALENDAR } from '../../google/google-calendar-read'
+import { CALENDAR } from '../../google/calendar/google-calendar-read'
 import { EventsSchema, eventForMeeting, meetingCode } from './link-meeting-match'
 
 /**

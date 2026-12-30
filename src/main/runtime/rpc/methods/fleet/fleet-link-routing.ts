@@ -19,7 +19,8 @@ export const FLEET_LINK_ROUTING_METHODS = [
       askHaikuForLink(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal

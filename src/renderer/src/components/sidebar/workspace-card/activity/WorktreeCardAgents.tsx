@@ -382,6 +382,8 @@ const AgentBranch = React.memo(function AgentBranch({
   )
   return (
     <div className={threads ? 'min-w-0' : compact ? cn('min-w-0', root && 'ms-2') : undefined}>
+      {/* Forca fork: a room started from a page, file or terminal shows that view above its chat. */}
+      <ChatRoomRootRow worktreeId={context.worktreeId} paneKey={paneKey} />
       {threads ? (
         <ThreadAgentRow
           {...common}
@@ -458,8 +460,6 @@ const AgentBranchChildren = React.memo(
               layout={compact ? 'compact' : 'full'}
               ariaLevel={(row.lineage?.depth ?? 0) + 2}
             />
-      {/* Forca fork: a room started from a page, file or terminal shows that view above its chat. */}
-      <ChatRoomRootRow worktreeId={context.worktreeId} paneKey={paneKey} />
             {compact ? (
               <CompactAgentExpansion expanded={idleExpanded}>
                 <AgentBranches

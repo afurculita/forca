@@ -30,7 +30,8 @@ import type { TabChatHost } from '../../../../fleet/tab-chat/tab-chat-ask'
 function modelHost(context: RpcContext): TabChatHost {
   return {
     getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-    getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+    getAgentEnvironment: () =>
+      context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
   }
 }
 
@@ -44,7 +45,8 @@ export const FLEET_VIDEO_METHODS = [
       summarizeVideo(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal
@@ -59,7 +61,8 @@ export const FLEET_VIDEO_METHODS = [
       findVideoMoments(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal

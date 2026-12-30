@@ -23,7 +23,8 @@ export const FLEET_READING_METHODS = [
       planReading(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal
@@ -38,7 +39,8 @@ export const FLEET_READING_METHODS = [
       simplifyReading(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal
@@ -53,7 +55,8 @@ export const FLEET_READING_METHODS = [
       quizReading(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal
@@ -68,7 +71,8 @@ export const FLEET_READING_METHODS = [
       checkClaim(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal

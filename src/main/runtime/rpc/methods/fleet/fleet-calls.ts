@@ -65,7 +65,8 @@ function checkOutsideRepos(folder: string, context: RpcContext): void {
 function extractHost(context: RpcContext): CallExtractHost {
   return {
     getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-    getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers(),
+    getAgentEnvironment: () =>
+      context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment(),
     listRepos: () => context.runtime.parts.catalog.listRepos()
   }
 }

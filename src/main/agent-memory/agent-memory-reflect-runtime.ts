@@ -13,9 +13,13 @@ let schedule: ReflectSchedule | null = null
 
 export function startAgentMemoryReflect(
   runtime: {
-    getCommitMessageAgentEnvironmentResolvers: () =>
-      | CommitMessageAgentEnvironmentResolvers
-      | undefined
+    parts: {
+      host: {
+        accounts: {
+          getCommitMessageAgentEnvironment: () => CommitMessageAgentEnvironmentResolvers | undefined
+        }
+      }
+    }
   },
   store: Pick<RuntimeStore, 'getSettings' | 'getRepos' | 'getAllWorktreeMeta'>
 ): ReflectSchedule {
@@ -23,7 +27,7 @@ export function startAgentMemoryReflect(
     memory: agentMemory,
     generate: reflectGenerator({
       getSettings: () => store.getSettings(),
-      getResolvers: () => runtime.getCommitMessageAgentEnvironmentResolvers()
+      getResolvers: () => runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
     }),
     enabled: () => agentMemoryEnabled(store),
     reflectsHere: agentMemoryReflectsHere,

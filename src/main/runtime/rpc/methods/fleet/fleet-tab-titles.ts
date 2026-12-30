@@ -14,7 +14,8 @@ export const FLEET_TAB_TITLES_METHODS = [
       nameTabs(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal

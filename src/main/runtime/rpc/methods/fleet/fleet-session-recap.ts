@@ -42,7 +42,10 @@ export const FLEET_SESSION_RECAP_METHODS = [
     params: FleetSessionRecapSummarizeParams,
     handler: async (input, context) =>
       summarizeSession(
-        { getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers() },
+        {
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
+        },
         input,
         context.signal
       )
@@ -56,7 +59,8 @@ export const FLEET_SESSION_RECAP_METHODS = [
       catchUpIntoChat(input, () =>
         catchUpSession(
           {
-            getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+            getAgentEnvironment: () =>
+              context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
           },
           input,
           context.signal

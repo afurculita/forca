@@ -3,7 +3,7 @@
 // searchable sheet of all of them, and running or failed runs get cards above the bar.
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
-import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
+import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { useTabBarQuickCommandsShortcut } from '@/components/tab-bar/quick-commands/tab-bar-quick-commands-shortcut'

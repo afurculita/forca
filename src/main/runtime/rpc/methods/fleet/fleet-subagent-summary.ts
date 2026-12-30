@@ -14,7 +14,8 @@ export const FLEET_SUBAGENT_SUMMARY_METHODS = [
       summarizeSubagent(
         {
           getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          getAgentEnvironment: () =>
+            context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
         },
         request,
         context.signal

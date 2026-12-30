@@ -1,7 +1,10 @@
 // Forca fork: what can power a first bot on this computer, in the order the first-bot screen
 // offers it. Read from the same agent menu New bot uses, so nothing is detected twice.
 import { BOT_NEW_AGENT_PRIORITY, type BotAgent } from '../../../../shared/bot-types'
-import { botAgentChoices, type BotAgentMenuModel } from '../../../../shared/bots/settings/bot-agent-choices'
+import {
+  botAgentChoices,
+  type BotAgentMenuModel
+} from '../../../../shared/bots/settings/bot-agent-choices'
 
 /** An agent row: `ready` when it can start now, else Forca has to install it first. */
 export type FirstBotAgentRow = { agent: BotAgent; ready: boolean }
@@ -20,7 +23,7 @@ export function firstBotAgentRows(
     if (agent === defaultAgent) {
       return -1
     }
-    const index = BOT_NEW_AGENT_PRIORITY.indexOf(agent)
+    const index = (BOT_NEW_AGENT_PRIORITY as readonly string[]).indexOf(agent)
     return index === -1 ? BOT_NEW_AGENT_PRIORITY.length : index
   }
   return botAgentChoices(model)

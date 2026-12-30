@@ -75,7 +75,7 @@ async function readSaid(session: AiVaultSession): Promise<ReflectSaid[]> {
     }
   }
   const read =
-    session.agent === 'claude' || session.agent === 'codex' ? READERS[session.agent] : null
+    session.agent === 'claude' ? READERS.claude : session.agent === 'codex' ? READERS.codex : null
   return read ? readJsonl(session.filePath, read).catch(() => []) : []
 }
 

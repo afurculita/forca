@@ -43,21 +43,18 @@ export function SuggestedSection({
 
   const remove = (entry: BrowserHistoryEntry): void => {
     const removed = appStoreActions.removeBrowserHistoryEntry(entry.normalizedUrl)
-    if (!removed) {
+    const removedEntry = removed.browserUrlHistory[0]
+    if (!removedEntry) {
       return
     }
     toast(
       t('fleet.browserNewTab.removedFromHistory', 'Removed “{{title}}” from history', {
-        title: suggestionLabel(removed)
+        title: suggestionLabel(removedEntry)
       }),
       {
         action: {
           label: t('fleet.browserNewTab.undo', 'Undo'),
-          onClick: () =>
-            appStoreActions.restoreBrowserHistory({
-              browserUrlHistory: [removed],
-              workspaceDocHistory: []
-            })
+          onClick: () => appStoreActions.restoreBrowserHistory(removed)
         }
       }
     )

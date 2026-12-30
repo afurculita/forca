@@ -1,7 +1,7 @@
 // Forca fork: the calendar event behind a call, and the next events, from the Google account
 // connected in Orca (fleet/plans/calls.md, phase 3). No account means no calendar, never an error.
 import { googleApi } from '../../google/google-api-client'
-import { listCalendarEvents } from '../../google/google-calendar-read'
+import { listCalendarEvents } from '../../google/calendar/google-calendar-read'
 import type { CalendarEventSummary } from '../../../shared/google/google-read-types'
 import type { CallGuessEvent } from '../../../shared/fleet/calls/call-guess'
 

@@ -27,7 +27,7 @@ function undoSharedClose(
   const state = useAppStore.getState()
   const kinds = state.recentlyClosedTabKindsByWorktree[worktreeId] ?? []
   // Only while the closed tab is still the newest one ⌘⇧T would bring back. The list keeps 30.
-  if (kinds[0] !== kind || kinds.length !== Math.min(closedBefore + 1, 30)) {
+  if (kinds[0]?.kind !== kind || kinds.length !== Math.min(closedBefore + 1, 30)) {
     return
   }
   const before = liveTabIds(worktreeId)

@@ -285,7 +285,8 @@ export const FLEET_TRACKER_METHODS = [
       ])
       const host = {
         getSettings: () => context.runtime.parts.host.requireStore().getSettings(),
-        getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+        getAgentEnvironment: () =>
+          context.runtime.parts.host.accounts.getCommitMessageAgentEnvironment()
       }
       return summarizeFleetTask(host, task, comments, context.signal)
     }

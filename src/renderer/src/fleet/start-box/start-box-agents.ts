@@ -4,6 +4,7 @@ import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
 import { listAgentMenuRows } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 
 export type StartBoxAgent = { agent: TuiAgent; label: string }
 
@@ -17,7 +18,8 @@ export function startBoxAgents(model: NewTabAgentMenuModel): StartBoxAgent[] {
   for (const row of listAgentMenuRows(model.rows)) {
     const ready =
       row.kind === 'cli' || row.kind === 'terminal' || (row.kind === 'chat' && !row.setup)
-    if (ready && !seen.has(row.agent)) {
+    // Custom agents have no TuiAgent id, so the chip leaves them out.
+    if (ready && isTuiAgent(row.agent) && !seen.has(row.agent)) {
       seen.add(row.agent)
       agents.push({
         agent: row.agent,
