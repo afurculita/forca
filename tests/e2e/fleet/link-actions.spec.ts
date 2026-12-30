@@ -133,8 +133,12 @@ test('review comments, failed runs and error links offer to hand the link to an 
   await expect(chip).toContainText('This workspace has PR #42')
   await chip.getByRole('button', { name: 'Ask the agent to fix this' }).click()
   await expect(orcaPage.locator('[data-tab-chat-room-window="agent"]')).toBeVisible(T)
-  await expect.poll(chatText, T).toContain('A reviewer left a comment on pull request #42')
-  expect(await chatText()).toContain('https://github.com/forca-e2e/routed/pull/42#discussion_r1001')
+  // Why: the chat first shows a one-line preview of the prompt, cut before the link.
+  await expect
+    .poll(chatText, T)
+    .toContain(
+      'A reviewer left a comment on pull request #42: https://github.com/forca-e2e/routed/pull/42#discussion_r1001'
+    )
 
   // 4. An error link no rule knows opens here and offers a new chat.
   await goHome()
