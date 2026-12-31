@@ -103,5 +103,12 @@ export const CLI_COMMAND_NAMES = [
   'webhooks',
   'window',
   'workspace',
-  'worktree'
+  'worktree',
+  // Forca fork: the fork's own commands.
+  'browse',
+  'calls',
+  'go',
+  'keybindings',
+  'memory',
+  'settings'
 ] as const

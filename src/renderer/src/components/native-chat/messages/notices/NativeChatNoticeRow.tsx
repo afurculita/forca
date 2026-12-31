@@ -439,10 +439,17 @@ export function NativeChatNoticeRow({
         words={stopWords ?? text}
         detail={shownDetail}
         action={
-          isNativeChatSetupFailureKind(block.failure?.kind) || continueButton ? (
+          isNativeChatSetupFailureKind(block.failure?.kind) || continueButton || networkContinue ? (
             <>
               {setupButton}
               {continueButton}
+              {/* Forca fork: Continue after a lost connection. */}
+              {!continueButton && networkContinue ? (
+                <>
+                  <NativeChatNetworkContinueButton onContinue={networkContinue} />
+                  <NativeChatNetworkAutoNote view={orcaStopView} />
+                </>
+              ) : null}
             </>
           ) : undefined
         }

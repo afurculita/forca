@@ -227,7 +227,11 @@ export function createSharedLocalJson<T>(options: {
     connect: (read, write) => {
       current = read
       apply = write
-      const target = typeof window === 'undefined' ? null : window
+      // Test harnesses stub window as a plain object.
+      const target =
+        typeof window === 'undefined' || typeof window.addEventListener !== 'function'
+          ? null
+          : window
       target?.addEventListener('storage', onStorage)
       target?.addEventListener('pagehide', flush)
       return () => {
