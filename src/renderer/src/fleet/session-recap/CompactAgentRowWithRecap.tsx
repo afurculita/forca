@@ -28,6 +28,7 @@ import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
 import { ChatArchiveMenuItem } from '../sidebar-menus/ChatArchiveMenuItem'
 import { useChatArchive } from '../spaces/chat-archive-store'
 import { ChatRowMoreMenuItems } from '../sidebar-menus/ChatRowMoreMenuItems'
+import { fleetAgentRowMenuTab } from '../sidebar-menus/agent-row-menu-tab'
 import { ForcaSessionRecapPeek } from './ForcaSessionRecapPeek'
 import { RoomRowGlance } from './RoomRowGlance'
 
@@ -41,7 +42,10 @@ function ChatRowMenuItems({
 }): React.JSX.Element {
   const t = useTranslate()
   const worktreeId = agent.tab.worktreeId
-  const [tab] = useState(() => resolveAgentRowMenuTab(useAppStore.getState(), worktreeId, agent))
+  const [tab] = useState(() => {
+    const state = useAppStore.getState()
+    return fleetAgentRowMenuTab(state, worktreeId, resolveAgentRowMenuTab(state, worktreeId, agent))
+  })
   return (
     <>
       <DropdownMenuItem onSelect={open}>

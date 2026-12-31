@@ -5,7 +5,7 @@ import { classifyRemotePairingHostname } from '../../remote-runtime/pairing/remo
 import { isWildcardBindHost } from './browser-url'
 import { isChromiumCertificateErrorCode } from '../certificate-trust/browser-certificate-errors'
 
-type BrowserLoadFailureKind =
+export type BrowserLoadFailureKind =
   | 'not-running'
   | 'refused'
   | 'dns'

@@ -24,6 +24,7 @@ export function commandBackground(
   return {
     show: children.length > 0,
     isMonitoring: false,
+    holdsWork: children.length > 0,
     tasks: [],
     settledTasks: [],
     children,

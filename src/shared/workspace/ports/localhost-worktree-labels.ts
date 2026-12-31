@@ -67,7 +67,7 @@ export type LocalhostWorktreeLabelResult = {
   label: string
 }
 
-function slugifyLocalhostWorktreeLabel(value: string): string {
+export function slugifyLocalhostWorktreeLabel(value: string): string {
   const normalized = foldLatinAccents(value)
     .trim()
     .toLowerCase()

@@ -33,7 +33,8 @@ describe('container owners', () => {
       get: vi.fn(() => 'allow'),
       update: vi.fn(),
       list: vi.fn(() => []),
-      forget: vi.fn()
+      forget: vi.fn(),
+      isSaved: vi.fn(() => true)
     }
     const wrapped = withContainerSiteOwners(store)
     expect(wrapped.get('c1', 'https://a.test')).toBe('allow')

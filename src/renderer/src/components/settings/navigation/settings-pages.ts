@@ -31,7 +31,7 @@ const SETTINGS_PAGE_GROUPS: readonly {
   { id: 'app', titleKey: 'settings.pages.groups.app', titleDefault: 'App' }
 ]
 
-const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
+export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
   {
     id: 'general',
     group: 'top',

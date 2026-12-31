@@ -15,6 +15,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { isAgentRowUnvisited } from '@/components/sidebar/workspace-card/activity/worktree-card-agent-ack-inputs'
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
 import { RetitleWithAiMenuItem } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
+import { fleetAgentRowMenuTab } from '@/fleet/sidebar-menus/agent-row-menu-tab'
 import { ChatRowMoreMenuItems } from '@/fleet/sidebar-menus/ChatRowMoreMenuItems'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 
@@ -86,6 +87,8 @@ function AgentRowMenuItems({
   const [reference] = useState(() =>
     resolveAgentRowMenuTab(useAppStore.getState(), worktreeId, agent)
   )
+  // Forca fork: the fork's menu items also need the chat behind the row.
+  const [tab] = useState(() => fleetAgentRowMenuTab(useAppStore.getState(), worktreeId, reference))
   const [unread] = useState(() =>
     isAgentRowUnvisited(
       agent,

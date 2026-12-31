@@ -8,7 +8,7 @@ import {
   isOwnerKind
 } from '../bot-memory-line-kinds'
 import { type BotMemoryFact, parseBotMemoryFacts } from '../bot-memory-lines'
-import { containsSecretLike } from '../crash-reporting/crash-report-redaction'
+import { redactSecretLike } from '../crash-reporting/crash-report-redaction'
 import { splitAgentMemoryTopic } from './agent-memory-topics'
 
 export const AGENT_MEMORY_SCOPES = ['you', 'project'] as const
@@ -74,7 +74,7 @@ export function refuseAgentMemoryFact(memory: string, fact: string): AgentMemory
   if (fact.length > AGENT_MEMORY_FACT_MAX_CHARS) {
     return { reason: 'too-long' }
   }
-  if (containsSecretLike(fact)) {
+  if (redactSecretLike(fact) !== fact) {
     return { reason: 'secret' }
   }
   const words = factWords(fact)

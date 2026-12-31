@@ -101,7 +101,7 @@ function listRailItemBody(item: ListRailItemId): UISlice['sidebarBody'] {
   return item === 'activity' ? 'agents' : 'workspaces'
 }
 
-function isListRailItemActive(
+export function isListRailItemActive(
   state: Pick<UISlice, 'activeView' | 'sidebarBody'> &
     Partial<Pick<AppState, 'settings' | 'appRailIntroStage'>>,
   item: ListRailItemId

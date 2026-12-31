@@ -17,7 +17,7 @@ import {
 } from '@/components/tab-bar/pane-actions/tab-move-to-pane-column'
 import { TabWindowMenuItems } from '@/components/tab-bar/pane-actions/TabWindowMenuItems'
 import { useTabWindowMenuModel } from '@/components/tab-bar/pane-actions/tab-window-menu-model'
-import type { AgentRowMenuTab } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
+import type { AgentRowMenuTab } from './agent-row-menu-tab'
 import { canExportChat, runChatExport } from '../chat-export/run-chat-export'
 import { useChatRename } from './chat-rename-store'
 import { useTranslate } from '@/i18n/use-translate'
